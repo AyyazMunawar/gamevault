@@ -54,6 +54,10 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          // SPA routes (/explore, /game/<id>, ...) serve the app shell
+          // offline; real files (assets, manifest, sw.js) are excluded.
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/assets\//, /\/[^/?]+\.[^/]+$/],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

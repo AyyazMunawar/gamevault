@@ -1,28 +1,16 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Heart,
-  ListChecks,
-  Minus,
-  Plus,
-  RefreshCw,
-  Scale,
-  Trash2,
-  X,
-} from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { AmbientBackdrop } from "../components/AmbientBackdrop";
-import { GameCover } from "../components/GameCover";
-import { ModalShell, PREMIUM_EASE } from "../components/MotionPrimitives";
 import { useVault } from "../context/VaultContext";
 import { getMediaForGame } from "../data/gameMedia";
 import type { ActivePage, GameStatus } from "../types/gamevault";
-import { formatReviewLabel } from "../utils/analytics";
+import { DetailHero } from "./details/DetailHero";
+import { GallerySection } from "./details/GallerySection";
+import { GameInfoSection } from "./details/GameInfoSection";
+import { LightboxModal } from "./details/LightboxModal";
+import { MilestonesSection } from "./details/MilestonesSection";
+import { ProgressPanel } from "./details/ProgressPanel";
+import { RelatedGamesSection } from "./details/RelatedGamesSection";
 
 const BACK_LABELS: Record<ActivePage, string> = {
   overview: "overview",
@@ -39,6 +27,8 @@ const BACK_LABELS: Record<ActivePage, string> = {
 export function DetailsPage() {
   const {
     allGames,
+    catalogReady,
+    ensureCatalogLoaded,
     gamesById,
     selectedGameId,
     previousPage,
@@ -82,6 +72,14 @@ export function DetailsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game?.id]);
 
+  // A deep-linked game may live in the lazy catalog chunk: load it on demand
+  // instead of reporting the game as not found while the catalog is pending.
+  useEffect(() => {
+    if (selectedGameId && !game && !catalogReady) {
+      void ensureCatalogLoaded().catch(() => []);
+    }
+  }, [selectedGameId, game, catalogReady, ensureCatalogLoaded]);
+
   const media = useMemo(() => (game ? getMediaForGame(game) : null), [game]);
   const screenshots = media?.screenshots || [];
 
@@ -111,6 +109,16 @@ export function DetailsPage() {
   }, [allGames, game]);
 
   if (!game) {
+    if (!catalogReady) {
+      return (
+        <section className="page-content">
+          <div className="empty-panel empty-panel-spaced">
+            <h3>Loading game…</h3>
+            <p>The full catalog is still loading. This game will appear in a moment.</p>
+          </div>
+        </section>
+      );
+    }
     return (
       <section className="page-content">
         <div className="empty-panel empty-panel-spaced">
@@ -122,6 +130,13 @@ export function DetailsPage() {
             onClick={() => navigate("explore")}
           >
             Return to explore <ArrowRight size={15} className="accent-icon" />
+          </button>
+          <button
+            type="button"
+            className="outline-button"
+            onClick={() => navigate("overview")}
+          >
+            Return to overview <ArrowRight size={15} />
           </button>
         </div>
       </section>
@@ -136,6 +151,71 @@ export function DetailsPage() {
     ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.steamAppId}/library_hero.jpg`
     : screenshots[0]?.src || game.cover;
 
+  const handleAddMilestone = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!newMilestoneText.trim()) return;
+    addGameMilestone(game.id, newMilestoneText);
+    setNewMilestoneText("");
+  };
+
+  const handleStatusChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const next = event.target.value as Exclude<GameStatus, "catalog">;
+    updateGameRecord(
+      game.id,
+      {
+        status: next,
+        ...(next === "completed" ? { progress: 100 } : {}),
+      },
+      true
+    );
+    setSavedLabel("Saved");
+    showToast("Game status saved.");
+  };
+
+  const handleProgressChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const val = Number(event.target.value);
+    updateGameRecord(
+      game.id,
+      {
+        progress: val,
+        ...(val === 100 ? { status: "completed" } : {}),
+      },
+      true
+    );
+    setSavedLabel("Saved");
+  };
+
+  const handleHoursChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = event.target.value;
+    setHoursDraft(raw);
+    if (raw !== "") {
+      updateGameRecord(
+        game.id,
+        { hoursPlayed: Math.max(0, Number(raw) || 0) },
+        true
+      );
+      setSavedLabel("Saved");
+    }
+  };
+
+  const handleHoursBlur = () => {
+    const normalized = Math.max(0, Number(hoursDraft) || 0);
+    setHoursDraft(String(normalized));
+    updateGameRecord(game.id, { hoursPlayed: normalized }, true);
+    setSavedLabel("Saved");
+  };
+
+  const handleNotesChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setNotesDraft(event.target.value);
+    setSavedLabel("Unsaved");
+  };
+
+  const handleSaveNotes = () => {
+    updateGameRecord(game.id, { notes: notesDraft }, true);
+    setSavedLabel("Saved");
+    showToast("Personal notes saved.");
+  };
+
   return (
     <section className="page-content ps-ambient-stage" aria-labelledby="detail-title">
       <AmbientBackdrop imageUrl={heroArtSrc} />
@@ -148,457 +228,64 @@ export function DetailsPage() {
       </button>
 
       {/* Hero Banner */}
-      <motion.section
-        className="detail-hero"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: PREMIUM_EASE }}
-      >
-        <GameCover
-          src={heroArtSrc}
-          fallbackSrc={game.headerImage || game.cover}
-          alt={`${game.title} backdrop`}
-          title={game.title}
-          genre={game.genre}
-          className="detail-hero-bg"
-          loading="eager"
-        />
-
-        <div className="detail-hero-content">
-          <p className="detail-hero-eyebrow">
-            {game.genre} · {game.releaseYear} ·{" "}
-            {formatReviewLabel(game.reviewCount, "Curated pick")}
-          </p>
-          <h1 id="detail-title">{game.title}</h1>
-          <p className="detail-hero-description">{game.description}</p>
-          <div className="detail-hero-meta">
-            <span>Released {game.releaseYear}</span>
-            <span aria-hidden="true">·</span>
-            <span>Developed by {game.developer}</span>
-            <span aria-hidden="true">·</span>
-            <span className="hero-rating">★ {game.rating.toFixed(1)} rating</span>
-          </div>
-
-          <div className="detail-actions">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.96 }}
-              className={`primary-button ${game.inCollection ? "is-collected" : ""}`}
-              onClick={() => toggleCollection(game.id)}
-            >
-              {game.inCollection ? (
-                <>
-                  Remove from collection <Minus size={15} />
-                </>
-              ) : (
-                <>
-                  Add to collection <ArrowRight size={15} />
-                </>
-              )}
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.96 }}
-              className={`outline-button ${isFavorite ? "is-favorite" : ""}`}
-              onClick={() => toggleFavorite(game.id)}
-            >
-              <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
-              {isFavorite ? "Favorited" : "Favorite"}
-            </motion.button>
-
-            <button
-              type="button"
-              className="outline-button"
-              onClick={() => openJournalForGame(game.id)}
-            >
-              <BookOpen size={15} /> Log journal entry
-            </button>
-
-            <button
-              type="button"
-              className="outline-button"
-              onClick={() => openCompareWithGame(game.id)}
-            >
-              <Scale size={15} /> Compare
-            </button>
-          </div>
-        </div>
-      </motion.section>
+      <DetailHero
+        game={game}
+        heroArtSrc={heroArtSrc}
+        isFavorite={isFavorite}
+        onToggleCollection={toggleCollection}
+        onToggleFavorite={toggleFavorite}
+        onOpenJournal={openJournalForGame}
+        onOpenCompare={openCompareWithGame}
+      />
 
       {/* Details Main + Sticky Progress Sidebar */}
       <div className="details-layout">
         <div className="details-main">
-          <section className="details-section">
-            <p className="section-kicker">The story</p>
-            <h2 className="details-section-heading">About the game</h2>
-            <p className="details-about-text">{game.description}</p>
-          </section>
-
-          <section className="details-section">
-            <div className="section-heading">
-              <div>
-                <p className="section-kicker">A closer look</p>
-                <h2>Game information</h2>
-              </div>
-            </div>
-
-            <div className="info-grid">
-              <div className="info-cell">
-                <span>Developer</span>
-                <strong>{game.developer}</strong>
-              </div>
-              <div className="info-cell">
-                <span>Publisher</span>
-                <strong>{game.publisher || game.developer}</strong>
-              </div>
-              <div className="info-cell">
-                <span>Release year</span>
-                <strong className="tabular-nums">{game.releaseYear}</strong>
-              </div>
-              <div className="info-cell">
-                <span>Available platforms</span>
-                <strong>{(game.platforms || ["PC"]).join(" · ")}</strong>
-              </div>
-              <div className="info-cell">
-                <span>Genre</span>
-                <strong>{game.genre}</strong>
-              </div>
-              <div className="info-cell">
-                <span>Community rating</span>
-                <strong className="mono-num">★ {game.rating.toFixed(1)} / 5.0</strong>
-              </div>
-            </div>
-          </section>
+          <GameInfoSection game={game} />
 
           {/* Per-Game Milestone Checklist */}
-          <section className="details-section" aria-labelledby="milestones-heading">
-            <div className="section-heading">
-              <div>
-                <p className="section-kicker">Completion checklist</p>
-                <h2 id="milestones-heading">Milestones &amp; objectives</h2>
-              </div>
-              {(() => {
-                const items = milestonesByGame[game.id] || [];
-                const doneCount = items.filter((m) => m.completed).length;
-                const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
-                return items.length > 0 ? (
-                  <button
-                    type="button"
-                    className="outline-button milestone-sync-btn"
-                    onClick={() => syncProgressFromMilestones(game.id)}
-                  >
-                    <RefreshCw size={13} /> Sync progress ({pct}%)
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="outline-button milestone-sync-btn"
-                    onClick={() => applyDefaultMilestones(game.id)}
-                  >
-                    <ListChecks size={14} /> Load standard template
-                  </button>
-                );
-              })()}
-            </div>
+          <MilestonesSection
+            gameId={game.id}
+            items={milestonesByGame[game.id] || []}
+            newMilestoneText={newMilestoneText}
+            onNewMilestoneTextChange={setNewMilestoneText}
+            onAddMilestone={handleAddMilestone}
+            onToggleMilestone={toggleGameMilestone}
+            onDeleteMilestone={deleteGameMilestone}
+            onApplyDefaultMilestones={applyDefaultMilestones}
+            onSyncProgress={syncProgressFromMilestones}
+          />
 
-            {(() => {
-              const items = milestonesByGame[game.id] || [];
-              const doneCount = items.filter((m) => m.completed).length;
-              const pct = items.length ? Math.round((doneCount / items.length) * 100) : 0;
+          <GallerySection
+            game={game}
+            screenshots={screenshots}
+            onOpenScreenshot={setLightboxIndex}
+          />
 
-              const handleAddMilestone = (event: React.FormEvent) => {
-                event.preventDefault();
-                if (!newMilestoneText.trim()) return;
-                addGameMilestone(game.id, newMilestoneText);
-                setNewMilestoneText("");
-              };
-
-              return (
-                <div className="milestones-card">
-                  {items.length > 0 && (
-                    <>
-                      <div className="milestone-summary-row">
-                        <span>
-                          {doneCount} of {items.length} objectives completed
-                        </span>
-                        <strong className="mono-num">{pct}%</strong>
-                      </div>
-                      <div className="progress-track">
-                        <span style={{ width: `${pct}%` }} />
-                      </div>
-                      <ul className="milestone-list">
-                        {items.map((item) => (
-                          <li
-                            key={item.id}
-                            className={`milestone-item ${item.completed ? "is-done" : ""}`}
-                          >
-                            <button
-                              type="button"
-                              className="milestone-check-btn"
-                              onClick={() => toggleGameMilestone(game.id, item.id)}
-                              aria-pressed={item.completed}
-                            >
-                              <span className="milestone-box" aria-hidden="true">
-                                {item.completed && <Check size={12} />}
-                              </span>
-                              <span className="milestone-label">{item.label}</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="milestone-delete-btn"
-                              onClick={() => deleteGameMilestone(game.id, item.id)}
-                              aria-label={`Remove milestone ${item.label}`}
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-
-                  <form className="milestone-add-form" onSubmit={handleAddMilestone}>
-                    <input
-                      type="text"
-                      value={newMilestoneText}
-                      onChange={(event) => setNewMilestoneText(event.target.value)}
-                      placeholder="Add a custom milestone (e.g., Defeat final boss, 100% Platinum)..."
-                      aria-label="New milestone objective"
-                    />
-                    <button type="submit" className="outline-button">
-                      <Plus size={14} /> Add
-                    </button>
-                  </form>
-                </div>
-              );
-            })()}
-          </section>
-
-          <section className="details-section">
-            <div className="section-heading">
-              <div>
-                <p className="section-kicker">Inside the world</p>
-                <h2>Artwork &amp; Media</h2>
-              </div>
-              <span className="section-meta">Select an image to enlarge</span>
-            </div>
-
-            <div className="detail-gallery">
-              {screenshots.map((shot, idx) => (
-                <motion.button
-                  key={`${shot.src}-${idx}`}
-                  type="button"
-                  whileHover={{ y: -2 }}
-                  transition={{ duration: 0.16, ease: PREMIUM_EASE }}
-                  className="gallery-item"
-                  onClick={() => setLightboxIndex(idx)}
-                  aria-label={`Open screenshot ${idx + 1}`}
-                >
-                  <GameCover
-                    src={shot.src}
-                    fallbackSrc={game.headerImage || game.cover}
-                    alt={shot.alt}
-                    title={game.title}
-                    genre={game.genre}
-                  />
-                </motion.button>
-              ))}
-            </div>
-          </section>
-
-          {relatedGames.length > 0 && (
-            <section className="details-section">
-              <div className="section-heading">
-                <div>
-                  <p className="section-kicker">Keep exploring</p>
-                  <h2>Top rated in {game.genre}</h2>
-                </div>
-              </div>
-
-              <div className="related-grid">
-                {relatedGames.map((related) => (
-                  <motion.button
-                    key={related.id}
-                    type="button"
-                    whileHover={{ y: -3 }}
-                    transition={{ duration: 0.16, ease: PREMIUM_EASE }}
-                    className="related-card"
-                    onClick={() => openGameDetails(related.id)}
-                  >
-                    <GameCover
-                      src={related.cover}
-                      fallbackSrc={related.headerImage}
-                      alt={`${related.title} artwork`}
-                      title={related.title}
-                      genre={related.genre}
-                    />
-                    <div className="related-card-copy">
-                      <span>{related.genre}</span>
-                      <h3>{related.title}</h3>
-                      <strong>★ {related.rating.toFixed(1)}</strong>
-                    </div>
-                  </motion.button>
-                ))}
-              </div>
-            </section>
-          )}
+          <RelatedGamesSection
+            genre={game.genre}
+            relatedGames={relatedGames}
+            onOpenGame={openGameDetails}
+          />
         </div>
 
         {/* Sticky Personal Progress Panel */}
-        <aside className="management-panel" aria-labelledby="progress-panel-title">
-          <div className="section-heading">
-            <div>
-              <p className="section-kicker">Your library</p>
-              <h2 id="progress-panel-title">Personal progress</h2>
-            </div>
-            <span className="saved-indicator">{savedLabel}</span>
-          </div>
-
-          <label className="form-field">
-            Status
-            <select
-              value={selectStatusValue}
-              onChange={(event) => {
-                const next = event.target.value as Exclude<GameStatus, "catalog">;
-                updateGameRecord(
-                  game.id,
-                  {
-                    status: next,
-                    ...(next === "completed" ? { progress: 100 } : {}),
-                  },
-                  true
-                );
-                setSavedLabel("Saved");
-                showToast("Game status saved.");
-              }}
-            >
-              {!game.inCollection && (
-                <option value="catalog" disabled>
-                  Not in collection — choose status
-                </option>
-              )}
-              <option value="backlog">Want to Play</option>
-              <option value="playing">Currently Playing</option>
-              <option value="completed">Completed</option>
-              <option value="on-hold">On Hold</option>
-              <option value="dropped">Dropped</option>
-            </select>
-          </label>
-
-          <label className="form-field">
-            <div className="form-field-header">
-              <span>Completion</span>
-              <output className="mono-num">{game.progress || 0}%</output>
-            </div>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={game.progress || 0}
-              onChange={(event) => {
-                const val = Number(event.target.value);
-                updateGameRecord(
-                  game.id,
-                  {
-                    progress: val,
-                    ...(val === 100 ? { status: "completed" } : {}),
-                  },
-                  true
-                );
-                setSavedLabel("Saved");
-              }}
-            />
-          </label>
-
-          <label className="form-field">
-            Hours played
-            <input
-              type="number"
-              min={0}
-              step={1}
-              value={hoursDraft}
-              onChange={(event) => {
-                const raw = event.target.value;
-                setHoursDraft(raw);
-                if (raw !== "") {
-                  updateGameRecord(
-                    game.id,
-                    { hoursPlayed: Math.max(0, Number(raw) || 0) },
-                    true
-                  );
-                  setSavedLabel("Saved");
-                }
-              }}
-              onBlur={() => {
-                const normalized = Math.max(0, Number(hoursDraft) || 0);
-                setHoursDraft(String(normalized));
-                updateGameRecord(game.id, { hoursPlayed: normalized }, true);
-                setSavedLabel("Saved");
-              }}
-            />
-          </label>
-
-          <label className="form-field">
-            Personal notes
-            <textarea
-              rows={6}
-              value={notesDraft}
-              onChange={(event) => {
-                setNotesDraft(event.target.value);
-                setSavedLabel("Unsaved");
-              }}
-              placeholder="Leave a note for your future self..."
-            />
-          </label>
-
-          <button
-            type="button"
-            className="outline-button save-notes-button"
-            onClick={() => {
-              updateGameRecord(game.id, { notes: notesDraft }, true);
-              setSavedLabel("Saved");
-              showToast("Personal notes saved.");
-            }}
-          >
-            Save notes
-          </button>
-
-          {shelves.length > 0 && (
-            <div className="detail-shelves-box">
-              <div className="detail-shelves-head">
-                <span>Custom shelves</span>
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => navigate("tierlist")}
-                >
-                  Manage
-                </button>
-              </div>
-              <div className="detail-shelves-list">
-                {shelves.map((shelf) => {
-                  const inShelf = shelf.gameIds.includes(game.id);
-                  return (
-                    <button
-                      key={shelf.id}
-                      type="button"
-                      className={`detail-shelf-toggle ${inShelf ? "is-active" : ""}`}
-                      onClick={() => toggleGameInShelf(shelf.id, game.id)}
-                      aria-pressed={inShelf}
-                    >
-                      <span>{shelf.name}</span>
-                      <span className="detail-shelf-check" aria-hidden="true">
-                        {inShelf ? <Check size={13} /> : <Plus size={13} />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </aside>
+        <ProgressPanel
+          game={game}
+          savedLabel={savedLabel}
+          selectStatusValue={selectStatusValue}
+          hoursDraft={hoursDraft}
+          notesDraft={notesDraft}
+          shelves={shelves}
+          onStatusChange={handleStatusChange}
+          onProgressChange={handleProgressChange}
+          onHoursChange={handleHoursChange}
+          onHoursBlur={handleHoursBlur}
+          onNotesChange={handleNotesChange}
+          onSaveNotes={handleSaveNotes}
+          onManageShelves={() => navigate("tierlist")}
+          onToggleShelf={toggleGameInShelf}
+        />
       </div>
 
       <footer className="page-footer">
@@ -607,64 +294,22 @@ export function DetailsPage() {
       </footer>
 
       {/* Animated Screenshot Lightbox */}
-      <ModalShell
-        open={lightboxIndex !== null && Boolean(screenshots[lightboxIndex])}
+      <LightboxModal
+        game={game}
+        screenshots={screenshots}
+        lightboxIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
-        ariaLabel="Screenshot viewer"
-        cardClassName="lightbox-card"
-      >
-        {lightboxIndex !== null && screenshots[lightboxIndex] && (
-          <>
-            <button
-              type="button"
-              className="icon-button lightbox-close"
-              onClick={() => setLightboxIndex(null)}
-              aria-label="Close screenshot viewer"
-            >
-              <X size={20} />
-            </button>
-
-            {screenshots.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  className="lightbox-control previous"
-                  onClick={() =>
-                    setLightboxIndex(
-                      (lightboxIndex - 1 + screenshots.length) % screenshots.length
-                    )
-                  }
-                  aria-label="Previous screenshot"
-                >
-                  <ChevronLeft size={22} />
-                </button>
-                <button
-                  type="button"
-                  className="lightbox-control next"
-                  onClick={() => setLightboxIndex((lightboxIndex + 1) % screenshots.length)}
-                  aria-label="Next screenshot"
-                >
-                  <ChevronRight size={22} />
-                </button>
-              </>
-            )}
-
-            <figure>
-              <GameCover
-                src={screenshots[lightboxIndex].src}
-                fallbackSrc={game.headerImage || game.cover}
-                alt={screenshots[lightboxIndex].alt}
-                title={game.title}
-                genre={game.genre}
-                loading="eager"
-              />
-              <figcaption className="tabular-nums">
-                {lightboxIndex + 1} / {screenshots.length} · {game.title}
-              </figcaption>
-            </figure>
-          </>
-        )}
-      </ModalShell>
+        onPrevious={() =>
+          setLightboxIndex((prev) =>
+            prev === null ? null : (prev - 1 + screenshots.length) % screenshots.length
+          )
+        }
+        onNext={() =>
+          setLightboxIndex((prev) =>
+            prev === null ? null : (prev + 1) % screenshots.length
+          )
+        }
+      />
     </section>
   );
 }

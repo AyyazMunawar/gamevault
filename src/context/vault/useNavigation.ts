@@ -2,9 +2,27 @@
 // collection filter, discover tab + compare pair, sidebar, modals
 // (add-game, command palette, wrapped), overview search, and the global
 // Escape / Cmd+K keyboard shortcuts. None of this is persisted.
-import { useCallback, useEffect, useState } from "react";
+//
+// URL routing: the browser URL is the source of truth for page +
+// selected game (see routes.ts). Internal navigation pushState()s the
+// matching path; popstate (back/forward) and the initial load parse
+// the URL back into state, so refresh and shared links land correctly.
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CURATED_GAMES_LIST } from "../../data/games";
 import type { ActivePage, GameStatus } from "../../types/gamevault";
+import { currentRoute, pathForPage, type CollectionFilter } from "./routes";
+
+function scrollTop() {
+  window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+}
+
+/** Push a path unless we are already on it (avoids duplicate entries). */
+function pushPath(path: string) {
+  const current = window.location.pathname + window.location.search;
+  if (current !== path) {
+    window.history.pushState(null, "", path);
+  }
+}
 
 const DEFAULT_COMPARE_PAIR: [string, string] = [
   CURATED_GAMES_LIST[0]?.id || "elden-ring",
@@ -12,12 +30,20 @@ const DEFAULT_COMPARE_PAIR: [string, string] = [
 ];
 
 export function useNavigation() {
-  const [page, setPage] = useState<ActivePage>("overview");
-  const [previousPage, setPreviousPage] = useState<ActivePage>("overview");
-  const [collectionFilter, setCollectionFilter] = useState<
-    "all" | Exclude<GameStatus, "catalog">
-  >("all");
-  const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
+  const [initialRoute] = useState(currentRoute);
+  const [page, setPage] = useState<ActivePage>(initialRoute.page);
+  const [previousPage, setPreviousPage] = useState<ActivePage>(
+    initialRoute.page === "details" ? "explore" : initialRoute.page
+  );
+  const [collectionFilter, setCollectionFilterState] =
+    useState<CollectionFilter>(initialRoute.collectionFilter);
+  const [selectedGameId, setSelectedGameId] = useState<string | null>(
+    initialRoute.gameId
+  );
+  const pageRef = useRef(page);
+  pageRef.current = page;
+  const selectedGameIdRef = useRef(selectedGameId);
+  selectedGameIdRef.current = selectedGameId;
   const [draftJournalGameId, setDraftJournalGameId] = useState<string | null>(null);
   const [discoverTab, setDiscoverTab] = useState<"picker" | "compare">("picker");
   const [comparePair, setComparePair] = useState<[string, string]>(DEFAULT_COMPARE_PAIR);
@@ -53,6 +79,45 @@ export function useNavigation() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  // Unknown paths fall back to overview; normalize the URL once.
+  useEffect(() => {
+    if (initialRoute.unknown) {
+      window.history.replaceState(null, "", "/");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Back / forward buttons: URL drives page state.
+  useEffect(() => {
+    const onPopState = () => {
+      const route = currentRoute();
+      if (route.unknown) {
+        window.history.replaceState(null, "", "/");
+      }
+      if (route.page !== "details") {
+        setPreviousPage(route.page);
+        setCollectionFilterState(route.collectionFilter);
+      }
+      setSelectedGameId(route.gameId);
+      setPage(route.page);
+      setSidebarOpen(false);
+      scrollTop();
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const setCollectionFilter = useCallback((filter: CollectionFilter) => {
+    setCollectionFilterState(filter);
+    if (window.location.pathname === "/collection") {
+      window.history.replaceState(
+        null,
+        "",
+        pathForPage("collection", null, filter)
+      );
+    }
+  }, []);
+
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches) {
       setSidebarOpen((prev) => !prev);
@@ -61,40 +126,51 @@ export function useNavigation() {
     }
   }, []);
 
-  const navigate = useCallback((nextPage: ActivePage, gameId?: string) => {
-    if (nextPage !== "details") {
-      setPreviousPage(nextPage);
-    }
-    if (gameId !== undefined) {
-      setSelectedGameId(gameId);
-    }
-    setPage(nextPage);
-    setSidebarOpen(false);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-  }, []);
+  const navigate = useCallback(
+    (nextPage: ActivePage, gameId?: string) => {
+      if (nextPage !== "details") {
+        setPreviousPage(nextPage);
+      }
+      if (gameId !== undefined) {
+        setSelectedGameId(gameId);
+      }
+      setPage(nextPage);
+      setSidebarOpen(false);
+      pushPath(
+        pathForPage(
+          nextPage,
+          gameId !== undefined ? gameId : selectedGameIdRef.current
+        )
+      );
+      scrollTop();
+    },
+    []
+  );
 
   const openCollectionWithFilter = useCallback(
     (filter: "all" | Exclude<GameStatus, "catalog">) => {
-      setCollectionFilter(filter);
+      setCollectionFilterState(filter);
       setPreviousPage("collection");
       setPage("collection");
       setSidebarOpen(false);
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      pushPath(pathForPage("collection", null, filter));
+      scrollTop();
     },
     []
   );
 
   const openGameDetails = useCallback(
     (gameId: string) => {
-      if (page !== "details") {
-        setPreviousPage(page);
+      if (pageRef.current !== "details") {
+        setPreviousPage(pageRef.current);
       }
       setSelectedGameId(gameId);
       setPage("details");
       setSidebarOpen(false);
-      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      pushPath(pathForPage("details", gameId));
+      scrollTop();
     },
-    [page]
+    []
   );
 
   const openJournalForGame = useCallback((gameId: string) => {
@@ -102,7 +178,8 @@ export function useNavigation() {
     setPreviousPage("journal");
     setPage("journal");
     setSidebarOpen(false);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    pushPath(pathForPage("journal"));
+    scrollTop();
   }, []);
 
   const openCompareWithGame = useCallback((gameId: string) => {
@@ -115,7 +192,8 @@ export function useNavigation() {
     setPreviousPage("discover");
     setPage("discover");
     setSidebarOpen(false);
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    pushPath(pathForPage("discover"));
+    scrollTop();
   }, []);
 
   const clearDraftJournalGameId = useCallback(() => {

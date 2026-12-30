@@ -1,31 +1,13 @@
-import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-  Heart,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight, Search, X } from "lucide-react";
+import { motion } from "motion/react";
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
-import { GameCover } from "../components/GameCover";
-import { ModalShell, PREMIUM_EASE } from "../components/MotionPrimitives";
 import { useVault } from "../context/VaultContext";
 import { FEATURED_GAME_IDS, GENRE_OPTIONS } from "../data/games";
 import type { Game } from "../types/gamevault";
-import { formatReviewLabel } from "../utils/analytics";
-
-type SortKey =
-  | "popular"
-  | "rating-desc"
-  | "rating-asc"
-  | "newest"
-  | "oldest"
-  | "az"
-  | "za";
-
-const PAGE_STEP = 24;
+import { ExploreGrid } from "./explore/ExploreGrid";
+import { ExploreSpotlight } from "./explore/ExploreSpotlight";
+import { PAGE_STEP, type SortKey } from "./explore/exploreFilters";
+import { QuickViewModal } from "./explore/QuickViewModal";
 
 export function ExplorePage() {
   const {
@@ -120,6 +102,11 @@ export function ExplorePage() {
     }
   };
 
+  const handleOpenFullDetails = (gameId: string) => {
+    setQuickViewGameId(null);
+    openGameDetails(gameId);
+  };
+
   return (
     <section className="page-content" aria-labelledby="explore-title">
       <div className="page-header-row">
@@ -151,98 +138,15 @@ export function ExplorePage() {
 
       {/* Cinematic Rotating Spotlight Banner */}
       {spotlightGame && (
-        <section
-          className="explore-spotlight"
-          aria-label="Featured game spotlight"
-          onMouseEnter={() => setSpotlightPaused(true)}
-          onMouseLeave={() => setSpotlightPaused(false)}
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={spotlightGame.id}
-              className="explore-spotlight-layer"
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: PREMIUM_EASE }}
-            >
-              <GameCover
-                src={
-                  spotlightGame.steamAppId
-                    ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${spotlightGame.steamAppId}/library_hero.jpg`
-                    : spotlightGame.headerImage || spotlightGame.cover
-                }
-                fallbackSrc={spotlightGame.headerImage || spotlightGame.cover}
-                alt={`${spotlightGame.title} spotlight banner`}
-                title={spotlightGame.title}
-                genre={spotlightGame.genre}
-                className="explore-spotlight-bg"
-                loading="eager"
-              />
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="explore-spotlight-inner">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={spotlightGame.id}
-                className="explore-spotlight-copy"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.3, ease: PREMIUM_EASE }}
-              >
-                <p className="explore-spotlight-kicker">
-                  Featured spotlight · {spotlightGame.genre} · {spotlightGame.releaseYear} · ★{" "}
-                  {spotlightGame.rating.toFixed(1)}
-                  {spotlightGame.reviewCount
-                    ? ` (${formatReviewLabel(spotlightGame.reviewCount)})`
-                    : ""}
-                </p>
-                <h2>{spotlightGame.title}</h2>
-                <p>{spotlightGame.description}</p>
-                <div className="explore-spotlight-actions">
-                  <button
-                    type="button"
-                    className="primary-button"
-                    onClick={() => openGameDetails(spotlightGame.id)}
-                  >
-                    Explore details <ArrowRight size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    className="outline-button"
-                    onClick={() => toggleCollection(spotlightGame.id)}
-                  >
-                    {spotlightGame.inCollection ? (
-                      <>
-                        <Check size={15} /> In collection
-                      </>
-                    ) : (
-                      <>
-                        <Plus size={15} /> Add to collection
-                      </>
-                    )}
-                  </button>
-                </div>
-              </motion.div>
-            </AnimatePresence>
-
-            <div className="spotlight-switcher" role="tablist" aria-label="Spotlight slides">
-              {featuredGames.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === spotlightIndex}
-                  aria-label={`Show ${item.title}`}
-                  className={`spotlight-dot ${idx === spotlightIndex ? "active" : ""}`}
-                  onClick={() => setSpotlightIndex(idx)}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
+        <ExploreSpotlight
+          spotlightGame={spotlightGame}
+          featuredGames={featuredGames}
+          spotlightIndex={spotlightIndex}
+          onPauseChange={setSpotlightPaused}
+          onSelectSpotlight={setSpotlightIndex}
+          onOpenGame={openGameDetails}
+          onToggleCollection={toggleCollection}
+        />
       )}
 
       {/* Search & Sort Toolbar */}
@@ -338,171 +242,23 @@ export function ExplorePage() {
       </section>
 
       {/* Full Catalog Grid */}
-      <section className="section-block" aria-labelledby="catalog-title">
-        <div className="section-heading">
-          <div>
-            <p className="section-kicker">The full library</p>
-            <h2 id="catalog-title">
-              {genre === "All Games" ? "Complete Game Catalog" : `${genre} Games`}
-            </h2>
-          </div>
-          <span className="section-meta">
-            {filteredGames.length.toLocaleString("en-US")}{" "}
-            {filteredGames.length === 1 ? "game" : "games"}
-          </span>
-        </div>
-
-        {!catalogReady && (
-          <>
-            <div className="catalog-loading" role="status">
-              <span className="catalog-loading-spinner" aria-hidden="true" />
-              Loading the full 5,300+ game catalog…
-            </div>
-            <div className="catalog-skeleton-grid" aria-hidden="true">
-              {Array.from({ length: 12 }).map((_, index) => (
-                <div key={index} className="catalog-skeleton-card" />
-              ))}
-            </div>
-          </>
-        )}
-
-        {visibleGames.length > 0 ? (
-          <>
-            <div className="explore-grid">
-              {visibleGames.map((game) => {
-                const isFavorite = favoriteIds.has(game.id);
-                return (
-                  <motion.article
-                    key={game.id}
-                    className="explore-card"
-                    tabIndex={0}
-                    whileHover={{ y: -4 }}
-                    transition={{ duration: 0.18, ease: PREMIUM_EASE }}
-                    onClick={() => openGameDetails(game.id)}
-                    onKeyDown={(event) => handleCardKeyDown(event, game.id)}
-                  >
-                    <div className="explore-cover">
-                      <GameCover
-                        src={game.cover}
-                        fallbackSrc={game.headerImage}
-                        alt={`${game.title} artwork`}
-                        title={game.title}
-                        genre={game.genre}
-                      />
-
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.85 }}
-                        className={`favorite-button ${isFavorite ? "is-favorite" : ""}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          toggleFavorite(game.id);
-                        }}
-                        aria-label={
-                          isFavorite
-                            ? `Remove ${game.title} from favorites`
-                            : `Add ${game.title} to favorites`
-                        }
-                        aria-pressed={isFavorite}
-                      >
-                        <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
-                      </motion.button>
-
-                      <button
-                        type="button"
-                        className="quick-view-trigger"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setQuickViewGameId(game.id);
-                        }}
-                      >
-                        Quick view ↗
-                      </button>
-                    </div>
-
-                    <div className="explore-card-info">
-                      <div className="explore-card-text">
-                        <h3 title={game.title}>{game.title}</h3>
-                        <div className="explore-meta">
-                          <span>{game.releaseYear}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{game.genre}</span>
-                          <span aria-hidden="true">·</span>
-                          <strong>
-                            <span className="star">★</span> {game.rating.toFixed(1)}
-                          </strong>
-                        </div>
-                      </div>
-
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.88 }}
-                        className={`collection-toggle-btn ${game.inCollection ? "is-collected" : ""}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          toggleCollection(game.id);
-                        }}
-                        aria-label={
-                          game.inCollection
-                            ? `Remove ${game.title} from collection`
-                            : `Add ${game.title} to collection`
-                        }
-                        title={game.inCollection ? "In your collection" : "Add to collection"}
-                      >
-                        {game.inCollection ? <Check size={15} /> : <Plus size={15} />}
-                      </motion.button>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </div>
-
-            {filteredGames.length > visibleCount && (
-              <div className="catalog-pagination">
-                <span className="section-meta">
-                  Displaying {visibleGames.length.toLocaleString("en-US")} of{" "}
-                  {filteredGames.length.toLocaleString("en-US")} titles
-                </span>
-                <div className="catalog-pagination-actions">
-                  <button
-                    type="button"
-                    className="outline-button"
-                    onClick={() => setVisibleCount((prev) => prev + PAGE_STEP)}
-                  >
-                    Load 24 more <ArrowDown size={15} />
-                  </button>
-                  {filteredGames.length - visibleCount > PAGE_STEP && (
-                    <button
-                      type="button"
-                      className="text-button"
-                      onClick={() => setVisibleCount((prev) => prev + 100)}
-                    >
-                      +100 titles
-                    </button>
-                  )}
-                  {visibleCount > PAGE_STEP && (
-                    <button
-                      type="button"
-                      className="text-button"
-                      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                    >
-                      Back to top ↑
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="empty-panel">
-            <h3>No games found</h3>
-            <p>Try another title, studio name, or reset your genre filters.</p>
-            <button type="button" className="outline-button" onClick={clearFilters}>
-              Clear filters
-            </button>
-          </div>
-        )}
-      </section>
+      <ExploreGrid
+        genre={genre}
+        catalogReady={catalogReady}
+        visibleGames={visibleGames}
+        filteredCount={filteredGames.length}
+        visibleCount={visibleCount}
+        favoriteIds={favoriteIds}
+        onOpenGame={openGameDetails}
+        onCardKeyDown={handleCardKeyDown}
+        onToggleFavorite={toggleFavorite}
+        onToggleCollection={toggleCollection}
+        onQuickView={setQuickViewGameId}
+        onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
+        onLoadMore100={() => setVisibleCount((prev) => prev + 100)}
+        onBackToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onClearFilters={clearFilters}
+      />
 
       <footer className="page-footer">
         <span>GameVault · Curiosity belongs in your collection.</span>
@@ -510,107 +266,14 @@ export function ExplorePage() {
       </footer>
 
       {/* Animated Quick View Modal */}
-      <ModalShell
-        open={Boolean(activeQuickView)}
+      <QuickViewModal
+        game={activeQuickView}
+        favoriteIds={favoriteIds}
         onClose={() => setQuickViewGameId(null)}
-        labelledBy="quickViewTitle"
-        cardClassName="modal-card quick-view-card"
-      >
-        {activeQuickView && (
-          <div className="quick-view-layout">
-            <div className="quick-view-art">
-              <GameCover
-                src={activeQuickView.cover}
-                fallbackSrc={activeQuickView.headerImage}
-                alt={`${activeQuickView.title} cover artwork`}
-                title={activeQuickView.title}
-                genre={activeQuickView.genre}
-              />
-            </div>
-
-            <div className="quick-view-details">
-              <button
-                type="button"
-                className="icon-button quick-view-close"
-                onClick={() => setQuickViewGameId(null)}
-                aria-label="Close quick view"
-              >
-                <X size={18} />
-              </button>
-
-              <p className="section-kicker">Game overview</p>
-              <h2 id="quickViewTitle">{activeQuickView.title}</h2>
-              <p className="quick-view-description">{activeQuickView.description}</p>
-
-              <div className="quick-view-meta">
-                <div className="quick-view-meta-item">
-                  <span>Release year</span>
-                  <strong className="tabular-nums">{activeQuickView.releaseYear}</strong>
-                </div>
-                <div className="quick-view-meta-item">
-                  <span>Genre</span>
-                  <strong>{activeQuickView.genre}</strong>
-                </div>
-                <div className="quick-view-meta-item">
-                  <span>Rating</span>
-                  <strong className="mono-num">
-                    ★ {activeQuickView.rating.toFixed(1)}
-                    {activeQuickView.reviewCount
-                      ? ` · ${formatReviewLabel(activeQuickView.reviewCount)}`
-                      : ""}
-                  </strong>
-                </div>
-                <div className="quick-view-meta-item">
-                  <span>Developer</span>
-                  <strong>{activeQuickView.developer}</strong>
-                </div>
-              </div>
-
-              <div className="quick-view-actions">
-                <button
-                  type="button"
-                  className="outline-button"
-                  onClick={() => toggleFavorite(activeQuickView.id)}
-                >
-                  <Heart
-                    size={15}
-                    fill={favoriteIds.has(activeQuickView.id) ? "currentColor" : "none"}
-                  />
-                  {favoriteIds.has(activeQuickView.id) ? "Favorited" : "Favorite"}
-                </button>
-
-                <button
-                  type="button"
-                  className="primary-button"
-                  onClick={() => toggleCollection(activeQuickView.id)}
-                >
-                  {activeQuickView.inCollection ? (
-                    <>
-                      <Check size={15} className="accent-icon" /> In collection
-                    </>
-                  ) : (
-                    <>
-                      Add to collection <ArrowRight size={15} className="accent-icon" />
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    const id = activeQuickView.id;
-                    setQuickViewGameId(null);
-                    openGameDetails(id);
-                  }}
-                >
-                  Full details <ArrowRight size={14} />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </ModalShell>
+        onToggleFavorite={toggleFavorite}
+        onToggleCollection={toggleCollection}
+        onOpenFullDetails={handleOpenFullDetails}
+      />
     </section>
   );
 }

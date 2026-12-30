@@ -1,32 +1,24 @@
-import {
-  ArrowRight,
-  Check,
-  Download,
-  RotateCcw,
-  Upload,
-  X,
-} from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import React, { useMemo, useState } from "react";
 import {
   AnimatedCounter,
-  ModalShell,
   StaggerGroup,
   StaggerItem,
 } from "../components/MotionPrimitives";
 import { PWAInstallButton } from "../components/PWAInstallButton";
 import { useVault } from "../context/VaultContext";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
-import type { GameVaultDataPayload } from "../types/gamevault";
 import { formatBytes } from "../utils/analytics";
 import {
   GAMEVAULT_SCHEMA_VERSION,
   validateGameVaultBackup,
 } from "../utils/storage";
-
-interface PendingImportState {
-  data: GameVaultDataPayload;
-  warnings: string[];
-}
+import { BackupCards } from "./data/BackupCards";
+import {
+  ImportPreviewModal,
+  type PendingImportState,
+} from "./data/ImportPreviewModal";
+import { ThemeStudio } from "./data/ThemeStudio";
 
 export function DataPage() {
   const {
@@ -127,6 +119,16 @@ export function DataPage() {
     setConfirmReplace(false);
   };
 
+  const handleCloseImportPreview = () => {
+    setPendingImport(null);
+    setConfirmReplace(false);
+  };
+
+  const handleImportModeChange = (mode: "merge" | "replace") => {
+    setImportMode(mode);
+    setConfirmReplace(false);
+  };
+
   const pendingCounts = pendingImport
     ? {
         collection: pendingImport.data.collectionIds.length,
@@ -219,124 +221,14 @@ export function DataPage() {
       </section>
 
       {/* Export / Import Backup Cards */}
-      <section className="backup-grid" aria-label="Backup actions">
-        <article className="data-card">
-          <div className="data-card-icon" aria-hidden="true">
-            <Download size={19} />
-          </div>
-          <p className="section-kicker">Take it with you</p>
-          <h2>Export a backup</h2>
-          <p className="data-card-copy">
-            Download a readable JSON snapshot of your collection, completion progress, favorites,
-            tier list, custom shelves, milestones, yearly goal, journal entries, and preferences.
-          </p>
-          <button type="button" className="primary-button" onClick={handleExport}>
-            Download backup <Download size={15} className="accent-icon" />
-          </button>
-          <small>
-            {lastExportTime
-              ? `Exported at ${lastExportTime}`
-              : "Nothing exported this session."}
-          </small>
-        </article>
-
-        <article className="data-card">
-          <div className="data-card-icon" aria-hidden="true">
-            <Upload size={19} />
-          </div>
-          <p className="section-kicker">Bring it back</p>
-          <h2>Import data</h2>
-          <p className="data-card-copy">
-            Preview any GameVault v1 backup before it changes anything. Choose whether to merge
-            records or replace your local data safely.
-          </p>
-          <label className="file-button">
-            <input
-              type="file"
-              accept="application/json,.json"
-              onChange={handleFileSelected}
-            />
-            <Upload size={15} /> Choose backup file
-          </label>
-          <small>
-            JSON backups only. Your current data stays untouched until you confirm.
-          </small>
-        </article>
-      </section>
+      <BackupCards
+        lastExportTime={lastExportTime}
+        onExport={handleExport}
+        onFileSelected={handleFileSelected}
+      />
 
       {/* Appearance Settings — Visual Theme Studio */}
-      <section className="settings-row theme-studio-section" aria-labelledby="appearance-title">
-        <div className="theme-studio-header">
-          <div>
-            <p className="section-kicker">Appearance</p>
-            <h2 id="appearance-title">Theme Studio</h2>
-            <p>
-              Switch between PlayStation 5 Midnight OLED with adaptive game backdrops, quiet
-              charcoal dark, or warm gallery light mode.
-            </p>
-          </div>
-        </div>
-
-        <div className="theme-studio-grid" role="radiogroup" aria-label="Color theme">
-          {(
-            [
-              {
-                id: "playstation",
-                title: "PlayStation OLED",
-                desc: "Midnight sapphire black, frosted glass chrome, cobalt focus rings & adaptive cover art.",
-                previewClass: "preview-playstation",
-              },
-              {
-                id: "dark",
-                title: "Charcoal Studio",
-                desc: "Matte dark slate canvas with subtle warm lime accents.",
-                previewClass: "preview-dark",
-              },
-              {
-                id: "light",
-                title: "Warm Paper",
-                desc: "Bright editorial paper surface with crisp contrast.",
-                previewClass: "preview-light",
-              },
-            ] as const
-          ).map((option) => {
-            const isSelected = theme === option.id;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={isSelected}
-                className={`theme-preview-card ${isSelected ? "is-selected" : ""}`}
-                onClick={() => setTheme(option.id)}
-              >
-                <div className={`theme-preview-canvas ${option.previewClass}`} aria-hidden="true">
-                  <div className="preview-rail">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                  <div className="preview-main">
-                    <div className="preview-banner" />
-                    <div className="preview-tiles">
-                      <span />
-                      <span />
-                      <span />
-                    </div>
-                  </div>
-                </div>
-                <div className="theme-preview-meta">
-                  <div>
-                    <strong>{option.title}</strong>
-                    <span>{option.desc}</span>
-                  </div>
-                  {isSelected && <Check size={16} className="theme-active-indicator" />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      <ThemeStudio theme={theme} onSetTheme={setTheme} />
 
       {/* Installable App (PWA) & Offline Support */}
       <section className="settings-row" aria-labelledby="pwa-settings-title">
@@ -384,126 +276,15 @@ export function DataPage() {
       </footer>
 
       {/* Animated Import Preview Modal */}
-      <ModalShell
-        open={Boolean(pendingImport && pendingCounts)}
-        onClose={() => {
-          setPendingImport(null);
-          setConfirmReplace(false);
-        }}
-        labelledBy="importPreviewTitle"
-        cardClassName="modal-card modal-card-wide"
-      >
-        {pendingImport && pendingCounts && (
-          <>
-            <div className="modal-heading">
-              <div>
-                <p className="section-kicker">Review before applying</p>
-                <h2 id="importPreviewTitle">Import preview</h2>
-              </div>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => {
-                  setPendingImport(null);
-                  setConfirmReplace(false);
-                }}
-                aria-label="Close import preview"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="import-summary">
-              <div className="import-stat">
-                <span>Collection</span>
-                <strong>{pendingCounts.collection}</strong>
-              </div>
-              <div className="import-stat">
-                <span>Favorites</span>
-                <strong>{pendingCounts.favorites}</strong>
-              </div>
-              <div className="import-stat">
-                <span>Journal</span>
-                <strong>{pendingCounts.journal}</strong>
-              </div>
-              <div className="import-stat">
-                <span>Reviews</span>
-                <strong>{pendingCounts.reviews}</strong>
-              </div>
-            </div>
-
-            {pendingImport.warnings.length > 0 && (
-              <div className="import-warnings">{pendingImport.warnings.join(" ")}</div>
-            )}
-
-            <div className="import-mode">
-              <label
-                className={`import-mode-option ${importMode === "merge" ? "is-selected" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="importMode"
-                  checked={importMode === "merge"}
-                  onChange={() => {
-                    setImportMode("merge");
-                    setConfirmReplace(false);
-                  }}
-                />
-                <div>
-                  <strong>Merge with existing data</strong>
-                  <span>Keep your current records when conflicts occur.</span>
-                </div>
-              </label>
-
-              <label
-                className={`import-mode-option ${importMode === "replace" ? "is-selected" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="importMode"
-                  checked={importMode === "replace"}
-                  onChange={() => {
-                    setImportMode("replace");
-                    setConfirmReplace(false);
-                  }}
-                />
-                <div>
-                  <strong>Replace existing data</strong>
-                  <span>Automatically saves a safety backup before replacing.</span>
-                </div>
-              </label>
-            </div>
-
-            {confirmReplace && (
-              <div className="confirm-replace-box">
-                Confirm replacement: your current GameVault data will be saved to the safety copy
-                and replaced with this backup. Click &ldquo;Confirm replace&rdquo; to proceed.
-              </div>
-            )}
-
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => {
-                  setPendingImport(null);
-                  setConfirmReplace(false);
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="primary-button"
-                onClick={handleApplyImport}
-              >
-                {confirmReplace ? "Confirm replace" : "Apply import"}{" "}
-                <ArrowRight size={15} className="accent-icon" />
-              </button>
-            </div>
-          </>
-        )}
-      </ModalShell>
+      <ImportPreviewModal
+        pendingImport={pendingImport}
+        pendingCounts={pendingCounts}
+        importMode={importMode}
+        confirmReplace={confirmReplace}
+        onClose={handleCloseImportPreview}
+        onImportModeChange={handleImportModeChange}
+        onApplyImport={handleApplyImport}
+      />
     </section>
   );
 }
