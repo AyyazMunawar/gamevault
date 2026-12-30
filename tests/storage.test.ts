@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   STORAGE_KEYS,
   createEmptyTierList,
+  createEmptyVaultData,
   getReplaceSafetyBackup,
   loadVaultSnapshot,
   mergeVaultData,
@@ -325,5 +326,47 @@ describe("normalizeThemeMode", () => {
     expect(normalizeThemeMode("light")).toBe("light");
     expect(normalizeThemeMode("neon")).toBe("playstation");
     expect(normalizeThemeMode(undefined, "light")).toBe("light");
+  });
+});
+
+
+describe("createEmptyVaultData (reset library)", () => {
+  it("returns a fully empty payload with defaults", () => {
+    const empty = createEmptyVaultData();
+    expect(empty.collectionIds).toEqual([]);
+    expect(empty.favorites).toEqual([]);
+    expect(empty.progress).toEqual({});
+    expect(empty.hours).toEqual({});
+    expect(empty.notes).toEqual({});
+    expect(empty.status).toEqual({});
+    expect(empty.customGames).toEqual([]);
+    expect(empty.journalEntries).toEqual([]);
+    expect(empty.tierList).toEqual(createEmptyTierList());
+    expect(empty.shelves).toEqual([]);
+    expect(empty.milestones).toEqual({});
+    expect(empty.yearlyGoal.target).toBe(12);
+    expect(empty.preferences.theme).toBe("playstation");
+  });
+
+  it("persisting the empty payload clears stored library data", () => {
+    persistVaultData(
+      makePayload({
+        collectionIds: ["elden-ring"],
+        journalEntries: [makeJournalEntry({ gameId: "elden-ring" })],
+        tierList: { S: ["elden-ring"], A: [], B: [], C: [], D: [] },
+      })
+    );
+    persistVaultData(createEmptyVaultData());
+    localStorageMock.setItem(STORAGE_KEYS.psThemeMigrated, "1");
+    const loaded = loadVaultSnapshot().data;
+    expect(loaded.collectionIds).toEqual([]);
+    expect(loaded.journalEntries).toEqual([]);
+    expect(loaded.tierList).toEqual(createEmptyTierList());
+  });
+
+  it("merging empty into existing data loses nothing (merge is union)", () => {
+    const current = makePayload({ collectionIds: ["hades"] });
+    const merged = mergeVaultData(current, createEmptyVaultData());
+    expect(merged.collectionIds).toEqual(["hades"]);
   });
 });

@@ -127,4 +127,6 @@ export interface VaultContextValue {
   lastSyncedAt: number | null;
   signInWithGoogle: () => Promise<void>;
   signOutCloud: () => Promise<void>;
+  /** Erase the whole library (local, plus cloud copy when signed in). */
+  resetLibrary: () => Promise<void>;
 }

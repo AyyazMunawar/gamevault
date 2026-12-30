@@ -129,6 +129,25 @@ export function createEmptyTierList(): TierListState {
   return { S: [], A: [], B: [], C: [], D: [] };
 }
 
+/** A brand-new, empty library payload (first run / reset library). */
+export function createEmptyVaultData(): GameVaultDataPayload {
+  return {
+    collectionIds: [],
+    favorites: [],
+    progress: {},
+    hours: {},
+    notes: {},
+    status: {},
+    customGames: [],
+    journalEntries: [],
+    tierList: createEmptyTierList(),
+    shelves: [],
+    milestones: {},
+    yearlyGoal: { year: new Date().getFullYear(), target: 12 },
+    preferences: { theme: "playstation" },
+  };
+}
+
 function sanitizeTierList(value: unknown, validIds?: Set<string>): TierListState {
   const obj = toObject(value);
   const seen = new Set<string>();

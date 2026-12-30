@@ -31,6 +31,7 @@ import {
 import type { SetVaultData, ShowToast } from "./types";
 
 const SIGNED_IN_HINT_KEY = "gamevault-cloud-signed-in";
+const RESET_GUARD_KEY = "gamevault-library-reset-at";
 const PUSH_DEBOUNCE_MS = 1500;
 // Firestore documents cap at 1 MiB; stay safely below it.
 const MAX_SYNC_BYTES = 950_000;
@@ -95,6 +96,17 @@ export function useCloudSync({
   const lastSeenUpdatedAtRef = useRef(0);
   const pushTimerRef = useRef<number | null>(null);
   const userInitiatedSignInRef = useRef(false);
+  // After a library reset, cloud snapshots older than the reset must
+  // never be merged back in (that would resurrect the deleted data).
+  const resetGuardAtRef = useRef<number>(
+    (() => {
+      try {
+        return Number(localStorage.getItem(RESET_GUARD_KEY)) || 0;
+      } catch {
+        return 0;
+      }
+    })()
+  );
   const errorToastShownRef = useRef(false);
 
   const reportSyncError = useCallback(
@@ -183,6 +195,7 @@ export function useCloudSync({
 
   const applyRemote = useCallback(
     async (remote: CloudDocument) => {
+      if ((remote.updatedAt || 0) < resetGuardAtRef.current) return;
       const remoteData = await validateCloudPayload(remote.data);
       if (!remoteData) {
         setCloudStatus("error");
@@ -251,6 +264,11 @@ export function useCloudSync({
             return;
           }
           lastSeenUpdatedAtRef.current = remote.updatedAt || 0;
+          if ((remote.updatedAt || 0) < resetGuardAtRef.current) {
+            // Cloud copy predates a reset on this device: overwrite it
+            // with the (empty) local library instead of merging back.
+            await pushToCloud(vaultDataRef.current);
+          } else {
           const merged = mergeVaultData(vaultDataRef.current, remoteData);
           if (payloadJson(merged) !== payloadJson(vaultDataRef.current)) {
             setVaultData(merged);
@@ -261,6 +279,7 @@ export function useCloudSync({
             lastSyncedJsonRef.current = payloadJson(merged);
             setLastSyncedAt(remote.updatedAt || Date.now());
             setCloudStatus("synced");
+          }
           }
         }
       } catch (error) {
@@ -444,11 +463,38 @@ export function useCloudSync({
     }
   }, [showToast]);
 
+  /**
+   * Clear the cloud copy after a local library reset. Sets the reset
+   * guard first so older cloud snapshots cannot resurrect the data,
+   * cancels any pending debounced push, then pushes the empty payload
+   * immediately. If the push fails (offline), the guard stays and the
+   * normal debounced push retries the empty payload on reconnect.
+   */
+  const resetCloudLibrary = useCallback(
+    async (empty: GameVaultDataPayload): Promise<boolean> => {
+      resetGuardAtRef.current = Date.now();
+      try {
+        localStorage.setItem(RESET_GUARD_KEY, String(resetGuardAtRef.current));
+      } catch {
+        // Guard still applies for this session.
+      }
+      if (pushTimerRef.current !== null) {
+        window.clearTimeout(pushTimerRef.current);
+        pushTimerRef.current = null;
+      }
+      if (!activeUidRef.current) return false;
+      setCloudStatus("syncing");
+      return pushToCloud(empty);
+    },
+    [pushToCloud]
+  );
+
   return {
     cloudUser,
     cloudStatus,
     lastSyncedAt,
     signInWithGoogle,
     signOutCloud,
+    resetCloudLibrary,
   };
 }

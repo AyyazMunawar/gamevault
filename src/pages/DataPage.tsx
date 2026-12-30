@@ -15,6 +15,7 @@ import {
 } from "../utils/storage";
 import { AccountCard } from "./data/AccountCard";
 import { BackupCards } from "./data/BackupCards";
+import { DangerZone } from "./data/DangerZone";
 import {
   ImportPreviewModal,
   type PendingImportState,
@@ -273,6 +274,9 @@ export function DataPage() {
           </button>
         )}
       </section>
+
+      {/* Danger zone: reset library (guarded, safety copy kept) */}
+      <DangerZone onDownloadBackup={handleExport} />
 
       <footer className="page-footer">
         <span>GameVault · Data portability &amp; preferences</span>

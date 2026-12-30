@@ -3,7 +3,7 @@
 // hooks under ./vault/ into the public useVault() value. The hook call
 // order below preserves the original effect registration order: theme,
 // persist, toast cleanup, sidebar Escape, Cmd+K, catalog idle load.
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { GameVaultDataPayload } from "../types/gamevault";
 import { loadVaultSnapshot, persistVaultData } from "../utils/storage";
 import type { VaultContextValue } from "./vault/types";
@@ -115,13 +115,13 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     showToast,
   });
 
-  const { safetyBackup, getSnapshot, importBackupData, restoreSafetyBackup } = useBackup({
+  const { safetyBackup, getSnapshot, importBackupData, restoreSafetyBackup, resetLibraryLocal } = useBackup({
     vaultData,
     setVaultData,
     showToast,
   });
 
-  const { cloudUser, cloudStatus, lastSyncedAt, signInWithGoogle, signOutCloud } =
+  const { cloudUser, cloudStatus, lastSyncedAt, signInWithGoogle, signOutCloud, resetCloudLibrary } =
     useCloudSync({
       vaultData,
       setVaultData,
@@ -129,6 +129,16 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       allGames,
       ensureCatalogLoaded,
     });
+
+  const resetLibrary = useCallback(async () => {
+    const empty = resetLibraryLocal();
+    const clearedCloud = await resetCloudLibrary(empty);
+    showToast(
+      clearedCloud
+        ? "Library reset. This device and your cloud copy are now empty."
+        : "Library reset on this device. A safety copy was kept here."
+    );
+  }, [resetLibraryLocal, resetCloudLibrary, showToast]);
 
   const value = useMemo<VaultContextValue>(
     () => ({
@@ -210,6 +220,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       lastSyncedAt,
       signInWithGoogle,
       signOutCloud,
+      resetLibrary,
     }),
     [
       page,
@@ -275,6 +286,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       lastSyncedAt,
       signInWithGoogle,
       signOutCloud,
+      resetLibrary,
     ]
   );
 

@@ -8,6 +8,7 @@ import type {
 } from "../../types/gamevault";
 import {
   GAMEVAULT_SCHEMA_VERSION,
+  createEmptyVaultData,
   getReplaceSafetyBackup,
   mergeVaultData,
   saveReplaceSafetyBackup,
@@ -50,11 +51,32 @@ export function useBackup({ vaultData, setVaultData, showToast }: UseBackupOptio
     [getSnapshot, showToast, setVaultData]
   );
 
+  /**
+   * Reset the library to empty. The current data is first saved into
+   * the safety-backup slot so it can be restored from this device.
+   * Returns the empty payload so the caller can also clear the cloud
+   * copy when signed in.
+   */
+  const resetLibraryLocal = useCallback((): GameVaultDataPayload => {
+    const backup = getSnapshot();
+    saveReplaceSafetyBackup(backup);
+    setSafetyBackup(backup);
+    const empty = createEmptyVaultData();
+    setVaultData(empty);
+    return empty;
+  }, [getSnapshot, setVaultData]);
+
   const restoreSafetyBackup = useCallback(() => {
     if (!safetyBackup) return;
     setVaultData(safetyBackup.data);
     showToast("Restored data from your last safety backup.");
   }, [safetyBackup, showToast, setVaultData]);
 
-  return { safetyBackup, getSnapshot, importBackupData, restoreSafetyBackup };
+  return {
+    safetyBackup,
+    getSnapshot,
+    importBackupData,
+    restoreSafetyBackup,
+    resetLibraryLocal,
+  };
 }
