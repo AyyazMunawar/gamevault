@@ -631,3 +631,56 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Paste-list import */
+.paste-import-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.paste-import-textarea:focus {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px var(--lime-wash);
+}
+.paste-import-actions {
+  margin-top: 12px;
+  align-items: center;
+}
+.paste-import-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted-strong);
+}
+.paste-import-status select {
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  font-size: 13.5px;
+}
+.paste-import-game {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.paste-import-cover {
+  width: 30px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex: none;
+}

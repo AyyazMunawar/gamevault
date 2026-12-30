@@ -161,6 +161,12 @@ export interface VaultContextValue {
   ) => SteamImportStats;
   /** Apply one bulk action to the given collection game ids. */
   bulkEditCollection: (gameIds: string[], action: BulkAction) => void;
+  /** Merge paste-list matched games into the collection. */
+  importPastedGames: (
+    games: Game[],
+    catalogGames: Game[],
+    status: Exclude<GameStatus, "catalog">
+  ) => import("../../utils/pasteImport").PasteImportStats;
   saveJournalEntry: (entry: Omit<JournalEntry, "id">, existingId?: string | null) => void;
   deleteJournalEntry: (entryId: string) => void;
   assignGameToTier: (

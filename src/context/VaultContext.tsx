@@ -132,6 +132,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     addCustomGame,
     registerSteamGame,
     importSteamLibrary,
+    importPastedGames,
     bulkEditCollection,
   } = useCollection({
     vaultData,
@@ -301,6 +302,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       addCustomGame,
       registerSteamGame,
       importSteamLibrary,
+      importPastedGames,
       bulkEditCollection,
       saveJournalEntry,
       deleteJournalEntry,
@@ -388,6 +390,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       addCustomGame,
       registerSteamGame,
       importSteamLibrary,
+      importPastedGames,
       bulkEditCollection,
       saveJournalEntry,
       deleteJournalEntry,

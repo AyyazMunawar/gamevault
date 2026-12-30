@@ -12,6 +12,10 @@ import type {
 } from "../../types/gamevault";
 import { applyBulkEdit, type BulkAction } from "../../utils/bulkEdit";
 import {
+  mergePastedGames,
+  type PasteImportStats,
+} from "../../utils/pasteImport";
+import {
   mergeSteamLibrary,
   type SteamImportStats,
   type SteamLibraryGame,
@@ -381,6 +385,26 @@ export function useCollection({
     [vaultData, gamesById, setVaultData, showToast]
   );
 
+  const importPastedGames = useCallback(
+    (
+      games: Game[],
+      catalogGames: Game[],
+      status: Exclude<GameStatus, "catalog">
+    ): PasteImportStats => {
+      const knownIds = new Set([
+        ...gamesById.keys(),
+        ...catalogGames.map((g) => g.id),
+      ]);
+      const outcome = mergePastedGames(vaultData, games, knownIds, status);
+      setVaultData(outcome.payload);
+      showToast(
+        `Import done: ${outcome.stats.added} added, ${outcome.stats.alreadyInCollection} already in your collection.`
+      );
+      return outcome.stats;
+    },
+    [vaultData, gamesById, setVaultData, showToast]
+  );
+
   const bulkEditCollection = useCallback(
     (gameIds: string[], action: BulkAction) => {
       const ids = [...new Set(gameIds)];
@@ -414,6 +438,7 @@ export function useCollection({
     addCustomGame,
     registerSteamGame,
     importSteamLibrary,
+    importPastedGames,
     bulkEditCollection,
   };
 }

@@ -100,9 +100,12 @@ export function SteamImportCard() {
         <h2 id="steam-import-title">Import from Steam</h2>
         <p className="data-card-copy">
           Bring your whole Steam library into GameVault — games, playtime
-          hours, and all. No Steam login needed: your profile and game
-          details just have to be public. Games you already track keep
-          their status, and hours never go down on a re-import.
+          hours, and all. Your profile and game details must be public.
+          Note: Steam only allows API keys on accounts with purchase
+          history, so brand-new or limited accounts (no games bought)
+          get access denied — use “Import a list of games” above
+          instead, it needs no key and no account. Games you already
+          track keep their status, and hours never go down.
         </p>
 
         <form className="steam-import-form" onSubmit={handleFetch}>

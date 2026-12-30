@@ -22,6 +22,7 @@ import {
   ImportPreviewModal,
   type PendingImportState,
 } from "./data/ImportPreviewModal";
+import { PasteImportCard } from "./data/PasteImportCard";
 import { SteamImportCard } from "./data/SteamImportCard";
 import { ThemeStudio } from "./data/ThemeStudio";
 
@@ -235,6 +236,9 @@ export function DataPage() {
         onExport={handleExport}
         onFileSelected={handleFileSelected}
       />
+
+      {/* Keyless paste-list import */}
+      <PasteImportCard />
 
       {/* Steam Library Import */}
       <SteamImportCard />
