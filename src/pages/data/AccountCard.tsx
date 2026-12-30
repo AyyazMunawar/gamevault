@@ -11,6 +11,7 @@ const STATUS_LABELS: Record<CloudSyncStatus, string> = {
   loading: "Connecting…",
   syncing: "Syncing…",
   synced: "Synced",
+  "action-needed": "Action needed — choose what happens to this device's library",
   offline: "Offline — will sync when you reconnect",
   error: "Sync problem — local library is safe",
 };
@@ -50,7 +51,9 @@ export function AccountCard() {
               </div>
             </div>
             <p className="account-status" role="status">
-              {cloudStatus === "offline" || cloudStatus === "error" ? (
+              {cloudStatus === "offline" ||
+            cloudStatus === "error" ||
+            cloudStatus === "action-needed" ? (
                 <CloudOff size={15} aria-hidden="true" />
               ) : busy ? (
                 <LoaderCircle size={15} className="account-spinner" aria-hidden="true" />

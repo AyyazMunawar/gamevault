@@ -19,6 +19,11 @@ import type {
   TierRank,
   YearlyGoal,
 } from "../../types/gamevault";
+import type {
+  AccountSwitchChoice,
+  AccountSwitchReason,
+  LibraryCounts,
+} from "../../utils/accountSafety";
 import type { BulkAction } from "../../utils/bulkEdit";
 import type {
   SteamImportStats,
@@ -36,6 +41,17 @@ export type SetVaultData = Dispatch<SetStateAction<GameVaultDataPayload>>;
 
 /** Signature of the toast helper shared by the action hooks. */
 export type ShowToast = (message: string, isError?: boolean) => void;
+
+/**
+ * A sign-in paused by the account-switch guard: the local library is
+ * non-empty and is not known to belong to this account, so sync waits
+ * for an explicit merge / start-fresh / cancel choice.
+ */
+export interface PendingAccountSwitch {
+  user: CloudUser;
+  reason: Exclude<AccountSwitchReason, "empty-local" | "same-owner">;
+  localCounts: LibraryCounts;
+}
 
 export interface VaultContextValue {
   page: ActivePage;
@@ -159,6 +175,17 @@ export interface VaultContextValue {
   lastSyncedAt: number | null;
   signInWithGoogle: () => Promise<void>;
   signOutCloud: () => Promise<void>;
+  /** Non-null while sync is paused for an account-switch choice. */
+  pendingAccountSwitch: PendingAccountSwitch | null;
+  resolveAccountSwitch: (choice: AccountSwitchChoice) => Promise<void>;
+  /**
+   * Permanently delete the signed-in account: Firestore users/{uid}
+   * document first, then the Firebase Auth user (reauthenticating if
+   * Firebase requires a recent login). The local library is kept or
+   * cleared per the flag; ownership memory is cleared either way.
+   * Resolves false when deletion did not complete (local untouched).
+   */
+  deleteAccount: (keepLocalLibrary: boolean) => Promise<boolean>;
   /** Erase the whole library (local, plus cloud copy when signed in). */
   resetLibrary: () => Promise<void>;
 }

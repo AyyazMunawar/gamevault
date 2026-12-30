@@ -1,5 +1,6 @@
 import React from "react";
 import { RotateCcw, TriangleAlert } from "lucide-react";
+import { recordError } from "../utils/errorLog";
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -27,6 +28,8 @@ export class ErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error("GameVault page error:", error, info.componentStack);
+    // Also keep it in the on-device error log (Data & Settings).
+    recordError("react", error);
   }
 
   componentDidUpdate(prevProps: ErrorBoundaryProps) {

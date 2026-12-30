@@ -3,9 +3,14 @@
 // hooks under ./vault/ into the public useVault() value. The hook call
 // order below preserves the original effect registration order: theme,
 // persist, toast cleanup, sidebar Escape, Cmd+K, catalog idle load.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { GameVaultDataPayload } from "../types/gamevault";
-import { loadVaultSnapshot, persistVaultData } from "../utils/storage";
+import { installGlobalErrorHandlers, recordError } from "../utils/errorLog";
+import {
+  loadVaultSnapshot,
+  onStorageWriteError,
+  persistVaultData,
+} from "../utils/storage";
 import type { VaultContextValue } from "./vault/types";
 import { useBackup } from "./vault/useBackup";
 import { useCatalog } from "./vault/useCatalog";
@@ -28,11 +33,44 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
 
   const { theme, setTheme, toggleTheme } = usePreferences({ vaultData, setVaultData });
 
+  const { toast, showToast } = useToast();
+
+  // localStorage write failures (quota full / storage blocked) are
+  // surfaced, never silent: toast throttled to once per 30s so typing
+  // in a notes field cannot spam, plus a local error-log entry.
+  const lastStorageToastAtRef = useRef(0);
+  useEffect(() => {
+    return onStorageWriteError((error) => {
+      recordError(
+        "storage",
+        new Error(`${error.errorName} writing ${error.key}: ${error.message}`)
+      );
+      const now = Date.now();
+      if (now - lastStorageToastAtRef.current < 30_000) return;
+      lastStorageToastAtRef.current = now;
+      showToast(
+        error.isQuota
+          ? "Device storage is full — latest changes may not be saved here. Export a backup from Data & Settings and free up space."
+          : "Could not save to device storage — latest changes may not persist. Export a backup from Data & Settings.",
+        true
+      );
+    });
+  }, [showToast]);
+
+  // On-device error log: capture uncaught errors/rejections, toast
+  // once per session, viewable/clearable on the Data page.
+  useEffect(() => {
+    return installGlobalErrorHandlers(() => {
+      showToast(
+        "Something went wrong. Details were saved to the error log in Data & Settings.",
+        true
+      );
+    });
+  }, [showToast]);
+
   useEffect(() => {
     persistVaultData(vaultData);
   }, [vaultData]);
-
-  const { toast, showToast } = useToast();
 
   const {
     page,
@@ -130,20 +168,30 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     showToast,
   });
 
-  const { safetyBackup, getSnapshot, importBackupData, restoreSafetyBackup, resetLibraryLocal } = useBackup({
+  const { safetyBackup, getSnapshot, importBackupData, restoreSafetyBackup, clearSafetyBackup, resetLibraryLocal } = useBackup({
     vaultData,
     setVaultData,
     showToast,
   });
 
-  const { cloudUser, cloudStatus, lastSyncedAt, signInWithGoogle, signOutCloud, resetCloudLibrary } =
-    useCloudSync({
-      vaultData,
-      setVaultData,
-      showToast,
-      allGames,
-      ensureCatalogLoaded,
-    });
+  const {
+    cloudUser,
+    cloudStatus,
+    lastSyncedAt,
+    signInWithGoogle,
+    signOutCloud,
+    pendingAccountSwitch,
+    resolveAccountSwitch,
+    deleteAccount,
+    resetCloudLibrary,
+  } = useCloudSync({
+    vaultData,
+    setVaultData,
+    showToast,
+    allGames,
+    ensureCatalogLoaded,
+    onClearLocalLibrary: clearSafetyBackup,
+  });
 
   const resetLibrary = useCallback(async () => {
     const empty = resetLibraryLocal();
@@ -248,6 +296,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       lastSyncedAt,
       signInWithGoogle,
       signOutCloud,
+      pendingAccountSwitch,
+      resolveAccountSwitch,
+      deleteAccount,
       resetLibrary,
     }),
     [
@@ -322,6 +373,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       lastSyncedAt,
       signInWithGoogle,
       signOutCloud,
+      pendingAccountSwitch,
+      resolveAccountSwitch,
+      deleteAccount,
       resetLibrary,
     ]
   );

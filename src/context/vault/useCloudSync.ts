@@ -5,9 +5,18 @@
 // signed in, the whole GameVaultDataPayload lives in one Firestore
 // document, users/{uid}, as { data, schemaVersion, updatedAt, origin }.
 //
+// Account-switch guard (never silently merge someone else's library):
+// lastUid + libraryOwnerUid are remembered locally. If a different
+// account signs in while the local library is non-empty and not known
+// to belong to it, sync pauses (no merge, no push, no snapshot
+// listener) and the user chooses merge / start fresh / cancel.
+//
 // Merge policy (never lose data):
-// - First sign-in: cloud and local are union-merged with the existing
-//   mergeVaultData logic, then the merged result is pushed back.
+// - First sign-in (same/unknown-empty owner, or explicit "merge"):
+//   cloud and local are union-merged with the existing mergeVaultData
+//   logic, then the merged result is pushed back.
+// - Explicit "start fresh": local library is replaced by this
+//   account's cloud copy (or emptied when the account has none).
 // - Later local edits: debounced push of the full payload.
 // - Changes from another device (onSnapshot): if this device has no
 //   unsynced edits, the cloud payload is applied as-is so deletions
@@ -24,11 +33,29 @@ import type { Unsubscribe } from "firebase/auth";
 import type { CloudSyncStatus, CloudUser, FirebaseBundle } from "../../lib/firebase";
 import type { Game, GameVaultDataPayload } from "../../types/gamevault";
 import {
+  clearAccountOwnership,
+  countLibraryItems,
+  decideAccountSwitch,
+  decideRemoteApply,
+  effectiveResetGuardAt,
+  isLibraryEmpty,
+  readLastUid,
+  readLibraryOwnerUid,
+  rememberAccountOwnership,
+  type AccountSwitchChoice,
+} from "../../utils/accountSafety";
+import {
   GAMEVAULT_SCHEMA_VERSION,
+  STORAGE_KEYS,
+  createEmptyVaultData,
   mergeVaultData,
   validateGameVaultBackup,
 } from "../../utils/storage";
-import type { SetVaultData, ShowToast } from "./types";
+import type {
+  PendingAccountSwitch,
+  SetVaultData,
+  ShowToast,
+} from "./types";
 
 const SIGNED_IN_HINT_KEY = "gamevault-cloud-signed-in";
 const RESET_GUARD_KEY = "gamevault-library-reset-at";
@@ -42,6 +69,12 @@ interface UseCloudSyncOptions {
   showToast: ShowToast;
   allGames: Game[];
   ensureCatalogLoaded: () => Promise<Game[]>;
+  /**
+   * Called when the local library is deliberately cleared (account
+   * switch "start fresh", account delete with clear-local) so the
+   * on-device safety copy is erased too, not left restorable.
+   */
+  onClearLocalLibrary?: () => void;
 }
 
 interface CloudDocument {
@@ -72,6 +105,7 @@ export function useCloudSync({
   showToast,
   allGames,
   ensureCatalogLoaded,
+  onClearLocalLibrary,
 }: UseCloudSyncOptions) {
   const [cloudUser, setCloudUser] = useState<CloudUser | null>(null);
   const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>("signed-out");
@@ -98,16 +132,54 @@ export function useCloudSync({
   const userInitiatedSignInRef = useRef(false);
   // After a library reset, cloud snapshots older than the reset must
   // never be merged back in (that would resurrect the deleted data).
-  const resetGuardAtRef = useRef<number>(
+  // The guard is account-scoped (see effectiveResetGuardAt) so one
+  // account's reset can never wipe another account's cloud copy.
+  const resetGuardRef = useRef<{ at: number; uid: string | null }>(
     (() => {
       try {
-        return Number(localStorage.getItem(RESET_GUARD_KEY)) || 0;
+        const raw = localStorage.getItem(RESET_GUARD_KEY);
+        if (!raw) return { at: 0, uid: null };
+        const parsed: unknown = JSON.parse(raw);
+        if (typeof parsed === "number") return { at: parsed || 0, uid: null };
+        if (parsed && typeof parsed === "object") {
+          const record = parsed as Record<string, unknown>;
+          return {
+            at: Number(record.at) || 0,
+            uid: typeof record.uid === "string" ? record.uid : null,
+          };
+        }
+        return { at: 0, uid: null };
       } catch {
-        return 0;
+        return { at: 0, uid: null };
       }
     })()
   );
+  const [pendingAccountSwitch, setPendingAccountSwitch] =
+    useState<PendingAccountSwitch | null>(null);
+  const pendingSwitchRef = useRef<{
+    bundle: FirebaseBundle;
+    user: CloudUser;
+  } | null>(null);
   const errorToastShownRef = useRef(false);
+
+  const resetGuardFor = useCallback((uid: string): number => {
+    return effectiveResetGuardAt({
+      guardAt: resetGuardRef.current.at,
+      guardUid: resetGuardRef.current.uid,
+      uid,
+      libraryOwnerUid: readLibraryOwnerUid(),
+      lastUid: readLastUid(),
+    });
+  }, []);
+
+  const clearResetGuard = useCallback(() => {
+    resetGuardRef.current = { at: 0, uid: null };
+    try {
+      localStorage.removeItem(RESET_GUARD_KEY);
+    } catch {
+      // Best-effort only.
+    }
+  }, []);
 
   const reportSyncError = useCallback(
     (error: unknown) => {
@@ -195,7 +267,8 @@ export function useCloudSync({
 
   const applyRemote = useCallback(
     async (remote: CloudDocument) => {
-      if ((remote.updatedAt || 0) < resetGuardAtRef.current) return;
+      const uid = activeUidRef.current;
+      if (!uid) return;
       const remoteData = await validateCloudPayload(remote.data);
       if (!remoteData) {
         setCloudStatus("error");
@@ -203,22 +276,28 @@ export function useCloudSync({
         return;
       }
       const local = vaultDataRef.current;
-      const localJson = payloadJson(local);
-      const remoteJson = payloadJson(remoteData);
+      const decision = decideRemoteApply({
+        localJson: payloadJson(local),
+        remoteJson: payloadJson(remoteData),
+        lastSyncedJson: lastSyncedJsonRef.current,
+        remoteUpdatedAt: remote.updatedAt || 0,
+        resetGuardAt: resetGuardFor(uid),
+      });
+      if (decision === "ignore-stale-after-reset") return;
       lastSeenUpdatedAtRef.current = Math.max(
         lastSeenUpdatedAtRef.current,
         remote.updatedAt || 0
       );
-      if (remoteJson === localJson) {
-        lastSyncedJsonRef.current = remoteJson;
+      if (decision === "already-synced") {
+        lastSyncedJsonRef.current = payloadJson(remoteData);
         setLastSyncedAt(remote.updatedAt || Date.now());
         setCloudStatus("synced");
         return;
       }
-      if (localJson === lastSyncedJsonRef.current) {
+      if (decision === "apply-remote") {
         // No unsynced local edits: take the cloud copy as-is so
         // deletions made on another device propagate here.
-        lastSyncedJsonRef.current = remoteJson;
+        lastSyncedJsonRef.current = payloadJson(remoteData);
         setVaultData(remoteData);
         setLastSyncedAt(remote.updatedAt || Date.now());
         setCloudStatus("synced");
@@ -229,12 +308,50 @@ export function useCloudSync({
       setVaultData(merged);
       await pushToCloud(merged);
     },
-    [pushToCloud, setVaultData, showToast, validateCloudPayload]
+    [pushToCloud, resetGuardFor, setVaultData, showToast, validateCloudPayload]
   );
 
   const startSync = useCallback(
-    async (bundle: FirebaseBundle, user: CloudUser) => {
+    async (
+      bundle: FirebaseBundle,
+      user: CloudUser,
+      mode: "normal" | "merge" | "start-fresh" = "normal"
+    ) => {
       if (activeUidRef.current === user.uid && initialSyncDoneRef.current) return;
+      if (mode === "normal") {
+        // Account-switch guard: pause before touching anything when
+        // this device holds a non-empty library that is not known to
+        // belong to the account that just signed in.
+        const decision = decideAccountSwitch({
+          newUid: user.uid,
+          lastUid: readLastUid(),
+          libraryOwnerUid: readLibraryOwnerUid(),
+          localLibraryEmpty: isLibraryEmpty(vaultDataRef.current),
+        });
+        if (decision.action === "prompt") {
+          pendingSwitchRef.current = { bundle, user };
+          setPendingAccountSwitch({
+            user,
+            reason:
+              decision.reason === "different-owner"
+                ? "different-owner"
+                : "unknown-owner",
+            localCounts: countLibraryItems(vaultDataRef.current),
+          });
+          setCloudUser(user);
+          setCloudStatus("action-needed");
+          try {
+            // Remember the session so a reload re-prompts instead of
+            // silently dropping the sign-in.
+            localStorage.setItem(SIGNED_IN_HINT_KEY, "1");
+          } catch {
+            // Hint is best-effort only.
+          }
+          return;
+        }
+      }
+      pendingSwitchRef.current = null;
+      setPendingAccountSwitch(null);
       activeUidRef.current = user.uid;
       initialSyncDoneRef.current = false;
       setCloudUser(user);
@@ -250,8 +367,16 @@ export function useCloudSync({
         const snapshot = await getDoc(docRef);
         if (activeUidRef.current !== user.uid) return;
         if (!snapshot.exists()) {
-          // First sign-in on this account: upload the local library.
-          await pushToCloud(vaultDataRef.current);
+          if (mode === "start-fresh") {
+            // This account has no cloud copy: start from empty here.
+            const empty = createEmptyVaultData();
+            onClearLocalLibrary?.();
+            setVaultData(empty);
+            await pushToCloud(empty);
+          } else {
+            // First sign-in on this account: upload the local library.
+            await pushToCloud(vaultDataRef.current);
+          }
         } else {
           const remote = snapshot.data() as CloudDocument;
           const remoteData = await validateCloudPayload(remote.data);
@@ -264,22 +389,35 @@ export function useCloudSync({
             return;
           }
           lastSeenUpdatedAtRef.current = remote.updatedAt || 0;
-          if ((remote.updatedAt || 0) < resetGuardAtRef.current) {
+          if (mode === "start-fresh") {
+            // Explicit choice: this account's cloud copy replaces the
+            // local library wholesale (reset guard does not apply).
+            lastSyncedJsonRef.current = payloadJson(remoteData);
+            onClearLocalLibrary?.();
+            setVaultData(remoteData);
+            setLastSyncedAt(remote.updatedAt || Date.now());
+            setCloudStatus("synced");
+          } else if (
+            mode === "normal" &&
+            (remote.updatedAt || 0) < resetGuardFor(user.uid)
+          ) {
             // Cloud copy predates a reset on this device: overwrite it
             // with the (empty) local library instead of merging back.
             await pushToCloud(vaultDataRef.current);
           } else {
-          const merged = mergeVaultData(vaultDataRef.current, remoteData);
-          if (payloadJson(merged) !== payloadJson(vaultDataRef.current)) {
-            setVaultData(merged);
-          }
-          if (payloadJson(merged) !== payloadJson(remoteData)) {
-            await pushToCloud(merged);
-          } else {
-            lastSyncedJsonRef.current = payloadJson(merged);
-            setLastSyncedAt(remote.updatedAt || Date.now());
-            setCloudStatus("synced");
-          }
+            // Normal same-owner sync, or explicit "merge" choice:
+            // union-merge local + cloud, push back if it changed.
+            const merged = mergeVaultData(vaultDataRef.current, remoteData);
+            if (payloadJson(merged) !== payloadJson(vaultDataRef.current)) {
+              setVaultData(merged);
+            }
+            if (payloadJson(merged) !== payloadJson(remoteData)) {
+              await pushToCloud(merged);
+            } else {
+              lastSyncedJsonRef.current = payloadJson(merged);
+              setLastSyncedAt(remote.updatedAt || Date.now());
+              setCloudStatus("synced");
+            }
           }
         }
       } catch (error) {
@@ -288,9 +426,21 @@ export function useCloudSync({
       }
       if (activeUidRef.current !== user.uid) return;
       initialSyncDoneRef.current = true;
+      // Ownership is only remembered after a successful initial sync,
+      // so a failed first sync re-prompts instead of silently merging
+      // on the next attempt.
+      rememberAccountOwnership(user.uid);
+      if (mode !== "normal") {
+        // The explicit choice supersedes any earlier reset guard.
+        clearResetGuard();
+      }
       if (userInitiatedSignInRef.current) {
         userInitiatedSignInRef.current = false;
-        showToast(`Signed in as ${user.displayName || user.email || "Google user"} — library synced.`);
+        showToast(
+          mode === "start-fresh"
+            ? `Signed in as ${user.displayName || user.email || "Google user"} — loaded this account's cloud library.`
+            : `Signed in as ${user.displayName || user.email || "Google user"} — library synced.`
+        );
       }
       snapshotUnsubscribeRef.current?.();
       snapshotUnsubscribeRef.current = onSnapshot(
@@ -308,7 +458,17 @@ export function useCloudSync({
         }
       );
     },
-    [applyRemote, pushToCloud, reportSyncError, setVaultData, showToast, validateCloudPayload]
+    [
+      applyRemote,
+      clearResetGuard,
+      onClearLocalLibrary,
+      pushToCloud,
+      reportSyncError,
+      resetGuardFor,
+      setVaultData,
+      showToast,
+      validateCloudPayload,
+    ]
   );
 
   const stopSync = useCallback(() => {
@@ -339,6 +499,8 @@ export function useCloudSync({
             void startSync(bundle, toCloudUser(user));
           } else {
             stopSync();
+            pendingSwitchRef.current = null;
+            setPendingAccountSwitch(null);
             setCloudUser(null);
             setCloudStatus("signed-out");
             setLastSyncedAt(null);
@@ -457,11 +619,132 @@ export function useCloudSync({
       const bundle = bundleRef.current;
       if (bundle) await bundle.authApi.signOut(bundle.auth);
       // onAuthStateChanged clears state; local library stays untouched.
+      // Ownership memory (lastUid/libraryOwnerUid) is kept on purpose:
+      // it is what lets the guard recognise a different account later.
       showToast("Signed out. Your library remains on this device.");
     } catch {
       showToast("Sign-out failed. Please try again.", true);
     }
   }, [showToast]);
+
+  /**
+   * Resolve a paused account-switch sign-in. "merge" union-merges the
+   * local library into the new account, "start-fresh" replaces the
+   * local library with that account's cloud copy, and "cancel" signs
+   * the new account back out leaving local data untouched.
+   */
+  const resolveAccountSwitch = useCallback(
+    async (choice: AccountSwitchChoice) => {
+      const pending = pendingSwitchRef.current;
+      if (!pending) return;
+      pendingSwitchRef.current = null;
+      setPendingAccountSwitch(null);
+      if (choice === "cancel") {
+        userInitiatedSignInRef.current = false;
+        try {
+          await pending.bundle.authApi.signOut(pending.bundle.auth);
+        } catch {
+          // Auth listener still clears state if sign-out landed.
+        }
+        showToast(
+          "Sign-in cancelled. Nothing was merged and your local library is unchanged."
+        );
+        return;
+      }
+      await startSync(pending.bundle, pending.user, choice);
+    },
+    [showToast, startSync]
+  );
+
+  /**
+   * Permanently delete the signed-in account. Order matters: the
+   * Firestore users/{uid} document goes first (after the Auth user is
+   * gone, security rules would no longer let us delete it), then the
+   * Firebase Auth user. If Firebase demands a recent login, a Google
+   * reauthentication popup runs and deletion retries once. Sync is
+   * paused before deleting so no debounced push can recreate the
+   * document. The local library is only kept/cleared after both
+   * deletions succeed; on failure it is left exactly as it was.
+   */
+  const deleteAccount = useCallback(
+    async (keepLocalLibrary: boolean): Promise<boolean> => {
+      const bundle = bundleRef.current;
+      const currentUser = bundle?.auth.currentUser ?? null;
+      if (!bundle || !currentUser) {
+        showToast("You need to be signed in to delete your account.", true);
+        return false;
+      }
+      const uid = currentUser.uid;
+      // Pause sync first: cancel pending pushes and the snapshot
+      // listener so nothing recreates users/{uid} mid-deletion.
+      stopSync();
+      pendingSwitchRef.current = null;
+      setPendingAccountSwitch(null);
+      setCloudStatus("loading");
+
+      const deleteCloudDoc = () =>
+        bundle.firestoreApi.deleteDoc(
+          bundle.firestoreApi.doc(bundle.db, "users", uid)
+        );
+      const deleteAuthUser = () => bundle.authApi.deleteUser(currentUser);
+
+      try {
+        await deleteCloudDoc();
+        try {
+          await deleteAuthUser();
+        } catch (error) {
+          if (errorCode(error) !== "auth/requires-recent-login") throw error;
+          showToast("Confirm it's you to finish deleting your account.");
+          const provider = new bundle.authApi.GoogleAuthProvider();
+          await bundle.authApi.reauthenticateWithPopup(currentUser, provider);
+          // The doc is already gone; deleting again is a harmless
+          // no-op that also covers any recreation in between.
+          await deleteCloudDoc();
+          await deleteAuthUser();
+        }
+      } catch (error) {
+        const code = errorCode(error);
+        setCloudStatus("error");
+        showToast(
+          code === "auth/popup-closed-by-user" ||
+            code === "auth/cancelled-popup-request"
+            ? "Account deletion was cancelled. Your local library is unchanged; the cloud copy may already be deleted — reloading will re-sync it from this device."
+            : "Account deletion did not finish. Your local library is unchanged; please try again.",
+          true
+        );
+        return false;
+      }
+
+      // Both deletions succeeded. Forget ownership so kept local data
+      // is treated as unknown-owner (next sign-in prompts, no silent
+      // merge), and drop the session hint + reset guard.
+      clearAccountOwnership();
+      clearResetGuard();
+      try {
+        localStorage.removeItem(SIGNED_IN_HINT_KEY);
+        if (!keepLocalLibrary) {
+          // "Clear local" also erases the on-device safety copy.
+          localStorage.removeItem(STORAGE_KEYS.replaceBackup);
+        }
+      } catch {
+        // Best-effort only.
+      }
+      setCloudUser(null);
+      setCloudStatus("signed-out");
+      setLastSyncedAt(null);
+      if (!keepLocalLibrary) {
+        onClearLocalLibrary?.();
+        setVaultData(createEmptyVaultData());
+      }
+      showToast(
+        keepLocalLibrary
+          ? "Account deleted. Your library stays on this device only."
+          : "Account deleted and this device's library cleared."
+      );
+      return true;
+    },
+    [clearResetGuard, onClearLocalLibrary, setVaultData, showToast, stopSync]
+  );
 
   /**
    * Clear the cloud copy after a local library reset. Sets the reset
@@ -472,9 +755,12 @@ export function useCloudSync({
    */
   const resetCloudLibrary = useCallback(
     async (empty: GameVaultDataPayload): Promise<boolean> => {
-      resetGuardAtRef.current = Date.now();
+      resetGuardRef.current = { at: Date.now(), uid: activeUidRef.current };
       try {
-        localStorage.setItem(RESET_GUARD_KEY, String(resetGuardAtRef.current));
+        localStorage.setItem(
+          RESET_GUARD_KEY,
+          JSON.stringify(resetGuardRef.current)
+        );
       } catch {
         // Guard still applies for this session.
       }
@@ -495,6 +781,9 @@ export function useCloudSync({
     lastSyncedAt,
     signInWithGoogle,
     signOutCloud,
+    pendingAccountSwitch,
+    resolveAccountSwitch,
+    deleteAccount,
     resetCloudLibrary,
   };
 }

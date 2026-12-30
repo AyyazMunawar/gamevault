@@ -14,6 +14,8 @@
 // URL is built here from a strictly validated id/vanity, never taken
 // from the caller, so this cannot be used as an open proxy (no SSRF).
 
+import { enforceRateLimit } from "./_rate-limit.js";
+
 const STEAM_ID_RE = /^\d{17}$/;
 const VANITY_RE = /^[A-Za-z0-9_-]{2,32}$/;
 
@@ -236,6 +238,13 @@ function sendError(res, status, code, error) {
 }
 
 export default async function handler(req, res) {
+  if (
+    !enforceRateLimit(req, res, "steam-library", {
+      games: [],
+      count: 0,
+    })
+  )
+    return;
   const profile = parseSteamProfileInput(String(req.query?.profile ?? ""));
   if (!profile) {
     sendError(

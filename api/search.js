@@ -4,7 +4,10 @@
 // found live via Steam. Steam sends no CORS headers, hence this proxy.
 // GET /api/search?q=vice+city -> { items: [{id, name, tiny_image, price}] }
 
+import { enforceRateLimit } from "./_rate-limit.js";
+
 export default async function handler(req, res) {
+  if (!enforceRateLimit(req, res, "search", { items: [] })) return;
   const q = String(req.query?.q ?? "").trim();
   if (q.length < 2 || q.length > 80) {
     res.status(400).json({ error: "q must be 2-80 characters", items: [] });
@@ -15,7 +18,10 @@ export default async function handler(req, res) {
   try {
     const upstream = await fetch(
       `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(q)}&l=en&cc=US`,
-      { headers: { "User-Agent": "GameVault/1.0 (+https://gamevault-liard.vercel.app)" } }
+      {
+        headers: { "User-Agent": "GameVault/1.0 (+https://gamevault-liard.vercel.app)" },
+        signal: AbortSignal.timeout(8000),
+      }
     );
     if (upstream.ok) {
       const data = await upstream.json();

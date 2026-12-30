@@ -8,6 +8,7 @@ import type {
 } from "../../types/gamevault";
 import {
   GAMEVAULT_SCHEMA_VERSION,
+  STORAGE_KEYS,
   createEmptyVaultData,
   getReplaceSafetyBackup,
   mergeVaultData,
@@ -66,6 +67,20 @@ export function useBackup({ vaultData, setVaultData, showToast }: UseBackupOptio
     return empty;
   }, [getSnapshot, setVaultData]);
 
+  /**
+   * Erase the on-device safety copy. Used when the local library is
+   * deliberately cleared for a different account / account deletion,
+   * so the previous library is not left restorable on this device.
+   */
+  const clearSafetyBackup = useCallback(() => {
+    setSafetyBackup(null);
+    try {
+      localStorage.removeItem(STORAGE_KEYS.replaceBackup);
+    } catch {
+      // Best-effort only.
+    }
+  }, []);
+
   const restoreSafetyBackup = useCallback(() => {
     if (!safetyBackup) return;
     setVaultData(safetyBackup.data);
@@ -77,6 +92,7 @@ export function useBackup({ vaultData, setVaultData, showToast }: UseBackupOptio
     getSnapshot,
     importBackupData,
     restoreSafetyBackup,
+    clearSafetyBackup,
     resetLibraryLocal,
   };
 }

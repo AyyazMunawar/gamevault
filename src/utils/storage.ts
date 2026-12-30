@@ -78,11 +78,70 @@ function safeGetItem(key: string): string | null {
   }
 }
 
+// --- Storage write failures are surfaced, never silent ---------------
+// A full/blocked localStorage used to fail quietly: the UI kept
+// working but nothing persisted. Writers now notify subscribers so
+// the app can toast (throttled) and record the failure in the local
+// error log. Cache-only writers (screenshot/artwork) stay silent on
+// purpose; this covers the library payload and safety backups.
+export interface StorageWriteError {
+  key: string;
+  /** DOMException name, e.g. "QuotaExceededError". */
+  errorName: string;
+  isQuota: boolean;
+  message: string;
+}
+
+type StorageWriteErrorListener = (error: StorageWriteError) => void;
+
+const storageWriteErrorListeners = new Set<StorageWriteErrorListener>();
+
+export function onStorageWriteError(
+  listener: StorageWriteErrorListener
+): () => void {
+  storageWriteErrorListeners.add(listener);
+  return () => {
+    storageWriteErrorListeners.delete(listener);
+  };
+}
+
+function notifyStorageWriteError(key: string, error: unknown): void {
+  const errorName =
+    error && typeof error === "object" && "name" in error
+      ? String((error as { name: unknown }).name)
+      : "Error";
+  const code =
+    error && typeof error === "object" && "code" in error
+      ? Number((error as { code: unknown }).code)
+      : NaN;
+  const message =
+    error instanceof Error ? error.message : "localStorage write failed";
+  const payload: StorageWriteError = {
+    key,
+    errorName,
+    isQuota:
+      errorName === "QuotaExceededError" ||
+      errorName === "NS_ERROR_DOM_QUOTA_REACHED" ||
+      code === 22 ||
+      code === 1014 ||
+      /quota/i.test(message),
+    message,
+  };
+  for (const listener of storageWriteErrorListeners) {
+    try {
+      listener(payload);
+    } catch {
+      // A broken listener must not break persistence.
+    }
+  }
+}
+
 function safeSetItem(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);
     return true;
-  } catch {
+  } catch (error) {
+    notifyStorageWriteError(key, error);
     return false;
   }
 }
@@ -99,7 +158,8 @@ function readJson<T>(key: string, fallback: T): T {
 function writeJson(key: string, value: unknown): boolean {
   try {
     return safeSetItem(key, JSON.stringify(value));
-  } catch {
+  } catch (error) {
+    notifyStorageWriteError(key, error);
     return false;
   }
 }

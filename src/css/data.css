@@ -509,3 +509,125 @@
     transform: rotate(360deg);
   }
 }
+
+/* Account deletion keep/clear choice */
+.danger-choice-group {
+  border: 0;
+  margin: 0 0 6px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.danger-choice-group legend {
+  font-size: 12.5px;
+  color: var(--muted-strong);
+  margin-bottom: 8px;
+}
+
+.danger-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-strong);
+  cursor: pointer;
+}
+
+.danger-choice input {
+  margin-top: 3px;
+  accent-color: var(--crimson);
+}
+
+.danger-choice strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+
+.danger-choice small {
+  display: block;
+  color: var(--muted-strong);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* On-device error log */
+.error-log-card {
+  align-items: flex-start;
+}
+
+.error-log-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.error-log-empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error-log-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.error-log-entry {
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-strong);
+}
+
+.error-log-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.error-log-kind {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--crimson);
+}
+
+.error-log-path {
+  font-family: var(--font-mono);
+}
+
+.error-log-message {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.error-log-details {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted-strong);
+}
+
+.error-log-details pre {
+  margin: 8px 0 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -28,12 +28,13 @@ A personal gaming library web app: browse a Steam game catalog, build your colle
 - Command palette, three themes (light, dark, PlayStation), mobile navigation
 - PWA: installable, offline caching of app shell and artwork
 - **Reset library** in Data & Settings → Danger zone, guarded by a typed confirmation, a backup download offer, and an on-device safety copy
+- **Account safety**: signing in with a different Google account on a device that already holds a library pauses sync and asks — merge into this account, start fresh from that account's cloud copy, or cancel — instead of silently merging. **Delete account** (Danger zone, type `DELETE`) removes the cloud document and the Firebase sign-in, with a keep-or-clear choice for the local library. Storage-full failures surface as a toast, and uncaught errors are kept in a capped on-device error log (Data & Settings, viewable/clearable, never sent anywhere). The Steam proxy endpoints are rate-limited per IP (best-effort, per serverless instance) with upstream timeouts
 
 ## Data & cloud sync
 
 GameVault is local-first: your library lives in your browser's localStorage and the app works fully signed out and offline. JSON backup export/import (merge or replace, with a safety copy) is built in. Data schema is v2; v1 backups and cloud data still import and migrate automatically.
 
-Sign in with Google to sync the same library across devices via Firebase (Firestore document `users/{uid}`, readable/writable only by that user). Local edits push after a short debounce; changes from another device arrive live. Sync failures never touch local data. New users start with an empty library — no demo data is seeded.
+Sign in with Google to sync the same library across devices via Firebase (Firestore document `users/{uid}`, readable/writable only by that user). Local edits push after a short debounce; changes from another device arrive live. Sync failures never touch local data. New users start with an empty library — no demo data is seeded. The device remembers which account its library belongs to (`lastUid`/`libraryOwnerUid`, local only); a different account signing in over a non-empty library must explicitly choose merge / start fresh / cancel before anything syncs.
 
 ## Tech
 

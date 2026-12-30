@@ -16,6 +16,7 @@ import {
 import { AccountCard } from "./data/AccountCard";
 import { BackupCards } from "./data/BackupCards";
 import { DangerZone } from "./data/DangerZone";
+import { ErrorLogCard } from "./data/ErrorLogCard";
 import {
   ImportPreviewModal,
   type PendingImportState,
@@ -279,7 +280,10 @@ export function DataPage() {
         )}
       </section>
 
-      {/* Danger zone: reset library (guarded, safety copy kept) */}
+      {/* On-device error log (viewable / clearable, never sent anywhere) */}
+      <ErrorLogCard />
+
+      {/* Danger zone: reset library + delete account (both guarded) */}
       <DangerZone onDownloadBackup={handleExport} />
 
       <footer className="page-footer">

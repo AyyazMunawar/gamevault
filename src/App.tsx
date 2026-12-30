@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from "react";
 import { MotionConfig } from "motion/react";
+import { AccountSwitchModal } from "./components/AccountSwitchModal";
 import { AddGameModal } from "./components/AddGameModal";
 import { CommandPalette } from "./components/CommandPalette";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -82,6 +83,7 @@ function GameVaultShell() {
         <VaultWrappedModal />
       </Suspense>
       <OfflineIndicator />
+      <AccountSwitchModal />
       <Toast />
     </div>
   );

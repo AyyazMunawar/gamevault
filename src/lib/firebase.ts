@@ -35,6 +35,8 @@ export type CloudSyncStatus =
   | "loading"
   | "syncing"
   | "synced"
+  /** Signed in, but sync is paused awaiting an account-switch choice. */
+  | "action-needed"
   | "offline"
   | "error";
 

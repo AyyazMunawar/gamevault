@@ -5,7 +5,17 @@
 // store API. Steam sends no CORS headers, so the browser calls this proxy.
 // GET /api/artwork?appId=5041260 -> { header, capsule, screenshots }
 
+import { enforceRateLimit } from "./_rate-limit.js";
+
 export default async function handler(req, res) {
+  if (
+    !enforceRateLimit(req, res, "artwork", {
+      header: null,
+      capsule: null,
+      screenshots: [],
+    })
+  )
+    return;
   const appId = String(req.query?.appId ?? "");
   if (!/^\d{1,10}$/.test(appId)) {
     res
@@ -21,7 +31,10 @@ export default async function handler(req, res) {
   try {
     const upstream = await fetch(
       `https://store.steampowered.com/api/appdetails?appids=${appId}`,
-      { headers: { "User-Agent": "GameVault/1.0 (+https://gamevault-liard.vercel.app)" } }
+      {
+        headers: { "User-Agent": "GameVault/1.0 (+https://gamevault-liard.vercel.app)" },
+        signal: AbortSignal.timeout(8000),
+      }
     );
     if (upstream.ok) {
       const data = await upstream.json();
