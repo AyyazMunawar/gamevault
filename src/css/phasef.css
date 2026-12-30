@@ -8,8 +8,39 @@
   display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px;
   background: rgba(46, 204, 113, 0.18); color: #7ee2a8; font-weight: 700;
 }
-.phasef-override { display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
-.phasef-override input { max-width: 8rem; }
+/* Price & estimate: two balanced cells (info-grid defaults to 3 cols,
+   which left an empty third column here). */
+.price-estimate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.price-estimate-cell { align-content: start; gap: 8px; padding: 20px; }
+.price-estimate-cell strong { font-size: 20px; line-height: 1.25; }
+.price-estimate-cell small { color: var(--muted-strong); font-size: 12.5px; line-height: 1.55; }
+.phasef-override {
+  display: flex; align-items: end; gap: 10px; margin-top: 10px;
+}
+.phasef-hours-field { display: grid; flex: 1 1 auto; gap: 6px; min-width: 0; }
+.phasef-hours-field > span:first-child {
+  color: var(--muted); font-size: 11.5px; font-weight: 600;
+}
+.phasef-hours-input {
+  display: flex; align-items: center; gap: 8px; min-height: 42px;
+  padding: 0 12px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--muted); font-size: 12.5px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.phasef-hours-input:focus-within {
+  border-color: var(--lime-dark); box-shadow: 0 0 0 3px var(--lime-wash);
+}
+.phasef-hours-input input {
+  flex: 1 1 auto; width: 100%; min-width: 0; padding: 0; border: 0;
+  outline: none; background: transparent; color: var(--text);
+  font: inherit; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.phasef-save-estimate { flex: none; min-height: 42px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .price-estimate-grid { grid-template-columns: 1fr; }
+  .phasef-override { flex-direction: column; align-items: stretch; }
+  .phasef-save-estimate { width: 100%; }
+}
 .phasef-release-grid {
   display: grid; gap: 1rem; margin-top: 1rem;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -35,4 +66,11 @@
   background: rgba(46, 204, 113, 0.12);
 }
 .phasef-backlog-controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
-.phasef-backlog-controls input { max-width: 5.5rem; }
+.phasef-backlog-controls input {
+  width: 5.5rem; min-height: 40px; padding: 9px 12px;
+  border: 1px solid var(--line); border-radius: 9px; outline: none;
+  background: var(--bg); color: var(--text); font: inherit; font-size: 13.5px;
+}
+.phasef-backlog-controls input:focus {
+  border-color: var(--lime-dark); box-shadow: 0 0 0 3px var(--lime-wash);
+}

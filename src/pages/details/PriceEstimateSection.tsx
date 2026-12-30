@@ -97,8 +97,8 @@ export function PriceEstimateSection({ game }: { game: Game }) {
       <h2 id="price-estimate-title" className="details-section-heading">
         Steam price &amp; rough time estimate
       </h2>
-      <div className="info-grid">
-        <div className="info-cell">
+      <div className="info-grid price-estimate-grid">
+        <div className="info-cell price-estimate-cell">
           <span>Steam price</span>
           <strong>
             {priceState === "loading"
@@ -132,7 +132,7 @@ export function PriceEstimateSection({ game }: { game: Game }) {
             <small>Last seen: {previous.formatted}</small>
           )}
         </div>
-        <div className="info-cell">
+        <div className="info-cell price-estimate-cell">
           <span>
             <Clock3 size={13} aria-hidden="true" /> Estimated time to finish
           </span>
@@ -142,20 +142,33 @@ export function PriceEstimateSection({ game }: { game: Game }) {
               ? "Your own estimate"
               : `Rough ${game.genre} genre average — an estimate, not measured data`}
           </small>
-          <span className="phasef-override">
-            <input
-              type="number"
-              min={0.5}
-              step={0.5}
-              value={overrideDraft}
-              onChange={(e) => setOverrideDraft(e.target.value)}
-              placeholder="Your hours"
-              aria-label={`Your estimated hours for ${game.title}`}
-            />
-            <button type="button" className="outline-button" onClick={handleSaveOverride}>
+          <form
+            className="phasef-override"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSaveOverride();
+            }}
+          >
+            <label className="phasef-hours-field">
+              <span>Your estimate</span>
+              <span className="phasef-hours-input">
+                <input
+                  type="number"
+                  min={0.5}
+                  step={0.5}
+                  inputMode="decimal"
+                  value={overrideDraft}
+                  onChange={(e) => setOverrideDraft(e.target.value)}
+                  placeholder="e.g. 60"
+                  aria-label={`Your estimated hours for ${game.title}`}
+                />
+                <span aria-hidden="true">hours</span>
+              </span>
+            </label>
+            <button type="submit" className="outline-button phasef-save-estimate">
               Save estimate
             </button>
-          </span>
+          </form>
         </div>
       </div>
       <div className="detail-actions phasef-actions">
