@@ -51,7 +51,17 @@ export function imageCandidates(
   };
 
   const appId = extractSteamAppId(src) ?? extractSteamAppId(fallbackSrc);
-  const isSteamArtwork = Boolean(extractSteamAppId(src));
+  // Real screenshots (ss_<hash> paths) must pass through untouched;
+  // only named artwork files expand into the quality chain. Otherwise
+  // every screenshot would be replaced by the same hero artwork.
+  const ARTWORK_FILES = [
+    "library_600x900_2x.jpg",
+    "library_600x900.jpg",
+    "library_hero.jpg",
+    "capsule_616x353.jpg",
+    "header.jpg",
+  ];
+  const isSteamArtwork = ARTWORK_FILES.some((file) => src.includes(file));
   if (appId && isSteamArtwork) {
     const portrait = PORTRAIT_FILES.some((file) => src.includes(file));
     const chain = portrait
@@ -93,6 +103,7 @@ export function parseScreenshotsResponse(data: unknown): GameScreenshot[] {
     const full = (item as { full?: unknown }).full;
     const thumb = (item as { thumb?: unknown }).thumb;
     if (typeof full !== "string" || !full.startsWith("https://")) continue;
+    if (shots.some((shot) => shot.full === full)) continue;
     shots.push({
       full,
       thumb:
@@ -100,6 +111,7 @@ export function parseScreenshotsResponse(data: unknown): GameScreenshot[] {
           ? thumb
           : full,
     });
+    if (shots.length >= 8) break;
   }
   return shots;
 }

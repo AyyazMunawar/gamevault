@@ -107,3 +107,16 @@ describe("screenshot cache", () => {
     expect(readScreenshotCache(storage, 730)).toBeNull();
   });
 });
+
+describe("screenshot passthrough regression", () => {
+  it("real screenshot URLs are not replaced by artwork chain", async () => {
+    const { imageCandidates } = await import("../src/utils/gameImages");
+    const shot =
+      "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/abc/ss_abc.600x338.jpg?t=1";
+    const candidates = imageCandidates(
+      shot,
+      "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg"
+    );
+    expect(candidates[0]).toBe(shot);
+  });
+});
