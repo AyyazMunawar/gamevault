@@ -5,7 +5,12 @@
 //      404 profile_not_found / 502 upstream_error|upstream_blocked
 //
 // Steam's community XML feed (games/?tab=all&xml=1) only exposes the
-// library when the profile AND game details are public. The upstream
+// library when the profile AND game details are public, and Steam
+// currently sign-in-walls that page for anonymous datacenter requests
+// (verified 2026-12-30 against a public profile). If a STEAM_API_KEY
+// env var is configured on the server, the official GetOwnedGames API
+// is used instead; no key is ever asked from the user or sent to the
+// browser. The upstream
 // URL is built here from a strictly validated id/vanity, never taken
 // from the caller, so this cannot be used as an open proxy (no SSRF).
 
@@ -175,6 +180,37 @@ export function parseSteamGamesHtml(html) {
   return { games, error: null };
 }
 
+
+/**
+ * Parse IPlayerService/GetOwnedGames JSON (playtime_forever is
+ * minutes). An empty response object means game details are private.
+ */
+export function parseOwnedGamesResponse(data) {
+  const games = data?.response?.games;
+  if (!Array.isArray(games)) return { games: [], error: "profile_private" };
+  const byAppId = new Map();
+  for (const row of games) {
+    const appId = Number(row?.appid);
+    const name = typeof row?.name === "string" ? row.name.trim() : "";
+    if (!Number.isInteger(appId) || appId <= 0 || !name) continue;
+    const minutes = Number(row?.playtime_forever);
+    const hours =
+      Number.isFinite(minutes) && minutes > 0
+        ? Math.round((minutes / 60) * 10) / 10
+        : 0;
+    const existing = byAppId.get(appId);
+    if (!existing || hours > existing.hours) {
+      byAppId.set(appId, { appId, name, hours });
+    }
+  }
+  return {
+    games: [...byAppId.values()].sort(
+      (a, b) => b.hours - a.hours || a.name.localeCompare(b.name)
+    ),
+    error: null,
+  };
+}
+
 const BROWSER_HEADERS = {
   // Steam serves the anonymous games page to browsers but redirects
   // obvious bots to sign-in; identify as a desktop browser and pass
@@ -253,7 +289,43 @@ export default async function handler(req, res) {
     return;
   }
 
-  // 2) Games feed for the resolved profile.
+  // 2) Official API when a server key is configured (see header).
+  const apiKey = process.env.STEAM_API_KEY;
+  if (apiKey && steamId64) {
+    try {
+      const apiRes = await fetch(
+        `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(apiKey)}&steamid=${steamId64}&include_appinfo=1&include_played_free_games=1&format=json`,
+        { signal: AbortSignal.timeout(10000) }
+      );
+      if (apiRes.ok) {
+        const parsed = parseOwnedGamesResponse(await apiRes.json());
+        if (parsed.error) {
+          sendError(
+            res,
+            403,
+            "profile_private",
+            "This Steam profile's game details are not public, so the library cannot be read."
+          );
+          return;
+        }
+        const totalHours =
+          Math.round(parsed.games.reduce((sum, g) => sum + g.hours, 0) * 10) / 10;
+        res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=1800");
+        res.status(200).json({
+          games: parsed.games,
+          count: parsed.games.length,
+          totalHours,
+          profile: { ...profile, steamId64 },
+        });
+        return;
+      }
+      // Fall through to the keyless feed on API errors.
+    } catch {
+      // Fall through to the keyless feed.
+    }
+  }
+
+  // 3) Keyless games feed for the resolved profile.
   const gamesPath = steamId64 ? `profiles/${steamId64}` : profilePath;
   let body;
   try {

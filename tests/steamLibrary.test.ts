@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 // The serverless handler's pure helpers are exported for testing.
 import {
+  parseOwnedGamesResponse,
   parseSteamGamesHtml,
   parseSteamGamesXml,
   parseSteamProfileInput as parseServerInput,
@@ -269,5 +270,33 @@ describe("parseSteamGamesHtml", () => {
   it("detects Steam's sign-in wall as upstream_blocked", () => {
     const html = `<title>Steam Community :: Sign In</title> Sign in with account name`;
     expect(parseSteamGamesHtml(html).error).toBe("upstream_blocked");
+  });
+});
+
+describe("parseOwnedGamesResponse", () => {
+  it("converts playtime minutes to hours", () => {
+    const data = {
+      response: {
+        game_count: 2,
+        games: [
+          { appid: 730, name: "Counter-Strike 2", playtime_forever: 93030 },
+          { appid: 570, name: "Dota 2", playtime_forever: 0 },
+        ],
+      },
+    };
+    expect(parseOwnedGamesResponse(data)).toEqual({
+      games: [
+        { appId: 730, name: "Counter-Strike 2", hours: 1550.5 },
+        { appId: 570, name: "Dota 2", hours: 0 },
+      ],
+      error: null,
+    });
+  });
+
+  it("treats an empty response as private game details", () => {
+    expect(parseOwnedGamesResponse({ response: {} }).error).toBe(
+      "profile_private"
+    );
+    expect(parseOwnedGamesResponse(null).error).toBe("profile_private");
   });
 });
