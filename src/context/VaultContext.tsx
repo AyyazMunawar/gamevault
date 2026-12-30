@@ -85,6 +85,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     updateGameRecord,
     logSessionProgress,
     addCustomGame,
+    registerSteamGame,
   } = useCollection({ setVaultData, gamesById, collectionSet, favoriteSet, showToast });
 
   const { saveJournalEntry, deleteJournalEntry } = useJournal({
@@ -198,6 +199,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       updateGameRecord,
       logSessionProgress,
       addCustomGame,
+      registerSteamGame,
       saveJournalEntry,
       deleteJournalEntry,
       assignGameToTier,
@@ -264,6 +266,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       updateGameRecord,
       logSessionProgress,
       addCustomGame,
+      registerSteamGame,
       saveJournalEntry,
       deleteJournalEntry,
       assignGameToTier,

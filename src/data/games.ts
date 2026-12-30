@@ -577,6 +577,9 @@ function buildCatalogDescription(row: CompactCatalogRow): string {
       : row.r >= 4.3
         ? "widely celebrated"
         : "popular";
+  if (!row.c) {
+    return `${row.t} is a classic ${row.g.toLowerCase()} title ${studio}.`;
+  }
   return `${row.t} is a ${reviewTone} ${row.g.toLowerCase()} title ${studio}, rated ★ ${row.r.toFixed(
     1
   )} across ${formatCompactCount(row.c)} player reviews on Steam.`;

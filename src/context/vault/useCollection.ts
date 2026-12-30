@@ -204,6 +204,27 @@ export function useCollection({
     [showToast, setVaultData]
   );
 
+  const registerSteamGame = useCallback(
+    (game: Game, collect = false) => {
+      setVaultData((prev) => {
+        const exists =
+          prev.customGames.some((g) => g.id === game.id) || gamesById.has(game.id);
+        return {
+          ...prev,
+          customGames: exists ? prev.customGames : [...prev.customGames, game],
+          collectionIds: collect
+            ? [...new Set([...prev.collectionIds, game.id])]
+            : prev.collectionIds,
+          status: collect
+            ? { ...prev.status, [game.id]: prev.status[game.id] || "backlog" }
+            : prev.status,
+        };
+      });
+      if (collect) showToast(`${game.title} added to your collection.`);
+    },
+    [gamesById, setVaultData, showToast]
+  );
+
   return {
     addToCollection,
     removeFromCollection,
@@ -212,5 +233,6 @@ export function useCollection({
     updateGameRecord,
     logSessionProgress,
     addCustomGame,
+    registerSteamGame,
   };
 }

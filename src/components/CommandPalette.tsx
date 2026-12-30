@@ -17,6 +17,7 @@ import {
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import { GameCover } from "./GameCover";
+import { matchesSearch } from "../utils/search";
 import { ModalShell } from "./MotionPrimitives";
 
 interface PaletteItem {
@@ -64,7 +65,7 @@ export function CommandPalette() {
     const matchedGames = [];
     const limit = q ? 12 : 6;
     for (const game of allGames) {
-      if (!q || (searchIndex.get(game.id) || "").includes(q)) {
+      if (!q || matchesSearch(searchIndex.get(game.id) || "", q)) {
         matchedGames.push(game);
         if (matchedGames.length >= limit) break;
       }

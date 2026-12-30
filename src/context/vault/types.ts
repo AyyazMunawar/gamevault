@@ -99,6 +99,8 @@ export interface VaultContextValue {
   ) => void;
   logSessionProgress: (gameId: string) => void;
   addCustomGame: (input: NewGameInput) => Game;
+  /** Persist a game fetched from live Steam search; optionally collect it. */
+  registerSteamGame: (game: Game, addToCollection?: boolean) => void;
   saveJournalEntry: (entry: Omit<JournalEntry, "id">, existingId?: string | null) => void;
   deleteJournalEntry: (entryId: string) => void;
   assignGameToTier: (

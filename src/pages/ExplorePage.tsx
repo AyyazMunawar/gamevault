@@ -8,6 +8,14 @@ import { ExploreGrid } from "./explore/ExploreGrid";
 import { ExploreSpotlight } from "./explore/ExploreSpotlight";
 import { PAGE_STEP, type SortKey } from "./explore/exploreFilters";
 import { QuickViewModal } from "./explore/QuickViewModal";
+import { matchesSearch } from "../utils/search";
+import {
+  buildSteamGame,
+  fetchSteamGameInfo,
+  fetchSteamSearch,
+  type SteamSearchItem,
+} from "../utils/steamSearch";
+import { GameCover } from "../components/GameCover";
 
 export function ExplorePage() {
   const {
@@ -20,6 +28,7 @@ export function ExplorePage() {
     openGameDetails,
     toggleCollection,
     toggleFavorite,
+    registerSteamGame,
   } = useVault();
 
   const [query, setQuery] = useState("");
@@ -52,7 +61,7 @@ export function ExplorePage() {
     const list = allGames.filter((game) => {
       if (genre !== "All Games" && game.genre !== genre) return false;
       if (!q) return true;
-      return (searchIndex.get(game.id) || "").includes(q);
+      return matchesSearch(searchIndex.get(game.id) || "", q);
     });
 
     if (sort === "popular") return list;
@@ -78,6 +87,46 @@ export function ExplorePage() {
   }, [allGames, searchIndex, deferredQuery, genre, sort]);
 
   const visibleGames = filteredGames.slice(0, visibleCount);
+
+  // Live Steam search fallback: when the built-in catalog has few/no
+  // matches, ask Steam directly so missing games still show up.
+  const [steamResults, setSteamResults] = useState<SteamSearchItem[]>([]);
+  const [steamLoading, setSteamLoading] = useState(false);
+  const [openingSteamId, setOpeningSteamId] = useState<number | null>(null);
+  const trimmedQuery = deferredQuery.trim();
+  useEffect(() => {
+    if (trimmedQuery.length < 3 || filteredGames.length >= 8) {
+      setSteamResults([]);
+      setSteamLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setSteamLoading(true);
+    const timer = window.setTimeout(() => {
+      void fetchSteamSearch(trimmedQuery).then((items) => {
+        if (cancelled) return;
+        const knownAppIds = new Set(
+          allGames.map((g) => g.steamAppId).filter(Boolean)
+        );
+        setSteamResults(items.filter((item) => !knownAppIds.has(item.id)));
+        setSteamLoading(false);
+      });
+    }, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trimmedQuery, filteredGames.length, catalogReady]);
+
+  const openSteamResult = async (item: SteamSearchItem, collect = false) => {
+    setOpeningSteamId(item.id);
+    const info = await fetchSteamGameInfo(item.id);
+    const game = buildSteamGame(item, info);
+    registerSteamGame(game, collect);
+    setOpeningSteamId(null);
+    if (!collect) openGameDetails(game.id);
+  };
   const spotlightGame = featuredGames[spotlightIndex] || featuredGames[0];
   const activeQuickView = quickViewGameId ? gamesById.get(quickViewGameId) || null : null;
 
@@ -250,6 +299,59 @@ export function ExplorePage() {
         onBackToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         onClearFilters={clearFilters}
       />
+
+      {(steamLoading || steamResults.length > 0) && trimmedQuery.length >= 3 && (
+        <section className="section-block steam-results" aria-labelledby="steam-results-title">
+          <div className="section-heading">
+            <div>
+              <p className="section-kicker">Not in the catalog?</p>
+              <h2 id="steam-results-title">More from Steam</h2>
+            </div>
+            <span className="section-meta">
+              {steamLoading ? "Searching Steam…" : "Live results from the Steam store"}
+            </span>
+          </div>
+          <div className="steam-results-grid">
+            {steamResults.map((item) => (
+              <article key={item.id} className="steam-result-card">
+                <button
+                  type="button"
+                  className="steam-result-open"
+                  onClick={() => void openSteamResult(item)}
+                  disabled={openingSteamId === item.id}
+                  aria-label={`Open ${item.name}`}
+                >
+                  <GameCover
+                    src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${item.id}/library_600x900_2x.jpg`}
+                    fallbackSrc={item.tinyImage || undefined}
+                    alt={`${item.name} cover`}
+                    title={item.name}
+                    genre="Steam"
+                  />
+                  <span className="steam-result-title">{item.name}</span>
+                  <span className="steam-result-meta">
+                    {openingSteamId === item.id
+                      ? "Loading…"
+                      : item.price
+                        ? item.price.final === 0
+                          ? "Free"
+                          : `${item.price.currency} ${(item.price.final / 100).toFixed(2)}`
+                        : "Steam"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="outline-button steam-result-add"
+                  onClick={() => void openSteamResult(item, true)}
+                  disabled={openingSteamId === item.id}
+                >
+                  Add to collection
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <footer className="page-footer">
         <span>GameVault · Curiosity belongs in your collection.</span>

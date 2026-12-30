@@ -443,3 +443,40 @@
     padding: 22px;
   }
 }
+
+/* Live Steam search fallback results */
+.steam-results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+.steam-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-strong);
+}
+.steam-result-open {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.steam-result-open img,
+.steam-result-open .cover-fallback {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.steam-result-title { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+.steam-result-meta { color: var(--muted); font-size: 12px; }
+.steam-result-add { margin-top: auto; justify-content: center; }

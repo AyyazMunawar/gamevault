@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CURATED_GAMES_LIST, loadCatalogGames } from "../../data/games";
 import type { Game, GameStatus, GameVaultDataPayload } from "../../types/gamevault";
 import type { ShowToast } from "./types";
+import { searchAliasesForTitle } from "../../utils/search";
 
 interface UseCatalogOptions {
   vaultData: GameVaultDataPayload;
@@ -62,11 +63,16 @@ export function useCatalog({ vaultData, showToast }: UseCatalogOptions) {
   const favoriteSet = useMemo(() => new Set(vaultData.favorites), [vaultData.favorites]);
 
   const allGames = useMemo<Game[]>(() => {
+    const seenIds = new Set<string>();
     const mergedRaw = [
       ...CURATED_GAMES_LIST,
       ...catalogGames,
       ...vaultData.customGames,
-    ];
+    ].filter((game) => {
+      if (seenIds.has(game.id)) return false;
+      seenIds.add(game.id);
+      return true;
+    });
 
     return mergedRaw.map((game) => {
       const inCollection = collectionSet.has(game.id);
@@ -129,7 +135,7 @@ export function useCatalog({ vaultData, showToast }: UseCatalogOptions) {
     for (const game of source) {
       map.set(
         game.id,
-        `${game.title} ${game.developer} ${game.publisher} ${game.genre} ${game.releaseYear}`.toLowerCase()
+        `${game.title} ${searchAliasesForTitle(game.title)} ${game.developer} ${game.publisher} ${game.genre} ${game.releaseYear}`.toLowerCase()
       );
     }
     return map;

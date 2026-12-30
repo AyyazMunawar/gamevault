@@ -238,6 +238,18 @@ function sanitizeCustomGame(item: Record<string, unknown>, defaultDescription: s
     id: String(item.id),
     title: String(item.title || "Untitled Game"),
     cover: String(item.cover || ""),
+    headerImage:
+      typeof item.headerImage === "string" && item.headerImage
+        ? item.headerImage
+        : undefined,
+    steamAppId:
+      Number.isInteger(Number(item.steamAppId)) && Number(item.steamAppId) > 0
+        ? Number(item.steamAppId)
+        : undefined,
+    reviewCount:
+      Number.isFinite(Number(item.reviewCount)) && Number(item.reviewCount) > 0
+        ? Number(item.reviewCount)
+        : undefined,
     releaseYear:
       Number.isFinite(releaseYear) && releaseYear >= 1970 && releaseYear <= 2035
         ? releaseYear

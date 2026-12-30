@@ -17,9 +17,10 @@ export default async function handler(req, res) {
   let header = null;
   let capsule = null;
   let screenshots = [];
+  let info = null;
   try {
     const upstream = await fetch(
-      `https://store.steampowered.com/api/appdetails?appids=${appId}&filters=basic,screenshots`,
+      `https://store.steampowered.com/api/appdetails?appids=${appId}`,
       { headers: { "User-Agent": "GameVault/1.0 (+https://gamevault-liard.vercel.app)" } }
     );
     if (upstream.ok) {
@@ -48,6 +49,21 @@ export default async function handler(req, res) {
                   : shot.path_full,
             }));
         }
+        info = {
+          name: typeof basic.name === "string" ? basic.name : null,
+          genre:
+            Array.isArray(basic.genres) && basic.genres[0]?.description
+              ? String(basic.genres[0].description)
+              : null,
+          releaseYear: (() => {
+            const year = Number(String(basic.release_date?.date || "").match(/\d{4}/)?.[0]);
+            return year >= 1970 && year <= 2035 ? year : null;
+          })(),
+          developer: Array.isArray(basic.developers) ? basic.developers[0] || null : null,
+          publisher: Array.isArray(basic.publishers) ? basic.publishers[0] || null : null,
+          description:
+            typeof basic.short_description === "string" ? basic.short_description : null,
+        };
       }
     }
   } catch {
@@ -61,5 +77,5 @@ export default async function handler(req, res) {
       ? "public, s-maxage=86400, stale-while-revalidate=604800"
       : "public, s-maxage=3600, stale-while-revalidate=86400"
   );
-  res.status(200).json({ header, capsule, screenshots });
+  res.status(200).json({ header, capsule, screenshots, info });
 }
