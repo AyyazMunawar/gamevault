@@ -7,12 +7,14 @@ import type { Game, ScreenshotItem } from "../../types/gamevault";
 interface GallerySectionProps {
   game: Game;
   screenshots: ScreenshotItem[];
+  loading?: boolean;
   onOpenScreenshot: (index: number) => void;
 }
 
 export function GallerySection({
   game,
   screenshots,
+  loading = false,
   onOpenScreenshot,
 }: GallerySectionProps) {
   return (
@@ -20,13 +22,18 @@ export function GallerySection({
       <div className="section-heading">
         <div>
           <p className="section-kicker">Inside the world</p>
-          <h2>Artwork &amp; Media</h2>
+          <h2>Screenshots</h2>
         </div>
         <span className="section-meta">Select an image to enlarge</span>
       </div>
 
-      <div className="detail-gallery">
-        {screenshots.map((shot, idx) => (
+      <div className="detail-gallery" aria-busy={loading}>
+        {loading &&
+          Array.from({ length: 4 }).map((_, i) => (
+            <div key={`skeleton-${i}`} className="gallery-skeleton" aria-hidden="true" />
+          ))}
+        {!loading &&
+          screenshots.map((shot, idx) => (
           <motion.button
             key={`${shot.src}-${idx}`}
             type="button"
@@ -37,14 +44,14 @@ export function GallerySection({
             aria-label={`Open screenshot ${idx + 1}`}
           >
             <GameCover
-              src={shot.src}
+              src={shot.thumb || shot.src}
               fallbackSrc={game.headerImage || game.cover}
               alt={shot.alt}
               title={game.title}
               genre={game.genre}
             />
-          </motion.button>
-        ))}
+            </motion.button>
+          ))}
       </div>
     </section>
   );

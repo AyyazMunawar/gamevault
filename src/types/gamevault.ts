@@ -64,7 +64,10 @@ export interface Game {
 }
 
 export interface ScreenshotItem {
+  /** Full-size image (1920x1080 for real Steam screenshots). */
   src: string;
+  /** Grid thumbnail; falls back to src when absent. */
+  thumb?: string;
   alt: string;
 }
 

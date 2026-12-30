@@ -14,7 +14,6 @@ interface PickerControlsProps {
   era: PickerEra;
   onEraChange: (era: PickerEra) => void;
   poolCount: number;
-  catalogCount: number;
   onShuffle: () => void;
 }
 
@@ -28,7 +27,6 @@ export function PickerControls({
   era,
   onEraChange,
   poolCount,
-  catalogCount,
   onShuffle,
 }: PickerControlsProps) {
   return (
@@ -40,7 +38,7 @@ export function PickerControls({
             [
               { key: "backlog", label: "My Backlog" },
               { key: "collection", label: "My Collection" },
-              { key: "catalog", label: `All ${catalogCount.toLocaleString("en-US")} Games` },
+              { key: "catalog", label: "All Games" },
             ] as const
           ).map((opt) => (
             <button

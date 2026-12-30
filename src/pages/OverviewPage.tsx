@@ -16,7 +16,6 @@ import { YearlyGoalPanel } from "./overview/YearlyGoalPanel";
 
 export function OverviewPage() {
   const {
-    allGames,
     gamesById,
     searchIndex,
     collectionGames,
@@ -127,7 +126,7 @@ export function OverviewPage() {
           <p className="eyebrow">
             <span>{formattedToday}</span>
             <span aria-hidden="true">·</span>
-            <span>{allGames.length.toLocaleString("en-US")} games in catalog</span>
+            <span>Your gaming universe</span>
           </p>
           <h1 id="overview-title" className="page-title">
             Your Gaming <em>Universe.</em>
@@ -174,7 +173,6 @@ export function OverviewPage() {
           recentMode={recentMode}
           overviewSearch={overviewSearch}
           sortAsc={sortAsc}
-          catalogCount={allGames.length}
           collectionCount={collectionGames.length}
           onExplore={() => navigate("explore")}
           onShowRecent={handleShowRecent}
@@ -220,7 +218,7 @@ export function OverviewPage() {
             className="text-button"
             onClick={() => navigate("explore")}
           >
-            Explore all {allGames.length.toLocaleString("en-US")} <ArrowRight size={15} />
+            Explore games <ArrowRight size={15} />
           </button>
         </div>
 
@@ -261,7 +259,7 @@ export function OverviewPage() {
 
       <footer className="page-footer">
         <span>GameVault · Your collection, your story.</span>
-        <span>{allGames.length.toLocaleString("en-US")} real games indexed locally</span>
+        <span>Curated for you</span>
       </footer>
     </section>
   );

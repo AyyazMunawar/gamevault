@@ -3,6 +3,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { AmbientBackdrop } from "../components/AmbientBackdrop";
 import { useVault } from "../context/VaultContext";
 import { getMediaForGame } from "../data/gameMedia";
+import { fetchGameScreenshots } from "../utils/gameImages";
+import type { ScreenshotItem } from "../types/gamevault";
 import type { ActivePage, GameStatus } from "../types/gamevault";
 import { DetailHero } from "./details/DetailHero";
 import { GallerySection } from "./details/GallerySection";
@@ -81,7 +83,40 @@ export function DetailsPage() {
   }, [selectedGameId, game, catalogReady, ensureCatalogLoaded]);
 
   const media = useMemo(() => (game ? getMediaForGame(game) : null), [game]);
-  const screenshots = media?.screenshots || [];
+  const artworkScreenshots = media?.screenshots || [];
+
+  // Real per-game Steam screenshots (1920x1080) via /api/screenshots;
+  // artwork variants stay as fallback while loading / when unavailable.
+  const [realScreenshots, setRealScreenshots] = useState<ScreenshotItem[]>([]);
+  const [screenshotsLoading, setScreenshotsLoading] = useState(false);
+  const steamAppId = game?.steamAppId;
+  const gameTitle = game?.title;
+  useEffect(() => {
+    setRealScreenshots([]);
+    if (!steamAppId) {
+      setScreenshotsLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setScreenshotsLoading(true);
+    void fetchGameScreenshots(steamAppId).then((shots) => {
+      if (cancelled) return;
+      setRealScreenshots(
+        shots.map((shot, i) => ({
+          src: shot.full,
+          thumb: shot.thumb,
+          alt: `${gameTitle} screenshot ${i + 1}`,
+        }))
+      );
+      setScreenshotsLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [steamAppId, gameTitle]);
+
+  const screenshots =
+    realScreenshots.length > 0 ? realScreenshots : artworkScreenshots;
 
   useEffect(() => {
     if (lightboxIndex === null || screenshots.length === 0) return;
@@ -259,6 +294,7 @@ export function DetailsPage() {
           <GallerySection
             game={game}
             screenshots={screenshots}
+            loading={screenshotsLoading && realScreenshots.length === 0}
             onOpenScreenshot={setLightboxIndex}
           />
 

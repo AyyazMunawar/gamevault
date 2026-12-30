@@ -2,7 +2,7 @@
 
 **Live:** https://gamevault-liard.vercel.app
 
-A personal gaming library web app: browse a 5,300+ game Steam catalog, build your collection, track progress and hours, rank games in tier lists, keep a gaming journal, and see statistics — offline-ready as an installable PWA, with optional Google sign-in and cloud sync across devices.
+A personal gaming library web app: browse a Steam game catalog, build your collection, track progress and hours, rank games in tier lists, keep a gaming journal, and see statistics — offline-ready as an installable PWA, with optional Google sign-in and cloud sync across devices.
 
 ## Screenshots
 
@@ -16,7 +16,7 @@ A personal gaming library web app: browse a 5,300+ game Steam catalog, build you
 
 ## Features
 
-- **Explore** a 5,317-game catalog with search, genre filters, and sorting (catalog loads lazily in the background, so first paint stays fast)
+- **Explore** the game catalog with search, genre filters, and sorting (catalog loads lazily in the background, so first paint stays fast)
 - **Collection** tracking: playing / completed / backlog / on-hold / dropped, progress, hours, notes, favorites, custom shelves, milestones, yearly goal
 - **Tier lists** (S–D) with drag-and-drop and shareable canvas export
 - **Journal & reviews** per game

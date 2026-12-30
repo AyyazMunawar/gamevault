@@ -407,7 +407,6 @@ export function TierListPage() {
         targetRank={catalogTargetRank}
         onTargetRankChange={setCatalogTargetRank}
         matches={catalogMatches}
-        catalogCount={allGames.length}
         getRankForGame={getRankForGame}
         onToggleGame={(gameId, isInTarget) =>
           assignGameToTier(gameId, isInTarget ? "unranked" : catalogTargetRank)

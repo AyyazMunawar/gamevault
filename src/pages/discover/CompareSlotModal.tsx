@@ -9,7 +9,6 @@ interface CompareSlotModalProps {
   query: string;
   onQueryChange: (value: string) => void;
   matches: Game[];
-  catalogCount: number;
   onSelect: (gameId: string) => void;
   onClose: () => void;
 }
@@ -19,7 +18,6 @@ export function CompareSlotModal({
   query,
   onQueryChange,
   matches,
-  catalogCount,
   onSelect,
   onClose,
 }: CompareSlotModalProps) {
@@ -55,7 +53,7 @@ export function CompareSlotModal({
             autoFocus
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={`Search all ${catalogCount.toLocaleString("en-US")} games...`}
+            placeholder="Search games..."
           />
         </div>
       </div>

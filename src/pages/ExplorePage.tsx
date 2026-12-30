@@ -46,13 +46,6 @@ export function ExplorePage() {
     return () => window.clearInterval(timer);
   }, [featuredGames.length, spotlightPaused, quickViewGameId]);
 
-  const genreCounts = useMemo(() => {
-    const counts: Record<string, number> = { "All Games": allGames.length };
-    for (const game of allGames) {
-      counts[game.genre] = (counts[game.genre] || 0) + 1;
-    }
-    return counts;
-  }, [allGames]);
 
   const filteredGames = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
@@ -115,7 +108,7 @@ export function ExplorePage() {
             <span>The GameVault catalog</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
-              {allGames.length.toLocaleString("en-US")} real games with official artwork
+              Official artwork, ready to explore
             </span>
           </p>
           <h1 id="explore-title" className="page-title">
@@ -160,7 +153,7 @@ export function ExplorePage() {
               setQuery(event.target.value);
               setVisibleCount(PAGE_STEP);
             }}
-            placeholder={`Search ${allGames.length.toLocaleString("en-US")} games by title, developer, or publisher...`}
+            placeholder="Search games by title, developer, or publisher..."
             aria-label="Search games catalog"
           />
           {query && (
@@ -206,15 +199,13 @@ export function ExplorePage() {
             <h2 id="genre-filter-title">Filter catalog</h2>
           </div>
           <span className="section-meta">
-            Showing {visibleGames.length.toLocaleString("en-US")} of{" "}
-            {filteredGames.length.toLocaleString("en-US")}
+            Showing {visibleGames.length.toLocaleString("en-US")} games
           </span>
         </div>
 
         <div className="filter-tab-bar" role="group" aria-label="Filter by genre">
           {GENRE_OPTIONS.map((option) => {
             const isActive = genre === option;
-            const count = genreCounts[option] || 0;
             return (
               <button
                 key={option}
@@ -233,7 +224,7 @@ export function ExplorePage() {
                   />
                 )}
                 <span>
-                  {option} <small className="filter-tab-count">({count})</small>
+                  {option}
                 </span>
               </button>
             );
@@ -262,7 +253,7 @@ export function ExplorePage() {
 
       <footer className="page-footer">
         <span>GameVault · Curiosity belongs in your collection.</span>
-        <span>{filteredGames.length.toLocaleString("en-US")} games matching view</span>
+        <span>Find your next favorite</span>
       </footer>
 
       {/* Animated Quick View Modal */}

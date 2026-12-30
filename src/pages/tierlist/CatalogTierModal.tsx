@@ -13,7 +13,6 @@ interface CatalogTierModalProps {
   targetRank: TierRank;
   onTargetRankChange: (rank: TierRank) => void;
   matches: Game[];
-  catalogCount: number;
   getRankForGame: (gameId: string) => TierRank | "unranked";
   onToggleGame: (gameId: string, isInTarget: boolean) => void;
   onClose: () => void;
@@ -26,7 +25,6 @@ export function CatalogTierModal({
   targetRank,
   onTargetRankChange,
   matches,
-  catalogCount,
   getRankForGame,
   onToggleGame,
   onClose,
@@ -61,7 +59,7 @@ export function CatalogTierModal({
             autoFocus
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder={`Search ${catalogCount.toLocaleString("en-US")} games...`}
+            placeholder="Search games..."
           />
         </div>
 

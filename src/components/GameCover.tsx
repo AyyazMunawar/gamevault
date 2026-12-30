@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { imageCandidates, isPortraitArtwork } from "../utils/gameImages";
 
 interface GameCoverProps {
   src: string;
@@ -19,32 +20,14 @@ export function GameCover({
   className,
   loading = "lazy",
 }: GameCoverProps) {
-  const expectsPortrait = src.includes("library_600x900");
+  const expectsPortrait = isPortraitArtwork(src);
 
-  const candidates = useMemo(() => {
-    const urls: string[] = [];
-    if (src) urls.push(src);
-
-    // Derive official Steam fallback assets when vertical 600x900 art is missing
-    const match = src.match(/apps\/(\d+)\/([^/?]+)/);
-    if (match) {
-      const [, appId, file] = match;
-      if (file !== "header.jpg") {
-        urls.push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`);
-      }
-      if (file !== "capsule_616x353.jpg") {
-        urls.push(
-          `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/capsule_616x353.jpg`
-        );
-      }
-    }
-
-    if (fallbackSrc && !urls.includes(fallbackSrc)) {
-      urls.push(fallbackSrc);
-    }
-
-    return urls;
-  }, [src, fallbackSrc]);
+  // Quality-ordered fallback chain: 1200x1800 cover -> 600x900 ->
+  // capsule -> header -> styled placeholder. Never a broken-image icon.
+  const candidates = useMemo(
+    () => imageCandidates(src, fallbackSrc),
+    [src, fallbackSrc]
+  );
 
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
@@ -56,7 +39,8 @@ export function GameCover({
   }, [src, fallbackSrc]);
 
   const activeUrl = candidates[index];
-  const isLandscapeInPortrait = expectsPortrait && index > 0 && Boolean(activeUrl);
+  const isLandscapeInPortrait =
+    expectsPortrait && Boolean(activeUrl) && !isPortraitArtwork(activeUrl);
 
   // Immediately reveal cached images so they never get stuck at opacity: 0
   useEffect(() => {
@@ -67,9 +51,18 @@ export function GameCover({
   }, [activeUrl]);
 
   if (!activeUrl) {
+    const initials = title
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase())
+      .join("");
     return (
       <div className={`cover-fallback ${className || ""}`} role="img" aria-label={alt}>
         <span className="cover-fallback-genre">{genre || "GameVault"}</span>
+        <span className="cover-fallback-initials" aria-hidden="true">
+          {initials}
+        </span>
         <span className="cover-fallback-title">{title}</span>
       </div>
     );

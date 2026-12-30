@@ -22,7 +22,7 @@ export default defineConfig(() => {
           name: 'GameVault — Personal Gaming Library',
           short_name: 'GameVault',
           description:
-            'Your personal gaming library, 5,300+ game catalog, tier lists, journal, and offline-ready collection manager.',
+            'Your personal gaming library, game catalog, tier lists, journal, and offline-ready collection manager.',
           theme_color: '#1c1d1b',
           background_color: '#f4f4f0',
           display: 'standalone',
@@ -59,7 +59,7 @@ export default defineConfig(() => {
           // SPA routes (/explore, /game/<id>, ...) serve the app shell
           // offline; real files (assets, manifest, sw.js) are excluded.
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/assets\//, /\/[^/?]+\.[^/]+$/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/assets\//, /\/[^/?]+\.[^/]+$/],
           runtimeCaching: [
             {
               urlPattern: /\/assets\/firebase-sdk-[^/]+\.js$/i,
@@ -104,7 +104,7 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /^https:\/\/cdn\.(cloudflare|akamai)\.steamstatic\.com\/.*/i,
+              urlPattern: /^https:\/\/(cdn\.(cloudflare|akamai)|shared\.akamai)\.steamstatic\.com\/.*/i,
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'gamevault-artwork-cache',

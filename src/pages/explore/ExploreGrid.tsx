@@ -62,7 +62,7 @@ export function ExploreGrid({
         <>
           <div className="catalog-loading" role="status">
             <span className="catalog-loading-spinner" aria-hidden="true" />
-            Loading the full 5,300+ game catalog…
+            Loading the game catalog…
           </div>
           <div className="catalog-skeleton-grid" aria-hidden="true">
             {Array.from({ length: 12 }).map((_, index) => (
@@ -166,8 +166,7 @@ export function ExploreGrid({
           {filteredCount > visibleCount && (
             <div className="catalog-pagination">
               <span className="section-meta">
-                Displaying {visibleGames.length.toLocaleString("en-US")} of{" "}
-                {filteredCount.toLocaleString("en-US")} titles
+                Displaying {visibleGames.length.toLocaleString("en-US")} games
               </span>
               <div className="catalog-pagination-actions">
                 <button type="button" className="outline-button" onClick={onLoadMore}>

@@ -30,7 +30,6 @@ export function Sidebar() {
     sidebarOpen,
     setSidebarOpen,
     setWrappedOpen,
-    allGames,
     collectionGames,
     journalEntries,
     shelves,
@@ -44,7 +43,6 @@ export function Sidebar() {
       id: "explore",
       label: "Explore Games",
       icon: Compass,
-      count: allGames.length.toLocaleString("en-US"),
     },
     {
       id: "collection",

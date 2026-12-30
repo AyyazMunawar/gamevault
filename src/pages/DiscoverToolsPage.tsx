@@ -158,7 +158,7 @@ export function DiscoverToolsPage() {
           <p className="eyebrow">
             <span>Decision studio</span>
             <span aria-hidden="true">·</span>
-            <span>Across {allGames.length.toLocaleString("en-US")} titles</span>
+            <span>Find your next game</span>
           </p>
           <h1 id="discover-tools-title" className="page-title">
             Play Next &amp; <em>Compare.</em>
@@ -214,7 +214,6 @@ export function DiscoverToolsPage() {
               setPinnedPickId(null);
             }}
             poolCount={pickerPool.length}
-            catalogCount={allGames.length}
             onShuffle={handleShuffle}
           />
 
@@ -255,7 +254,7 @@ export function DiscoverToolsPage() {
 
       <footer className="page-footer">
         <span>GameVault · Smart Picker &amp; Head-to-Head Compare</span>
-        <span>{allGames.length.toLocaleString("en-US")} titles indexed</span>
+        <span>Pick, compare, play</span>
       </footer>
 
       {/* Compare Slot Game Picker Modal */}
@@ -264,7 +263,6 @@ export function DiscoverToolsPage() {
         query={slotSearch}
         onQueryChange={setSlotSearch}
         matches={slotMatches}
-        catalogCount={allGames.length}
         onSelect={(gameId) => {
           if (selectingSlot === 0) {
             setComparePair(([, b]) => [gameId, b]);

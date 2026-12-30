@@ -100,7 +100,7 @@ export function CommandPalette() {
       {
         id: "nav-explore",
         group: "navigation",
-        label: `Explore Catalog (${allGames.length.toLocaleString("en-US")} games)`,
+        label: "Explore Catalog",
         sublabel: "Search, filter by genre, and discover titles",
         icon: Compass,
         onSelect: () => {
@@ -349,7 +349,7 @@ export function CommandPalette() {
           autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={`Search ${allGames.length.toLocaleString("en-US")} games, pages, or actions...`}
+          placeholder="Search games, pages, or actions..."
           aria-label="Search games, pages, or actions"
         />
         <button
@@ -381,7 +381,7 @@ export function CommandPalette() {
 
       <div className="command-footer">
         <span>↑↓ Navigate · Enter Open · Esc Close</span>
-        <span className="mono-num">{allGames.length.toLocaleString("en-US")} indexed games</span>
+        <span className="mono-num">GameVault</span>
       </div>
     </ModalShell>
   );

@@ -1261,3 +1261,26 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+.cover-fallback-initials {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: rgba(243, 243, 236, 0.28);
+  line-height: 1;
+}
+
+.gallery-skeleton {
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(100deg, var(--surface-strong) 40%, rgba(255,255,255,0.08) 50%, var(--surface-strong) 60%);
+  background-size: 200% 100%;
+  animation: gallery-skeleton-pulse 1.2s ease-in-out infinite;
+}
+.gallery-skeleton:first-child { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
+@keyframes gallery-skeleton-pulse {
+  from { background-position: 120% 0; }
+  to { background-position: -80% 0; }
+}

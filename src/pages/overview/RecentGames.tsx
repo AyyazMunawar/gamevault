@@ -12,7 +12,6 @@ interface RecentGamesProps {
   recentMode: "recent" | "backlog";
   overviewSearch: string;
   sortAsc: boolean;
-  catalogCount: number;
   collectionCount: number;
   onExplore: () => void;
   onShowRecent: () => void;
@@ -28,7 +27,6 @@ export function RecentGames({
   recentMode,
   overviewSearch,
   sortAsc,
-  catalogCount,
   collectionCount,
   onExplore,
   onShowRecent,
@@ -112,8 +110,8 @@ export function RecentGames({
           <h3>{collectionCount === 0 ? "Your collection is empty" : "No matching games"}</h3>
           <p>
             {collectionCount === 0
-              ? `Explore all ${catalogCount.toLocaleString("en-US")} catalog games and add your first title.`
-              : `Try searching another title or explore all ${catalogCount.toLocaleString("en-US")} catalog games.`}
+              ? "Explore the catalog and add your first title."
+              : "Try searching another title or explore the catalog."}
           </p>
           <button
             type="button"

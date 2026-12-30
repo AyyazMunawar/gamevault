@@ -65,7 +65,6 @@ export function Topbar() {
     previousPage,
     selectedGameId,
     gamesById,
-    allGames,
     navigate,
     sidebarOpen,
     sidebarCollapsed,
@@ -134,7 +133,7 @@ export function Topbar() {
               type="search"
               value={overviewSearch}
               onChange={(event) => setOverviewSearch(event.target.value)}
-              placeholder={`Filter library or press ⌘K for ${allGames.length.toLocaleString("en-US")} games...`}
+              placeholder="Search games..."
               aria-label="Filter your game library"
             />
             {overviewSearch ? (
