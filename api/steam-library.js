@@ -2,7 +2,7 @@
 // GET /api/steam-library?profile=<steamid64|vanity|profile URL>
 //   -> { games: [{ appId, name, hours }], count, totalHours, profile }
 //   -> { error, code } with 400 invalid_input / 403 profile_private /
-//      404 profile_not_found / 502 upstream_error
+//      404 profile_not_found / 502 upstream_error|upstream_blocked
 //
 // Steam's community XML feed (games/?tab=all&xml=1) only exposes the
 // library when the profile AND game details are public. The upstream
@@ -115,83 +115,208 @@ export function parseSteamGamesXml(xml) {
   return { games, error: null };
 }
 
+/**
+ * Parse the profile XML (?xml=1): resolves vanity -> steamID64 and
+ * reports privacyState, so a private profile is distinguished from
+ * Steam blocking the anonymous games page.
+ */
+export function parseSteamProfileXml(xml) {
+  if (typeof xml !== "string" || !xml.trim()) {
+    return { steamId64: null, privacyState: null, error: "profile_not_found" };
+  }
+  if (tagValue(xml, "error")) {
+    return { steamId64: null, privacyState: null, error: "profile_not_found" };
+  }
+  const steamId64 = tagValue(xml, "steamID64");
+  const privacyState = tagValue(xml, "privacyState");
+  if (!steamId64 || !STEAM_ID_RE.test(steamId64)) {
+    return { steamId64: null, privacyState, error: "profile_not_found" };
+  }
+  return { steamId64, privacyState, error: null };
+}
+
+/**
+ * Fallback parser for the HTML games page, which embeds the library
+ * as `var rgGames = [...]` (appid / name / hours_forever). Used when
+ * Steam serves HTML instead of the XML feed.
+ */
+export function parseSteamGamesHtml(html) {
+  if (typeof html !== "string") return { games: [], error: "upstream_blocked" };
+  const match = html.match(/var rgGames\s*=\s*(\[[\s\S]*?\]);/);
+  if (!match) {
+    const blocked =
+      html.includes("Steam Community :: Sign In") ||
+      html.includes("/login/home") ||
+      html.includes("Sign in with account name");
+    return { games: [], error: blocked ? "upstream_blocked" : "profile_private" };
+  }
+  let rows;
+  try {
+    rows = JSON.parse(match[1]);
+  } catch {
+    return { games: [], error: "upstream_blocked" };
+  }
+  if (!Array.isArray(rows)) return { games: [], error: "upstream_blocked" };
+  const byAppId = new Map();
+  for (const row of rows) {
+    const appId = Number(row?.appid);
+    const name = typeof row?.name === "string" ? row.name.trim() : "";
+    if (!Number.isInteger(appId) || appId <= 0 || !name) continue;
+    const hours = Number(String(row?.hours_forever ?? "0").replace(/,/g, ""));
+    const cleanHours = Number.isFinite(hours) && hours > 0 ? hours : 0;
+    const existing = byAppId.get(appId);
+    if (!existing || cleanHours > existing.hours) {
+      byAppId.set(appId, { appId, name, hours: cleanHours });
+    }
+  }
+  const games = [...byAppId.values()].sort(
+    (a, b) => b.hours - a.hours || a.name.localeCompare(b.name)
+  );
+  return { games, error: null };
+}
+
+const BROWSER_HEADERS = {
+  // Steam serves the anonymous games page to browsers but redirects
+  // obvious bots to sign-in; identify as a desktop browser and pass
+  // the age-gate cookies Steam itself sets.
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-US,en;q=0.9",
+  Cookie: "birthtime=631152000; lastagecheckage=1-January-1990; wants_mature_content=1",
+};
+
+async function fetchSteamText(url) {
+  const upstream = await fetch(url, {
+    headers: BROWSER_HEADERS,
+    signal: AbortSignal.timeout(10000),
+  });
+  return { status: upstream.status, ok: upstream.ok, text: await upstream.text() };
+}
+
+function sendError(res, status, code, error) {
+  res.setHeader("Cache-Control", "no-store");
+  res.status(status).json({ error, code, games: [], count: 0 });
+}
+
 export default async function handler(req, res) {
   const profile = parseSteamProfileInput(String(req.query?.profile ?? ""));
   if (!profile) {
-    res.status(400).json({
-      error:
-        "Enter a Steam profile URL, vanity name, or 17-digit SteamID64.",
-      code: "invalid_input",
-      games: [],
-      count: 0,
-    });
+    sendError(
+      res,
+      400,
+      "invalid_input",
+      "Enter a Steam profile URL, vanity name, or 17-digit SteamID64."
+    );
     return;
   }
 
-  const upstreamUrl =
+  const profilePath =
     profile.kind === "steamid"
-      ? `https://steamcommunity.com/profiles/${profile.value}/games/?tab=all&xml=1`
-      : `https://steamcommunity.com/id/${encodeURIComponent(profile.value)}/games/?tab=all&xml=1`;
+      ? `profiles/${profile.value}`
+      : `id/${encodeURIComponent(profile.value)}`;
 
-  let xml;
+  // 1) Profile XML: existence + privacy + vanity resolution.
+  let steamId64 = profile.kind === "steamid" ? profile.value : null;
   try {
-    const upstream = await fetch(upstreamUrl, {
-      headers: {
-        "User-Agent": "GameVault/1.0 (+https://gamevault-liard.vercel.app)",
-        Accept: "application/xml, text/xml",
-      },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (upstream.status === 404) {
-      res.status(404).json({
-        error: "That Steam profile could not be found.",
-        code: "profile_not_found",
-        games: [],
-        count: 0,
-      });
+    const profileRes = await fetchSteamText(
+      `https://steamcommunity.com/${profilePath}/?xml=1`
+    );
+    if (profileRes.status === 404) {
+      sendError(res, 404, "profile_not_found", "That Steam profile could not be found.");
       return;
     }
-    if (!upstream.ok) {
-      res.status(502).json({
-        error: `Steam answered with HTTP ${upstream.status}. Try again in a minute.`,
-        code: "upstream_error",
-        games: [],
-        count: 0,
-      });
-      return;
+    if (profileRes.ok) {
+      const parsed = parseSteamProfileXml(profileRes.text);
+      if (parsed.error) {
+        sendError(
+          res,
+          404,
+          "profile_not_found",
+          "That Steam profile could not be found, or it is private."
+        );
+        return;
+      }
+      steamId64 = parsed.steamId64;
+      if (parsed.privacyState && parsed.privacyState !== "public") {
+        sendError(
+          res,
+          403,
+          "profile_private",
+          "This Steam profile is not public, so the library cannot be read."
+        );
+        return;
+      }
     }
-    xml = await upstream.text();
   } catch {
-    res.status(502).json({
-      error: "Could not reach Steam. Check the profile and try again.",
-      code: "upstream_error",
-      games: [],
-      count: 0,
-    });
+    sendError(res, 502, "upstream_error", "Could not reach Steam. Try again in a minute.");
     return;
   }
 
-  const { games, error } = parseSteamGamesXml(xml);
+  // 2) Games feed for the resolved profile.
+  const gamesPath = steamId64 ? `profiles/${steamId64}` : profilePath;
+  let body;
+  try {
+    const gamesRes = await fetchSteamText(
+      `https://steamcommunity.com/${gamesPath}/games/?tab=all&xml=1`
+    );
+    if (gamesRes.status === 404) {
+      sendError(res, 404, "profile_not_found", "That Steam profile could not be found.");
+      return;
+    }
+    if (!gamesRes.ok) {
+      sendError(
+        res,
+        502,
+        "upstream_error",
+        `Steam answered with HTTP ${gamesRes.status}. Try again in a minute.`
+      );
+      return;
+    }
+    body = gamesRes.text;
+  } catch {
+    sendError(res, 502, "upstream_error", "Could not reach Steam. Try again in a minute.");
+    return;
+  }
+
+  let { games, error } = parseSteamGamesXml(body);
+  if (error && !body.includes("<gamesList")) {
+    // Steam sometimes serves the HTML games page (or a sign-in page)
+    // instead of XML; try the embedded rgGames data before failing.
+    const htmlResult = parseSteamGamesHtml(body);
+    if (!htmlResult.error) {
+      games = htmlResult.games;
+      error = null;
+    } else if (htmlResult.error === "upstream_blocked") {
+      error = "upstream_blocked";
+    }
+  }
+
   if (error === "profile_private") {
-    res.setHeader("Cache-Control", "no-store");
-    res.status(403).json({
-      error:
-        "This Steam profile's game details are not public, so the library cannot be read.",
-      code: "profile_private",
-      games: [],
-      count: 0,
-    });
+    sendError(
+      res,
+      403,
+      "profile_private",
+      "This Steam profile's game details are not public, so the library cannot be read."
+    );
     return;
   }
   if (error === "profile_not_found") {
-    res.setHeader("Cache-Control", "no-store");
-    res.status(404).json({
-      error:
-        "That Steam profile could not be found, or its game details are private.",
-      code: "profile_not_found",
-      games: [],
-      count: 0,
-    });
+    sendError(
+      res,
+      404,
+      "profile_not_found",
+      "That Steam profile could not be found, or its game details are private."
+    );
+    return;
+  }
+  if (error) {
+    sendError(
+      res,
+      502,
+      "upstream_blocked",
+      "Steam is not serving this library to anonymous requests right now. Make sure the profile and game details are public, then try again in a few minutes."
+    );
     return;
   }
 
@@ -201,5 +326,10 @@ export default async function handler(req, res) {
     "Cache-Control",
     "public, s-maxage=300, stale-while-revalidate=1800"
   );
-  res.status(200).json({ games, count: games.length, totalHours, profile });
+  res.status(200).json({
+    games,
+    count: games.length,
+    totalHours,
+    profile: { ...profile, steamId64 },
+  });
 }

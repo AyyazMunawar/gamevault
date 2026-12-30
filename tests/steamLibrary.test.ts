@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 // The serverless handler's pure helpers are exported for testing.
-import { parseSteamGamesXml, parseSteamProfileInput as parseServerInput } from "../api/steam-library.js";
+import {
+  parseSteamGamesHtml,
+  parseSteamGamesXml,
+  parseSteamProfileInput as parseServerInput,
+  parseSteamProfileXml,
+} from "../api/steam-library.js";
 import {
   mergeSteamLibrary,
   parseSteamLibraryResponse,
@@ -229,5 +234,40 @@ describe("mergeSteamLibrary", () => {
     expect(second.payload.collectionIds).toEqual(["steam-570"]);
     expect(second.payload.tagsByGame["steam-570"]).toEqual(["Steam"]);
     expect(second.payload.status["steam-570"]).toBe("playing");
+  });
+});
+
+describe("parseSteamProfileXml", () => {
+  it("resolves steamID64 and privacy state", () => {
+    const xml = `<profile><steamID64>76561198137050266</steamID64><privacyState>public</privacyState></profile>`;
+    expect(parseSteamProfileXml(xml)).toEqual({
+      steamId64: "76561198137050266",
+      privacyState: "public",
+      error: null,
+    });
+  });
+
+  it("reports unknown profiles", () => {
+    const xml = `<response><error><![CDATA[The specified profile could not be found.]]></error></response>`;
+    expect(parseSteamProfileXml(xml).error).toBe("profile_not_found");
+    expect(parseSteamProfileXml("").error).toBe("profile_not_found");
+  });
+});
+
+describe("parseSteamGamesHtml", () => {
+  it("parses the embedded rgGames library", () => {
+    const html = `<script>var rgGames = [{"appid":730,"name":"Counter-Strike 2","hours_forever":"1,550.5"},{"appid":570,"name":"Dota 2","hours_forever":"12"}];</script>`;
+    expect(parseSteamGamesHtml(html)).toEqual({
+      games: [
+        { appId: 730, name: "Counter-Strike 2", hours: 1550.5 },
+        { appId: 570, name: "Dota 2", hours: 12 },
+      ],
+      error: null,
+    });
+  });
+
+  it("detects Steam's sign-in wall as upstream_blocked", () => {
+    const html = `<title>Steam Community :: Sign In</title> Sign in with account name`;
+    expect(parseSteamGamesHtml(html).error).toBe("upstream_blocked");
   });
 });

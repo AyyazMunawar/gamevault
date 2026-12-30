@@ -40,6 +40,7 @@ export type SteamLibraryErrorCode =
   | "profile_private"
   | "profile_not_found"
   | "upstream_error"
+  | "upstream_blocked"
   | "network_error";
 
 export class SteamLibraryError extends Error {
