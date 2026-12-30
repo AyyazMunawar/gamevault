@@ -7,7 +7,7 @@ import { PREMIUM_EASE } from "../components/MotionPrimitives";
 import { useVault } from "../context/VaultContext";
 import { FEATURED_GAME_IDS } from "../data/games";
 import type { Game } from "../types/gamevault";
-import { getDashboardStats } from "../utils/analytics";
+import { countFinishedInYear, getDashboardStats } from "../utils/analytics";
 import { BacklogPanel } from "./overview/BacklogPanel";
 import { CurrentlyPlaying } from "./overview/CurrentlyPlaying";
 import { OverviewStats } from "./overview/OverviewStats";
@@ -20,6 +20,7 @@ export function OverviewPage() {
     searchIndex,
     collectionGames,
     milestonesByGame,
+    finishedAt,
     yearlyGoal,
     setYearlyGoalTarget,
     setWrappedOpen,
@@ -38,9 +39,13 @@ export function OverviewPage() {
 
   const stats = useMemo(() => getDashboardStats(collectionGames), [collectionGames]);
   const isEmptyLibrary = collectionGames.length === 0;
+  const finishedThisYear = useMemo(
+    () => countFinishedInYear(finishedAt, yearlyGoal.year),
+    [finishedAt, yearlyGoal.year]
+  );
   const goalPct = Math.min(
     100,
-    Math.round((stats.completed / Math.max(1, yearlyGoal.target)) * 100)
+    Math.round((finishedThisYear / Math.max(1, yearlyGoal.target)) * 100)
   );
 
   const currentlyPlaying = useMemo(
@@ -262,7 +267,7 @@ export function OverviewPage() {
 
           {/* Yearly Gaming Challenge Card */}
           <YearlyGoalPanel
-            stats={stats}
+            finishedCount={finishedThisYear}
             yearlyGoal={yearlyGoal}
             goalPct={goalPct}
             onDecreaseTarget={() =>

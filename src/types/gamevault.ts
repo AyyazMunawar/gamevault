@@ -21,6 +21,16 @@ export type ThemeMode = "light" | "dark" | "playstation";
 
 export type TierRank = "S" | "A" | "B" | "C" | "D";
 
+/** Platform the user owns a game on (schema v2 per-game map). */
+export type OwnedPlatform =
+  | "PC"
+  | "PlayStation"
+  | "Xbox"
+  | "Nintendo Switch"
+  | "Steam Deck"
+  | "Mobile"
+  | "Other";
+
 export type TierListState = Record<TierRank, string[]>;
 
 export interface CustomShelf {
@@ -101,6 +111,12 @@ export interface GameVaultDataPayload {
   tierList: TierListState;
   shelves: CustomShelf[];
   milestones: Record<string, GameMilestone[]>;
+  /** Schema v2 per-game maps, keyed by game id. */
+  personalRatings: Record<string, number>;
+  startedAt: Record<string, string>;
+  finishedAt: Record<string, string>;
+  ownedPlatform: Record<string, OwnedPlatform>;
+  tagsByGame: Record<string, string[]>;
   yearlyGoal: YearlyGoal;
   preferences: {
     theme: ThemeMode;

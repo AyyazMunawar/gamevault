@@ -59,6 +59,11 @@ export function makePayload(
     tierList: createEmptyTierList(),
     shelves: [],
     milestones: {},
+    personalRatings: {},
+    startedAt: {},
+    finishedAt: {},
+    ownedPlatform: {},
+    tagsByGame: {},
     yearlyGoal: { year: 2026, target: 12 },
     preferences: { theme: "playstation" },
     ...overrides,
@@ -66,10 +71,11 @@ export function makePayload(
 }
 
 export function makeBackup(
-  data: GameVaultDataPayload
+  data: GameVaultDataPayload,
+  schemaVersion = 2
 ): GameVaultBackupSnapshot {
   return {
-    schemaVersion: 1,
+    schemaVersion,
     exportedAt: "2026-01-01T00:00:00.000Z",
     app: "GameVault",
     data,

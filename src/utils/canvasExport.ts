@@ -14,6 +14,8 @@ export interface WrappedSummaryData {
   topGenres: [string, number][];
   topGames: Game[];
   averageRating: string;
+  averagePersonalRating: string;
+  personalRatedCount: number;
   journalCount: number;
   journalAverage: string;
   goalCompleted: number;
@@ -494,7 +496,7 @@ export async function exportWrappedCardPng(
   const statItems = [
     { label: "Total Playtime", value: `${summary.totalHours.toLocaleString("en-US")}h`, sub: `Across ${summary.totalGames} collected games` },
     { label: "Completion Rate", value: `${summary.completionRate}%`, sub: `${summary.completedGames} titles finished` },
-    { label: "Top Genre", value: summary.topGenre, sub: `Avg rating ★ ${summary.averageRating}` },
+    { label: "Top Genre", value: summary.topGenre, sub: `Your avg ★ ${summary.averagePersonalRating} · Catalog ★ ${summary.averageRating}` },
     { label: `${summary.year} Challenge`, value: `${summary.goalCompleted} / ${summary.goalTarget}`, sub: `${Math.min(100, Math.round((summary.goalCompleted / Math.max(1, summary.goalTarget)) * 100))}% of annual target` },
   ];
 

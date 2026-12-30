@@ -37,6 +37,16 @@ export function DetailsPage() {
     favoriteIds,
     notesByGame,
     shelves,
+    personalRatings,
+    startedAt,
+    finishedAt,
+    ownedPlatform,
+    tagsByGame,
+    setPersonalRating,
+    setStartedAt,
+    setFinishedAt,
+    setOwnedPlatform,
+    setGameTags,
     milestonesByGame,
     navigate,
     openGameDetails,
@@ -313,6 +323,16 @@ export function DetailsPage() {
           hoursDraft={hoursDraft}
           notesDraft={notesDraft}
           shelves={shelves}
+          personalRating={personalRatings[game.id] ?? null}
+          startedAt={startedAt[game.id] ?? ""}
+          finishedAt={finishedAt[game.id] ?? ""}
+          ownedPlatform={ownedPlatform[game.id] ?? ""}
+          tags={tagsByGame[game.id] ?? []}
+          onPersonalRatingChange={(rating) => setPersonalRating(game.id, rating)}
+          onStartedAtChange={(date) => setStartedAt(game.id, date)}
+          onFinishedAtChange={(date) => setFinishedAt(game.id, date)}
+          onOwnedPlatformChange={(platform) => setOwnedPlatform(game.id, platform)}
+          onTagsChange={(tags) => setGameTags(game.id, tags)}
           onStatusChange={handleStatusChange}
           onProgressChange={handleProgressChange}
           onHoursChange={handleHoursChange}

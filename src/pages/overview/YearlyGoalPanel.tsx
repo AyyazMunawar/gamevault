@@ -4,10 +4,10 @@ import { Minus, Plus, Target, Trophy } from "lucide-react";
 import { motion } from "motion/react";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { YearlyGoal } from "../../types/gamevault";
-import type { getDashboardStats } from "../../utils/analytics";
 
 interface YearlyGoalPanelProps {
-  stats: ReturnType<typeof getDashboardStats>;
+  /** Games whose finishedAt falls in the goal year. */
+  finishedCount: number;
   yearlyGoal: YearlyGoal;
   goalPct: number;
   onDecreaseTarget: () => void;
@@ -16,7 +16,7 @@ interface YearlyGoalPanelProps {
 }
 
 export function YearlyGoalPanel({
-  stats,
+  finishedCount,
   yearlyGoal,
   goalPct,
   onDecreaseTarget,
@@ -54,7 +54,7 @@ export function YearlyGoalPanel({
       <div className="goal-metric-row">
         <strong className="tabular-nums">
           <Target size={16} aria-hidden="true" />
-          {stats.completed} / {yearlyGoal.target} finished
+          {finishedCount} / {yearlyGoal.target} finished
         </strong>
         <span className="mono-num">{goalPct}%</span>
       </div>
@@ -68,10 +68,10 @@ export function YearlyGoalPanel({
       </div>
 
       <p className="goal-panel-note">
-        {stats.completed >= yearlyGoal.target
+        {finishedCount >= yearlyGoal.target
           ? "Target reached! Raise your challenge or celebrate in Wrapped."
-          : `${yearlyGoal.target - stats.completed} more ${
-              yearlyGoal.target - stats.completed === 1 ? "game" : "games"
+          : `${yearlyGoal.target - finishedCount} more ${
+              yearlyGoal.target - finishedCount === 1 ? "game" : "games"
             } to hit your ${yearlyGoal.year} milestone.`}
       </p>
 

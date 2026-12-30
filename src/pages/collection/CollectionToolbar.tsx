@@ -18,6 +18,12 @@ interface CollectionToolbarProps {
   onShelfFilterChange: (value: string) => void;
   minRating: number;
   onMinRatingChange: (value: number) => void;
+  availableTags: string[];
+  tagFilter: string;
+  onTagFilterChange: (value: string) => void;
+  availablePlatforms: string[];
+  platformFilter: string;
+  onPlatformFilterChange: (value: string) => void;
   sort: SortKey;
   onSortChange: (value: SortKey) => void;
   viewMode: "grid" | "list";
@@ -37,6 +43,12 @@ export function CollectionToolbar({
   onShelfFilterChange,
   minRating,
   onMinRatingChange,
+  availableTags,
+  tagFilter,
+  onTagFilterChange,
+  availablePlatforms,
+  platformFilter,
+  onPlatformFilterChange,
   sort,
   onSortChange,
   viewMode,
@@ -130,6 +142,36 @@ export function CollectionToolbar({
           <option value={4.5}>4.5+ rating</option>
           <option value={4.8}>4.8+ rating</option>
         </select>
+
+        {availableTags.length > 0 && (
+          <select
+            value={tagFilter}
+            onChange={(event) => onTagFilterChange(event.target.value)}
+            aria-label="Filter by tag"
+          >
+            <option value="all">All tags</option>
+            {availableTags.map((tag) => (
+              <option key={tag} value={tag}>
+                {tag}
+              </option>
+            ))}
+          </select>
+        )}
+
+        {availablePlatforms.length > 0 && (
+          <select
+            value={platformFilter}
+            onChange={(event) => onPlatformFilterChange(event.target.value)}
+            aria-label="Filter by owned platform"
+          >
+            <option value="all">All platforms</option>
+            {availablePlatforms.map((platform) => (
+              <option key={platform} value={platform}>
+                {platform}
+              </option>
+            ))}
+          </select>
+        )}
 
         <select
           value={sort}

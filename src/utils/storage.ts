@@ -7,13 +7,27 @@ import type {
   GameVaultBackupSnapshot,
   GameVaultDataPayload,
   JournalEntry,
+  OwnedPlatform,
   ThemeMode,
   TierListState,
   TierRank,
   YearlyGoal,
 } from "../types/gamevault";
 
-export const GAMEVAULT_SCHEMA_VERSION = 1;
+export const GAMEVAULT_SCHEMA_VERSION = 2;
+
+/** Oldest backup/cloud schema still accepted (migrated on read). */
+export const GAMEVAULT_MIN_SCHEMA_VERSION = 1;
+
+export const OWNED_PLATFORMS: OwnedPlatform[] = [
+  "PC",
+  "PlayStation",
+  "Xbox",
+  "Nintendo Switch",
+  "Steam Deck",
+  "Mobile",
+  "Other",
+];
 
 export const TIER_RANKS: TierRank[] = ["S", "A", "B", "C", "D"];
 
@@ -29,6 +43,11 @@ export const STORAGE_KEYS = {
   tierList: "gamevault-tierlist",
   shelves: "gamevault-shelves",
   milestones: "gamevault-milestones",
+  personalRatings: "gamevault-personal-ratings",
+  startedAt: "gamevault-started-at",
+  finishedAt: "gamevault-finished-at",
+  ownedPlatform: "gamevault-owned-platform",
+  tagsByGame: "gamevault-tags-by-game",
   yearlyGoal: "gamevault-yearly-goal",
   theme: "gamevault-theme",
   psThemeMigrated: "gamevault-ps-theme-v1",
@@ -125,6 +144,109 @@ function toStatusMap(value: unknown): Record<string, GameStatus> {
   return Object.fromEntries(entries);
 }
 
+const VALID_PLATFORMS = new Set<string>(OWNED_PLATFORMS);
+
+/** Clamp/round a personal rating to an integer 1-5; null when unrated/invalid. */
+export function sanitizePersonalRating(value: unknown): number | null {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  return Math.min(5, Math.max(1, Math.round(num)));
+}
+
+/** Keep only real calendar dates in ISO YYYY-MM-DD form. */
+export function sanitizeIsoDate(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const [, y, m, d] = match;
+  const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+  const valid =
+    date.getUTCFullYear() === Number(y) &&
+    date.getUTCMonth() === Number(m) - 1 &&
+    date.getUTCDate() === Number(d);
+  return valid ? `${y}-${m}-${d}` : null;
+}
+
+export function sanitizeOwnedPlatform(value: unknown): OwnedPlatform | null {
+  return typeof value === "string" && VALID_PLATFORMS.has(value)
+    ? (value as OwnedPlatform)
+    : null;
+}
+
+/** Trim, cap length/count, and dedupe tags case-insensitively (first wins). */
+export function sanitizeGameTags(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string") continue;
+    const tag = item.trim().slice(0, 30);
+    const key = tag.toLowerCase();
+    if (!tag || seen.has(key)) continue;
+    seen.add(key);
+    result.push(tag);
+    if (result.length >= 12) break;
+  }
+  return result;
+}
+
+function sanitizeMap<T>(
+  value: unknown,
+  clean: (item: unknown) => T | null
+): Record<string, T> {
+  const result: Record<string, T> = {};
+  for (const [key, item] of Object.entries(toObject(value))) {
+    if (!key.trim()) continue;
+    const cleaned = clean(item);
+    if (cleaned !== null) result[key] = cleaned;
+  }
+  return result;
+}
+
+export function sanitizePersonalRatings(value: unknown): Record<string, number> {
+  return sanitizeMap(value, sanitizePersonalRating);
+}
+
+export function sanitizeDateMap(value: unknown): Record<string, string> {
+  return sanitizeMap(value, sanitizeIsoDate);
+}
+
+export function sanitizeOwnedPlatformMap(
+  value: unknown
+): Record<string, OwnedPlatform> {
+  return sanitizeMap(value, sanitizeOwnedPlatform);
+}
+
+export function sanitizeTagsByGame(value: unknown): Record<string, string[]> {
+  const result: Record<string, string[]> = {};
+  for (const [key, item] of Object.entries(toObject(value))) {
+    if (!key.trim()) continue;
+    const tags = sanitizeGameTags(item);
+    if (tags.length > 0) result[key] = tags;
+  }
+  return result;
+}
+
+export function todayIsoDate(now: Date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/**
+ * Dates to auto-fill when a status is set: "playing" stamps startedAt and
+ * "completed" stamps finishedAt, each only when currently empty.
+ */
+export function deriveStatusDates(
+  current: { startedAt?: string; finishedAt?: string },
+  status: GameStatus | undefined,
+  today: string = todayIsoDate()
+): { startedAt?: string; finishedAt?: string } {
+  const patch: { startedAt?: string; finishedAt?: string } = {};
+  if (status === "playing" && !current.startedAt) patch.startedAt = today;
+  if (status === "completed" && !current.finishedAt) patch.finishedAt = today;
+  return patch;
+}
+
 export function createEmptyTierList(): TierListState {
   return { S: [], A: [], B: [], C: [], D: [] };
 }
@@ -143,6 +265,11 @@ export function createEmptyVaultData(): GameVaultDataPayload {
     tierList: createEmptyTierList(),
     shelves: [],
     milestones: {},
+    personalRatings: {},
+    startedAt: {},
+    finishedAt: {},
+    ownedPlatform: {},
+    tagsByGame: {},
     yearlyGoal: { year: new Date().getFullYear(), target: 12 },
     preferences: { theme: "playstation" },
   };
@@ -286,6 +413,12 @@ export function loadVaultSnapshot(): GameVaultBackupSnapshot {
   const storedShelves = readJson<unknown>(STORAGE_KEYS.shelves, null);
   const storedMilestones = readJson<unknown>(STORAGE_KEYS.milestones, null);
   const storedYearlyGoal = readJson<unknown>(STORAGE_KEYS.yearlyGoal, null);
+  // Schema v2 maps: absent on v1 installs, default to empty (migration).
+  const storedPersonalRatings = readJson<unknown>(STORAGE_KEYS.personalRatings, null);
+  const storedStartedAt = readJson<unknown>(STORAGE_KEYS.startedAt, null);
+  const storedFinishedAt = readJson<unknown>(STORAGE_KEYS.finishedAt, null);
+  const storedOwnedPlatform = readJson<unknown>(STORAGE_KEYS.ownedPlatform, null);
+  const storedTagsByGame = readJson<unknown>(STORAGE_KEYS.tagsByGame, null);
   const rawTheme = safeGetItem(STORAGE_KEYS.theme);
   const hasPsMigration = safeGetItem(STORAGE_KEYS.psThemeMigrated) === "1";
   let theme: ThemeMode;
@@ -346,6 +479,11 @@ export function loadVaultSnapshot(): GameVaultBackupSnapshot {
       milestones: hasKey(STORAGE_KEYS.milestones)
         ? sanitizeMilestones(storedMilestones)
         : {},
+      personalRatings: sanitizePersonalRatings(storedPersonalRatings),
+      startedAt: sanitizeDateMap(storedStartedAt),
+      finishedAt: sanitizeDateMap(storedFinishedAt),
+      ownedPlatform: sanitizeOwnedPlatformMap(storedOwnedPlatform),
+      tagsByGame: sanitizeTagsByGame(storedTagsByGame),
       yearlyGoal: hasKey(STORAGE_KEYS.yearlyGoal)
         ? sanitizeYearlyGoal(storedYearlyGoal)
         : { year: new Date().getFullYear(), target: 12 },
@@ -367,6 +505,11 @@ export function persistVaultData(data: GameVaultDataPayload): boolean {
     writeJson(STORAGE_KEYS.tierList, data.tierList),
     writeJson(STORAGE_KEYS.shelves, data.shelves),
     writeJson(STORAGE_KEYS.milestones, data.milestones),
+    writeJson(STORAGE_KEYS.personalRatings, data.personalRatings),
+    writeJson(STORAGE_KEYS.startedAt, data.startedAt),
+    writeJson(STORAGE_KEYS.finishedAt, data.finishedAt),
+    writeJson(STORAGE_KEYS.ownedPlatform, data.ownedPlatform),
+    writeJson(STORAGE_KEYS.tagsByGame, data.tagsByGame),
     writeJson(STORAGE_KEYS.yearlyGoal, data.yearlyGoal),
     safeSetItem(STORAGE_KEYS.theme, data.preferences.theme),
   ];
@@ -374,7 +517,27 @@ export function persistVaultData(data: GameVaultDataPayload): boolean {
 }
 
 export function getReplaceSafetyBackup(): GameVaultBackupSnapshot | null {
-  return readJson<GameVaultBackupSnapshot | null>(STORAGE_KEYS.replaceBackup, null);
+  const snapshot = readJson<GameVaultBackupSnapshot | null>(
+    STORAGE_KEYS.replaceBackup,
+    null
+  );
+  if (!snapshot || typeof snapshot !== "object" || !snapshot.data) return null;
+  // Migrate pre-v2 safety backups: fill the new per-game maps with
+  // sanitized values (empty when absent) so restore never sees undefined.
+  const data = snapshot.data as Partial<GameVaultDataPayload>;
+  return {
+    ...snapshot,
+    schemaVersion: GAMEVAULT_SCHEMA_VERSION,
+    data: {
+      ...createEmptyVaultData(),
+      ...data,
+      personalRatings: sanitizePersonalRatings(data.personalRatings),
+      startedAt: sanitizeDateMap(data.startedAt),
+      finishedAt: sanitizeDateMap(data.finishedAt),
+      ownedPlatform: sanitizeOwnedPlatformMap(data.ownedPlatform),
+      tagsByGame: sanitizeTagsByGame(data.tagsByGame),
+    },
+  };
 }
 
 export function saveReplaceSafetyBackup(snapshot: GameVaultBackupSnapshot): boolean {
@@ -396,8 +559,16 @@ export function validateGameVaultBackup(
   if (record?.app !== "GameVault") {
     errors.push("This file is not a GameVault backup.");
   }
-  if (record?.schemaVersion !== GAMEVAULT_SCHEMA_VERSION) {
-    errors.push(`Unsupported schema version. Expected v${GAMEVAULT_SCHEMA_VERSION}.`);
+  const schemaVersion =
+    typeof record?.schemaVersion === "number" ? record.schemaVersion : NaN;
+  if (
+    !Number.isInteger(schemaVersion) ||
+    schemaVersion < GAMEVAULT_MIN_SCHEMA_VERSION ||
+    schemaVersion > GAMEVAULT_SCHEMA_VERSION
+  ) {
+    errors.push(
+      `Unsupported schema version. Expected v${GAMEVAULT_MIN_SCHEMA_VERSION}-v${GAMEVAULT_SCHEMA_VERSION}.`
+    );
   }
 
   const rawData = record?.data as Record<string, unknown> | undefined;
@@ -501,12 +672,32 @@ export function validateGameVaultBackup(
       tierList: sanitizeTierList(rawData.tierList, validIds),
       shelves: sanitizeShelves(rawData.shelves, validIds),
       milestones: sanitizeMilestones(rawData.milestones, validIds),
+      personalRatings: sanitizePersonalRatings(rawData.personalRatings),
+      startedAt: sanitizeDateMap(rawData.startedAt),
+      finishedAt: sanitizeDateMap(rawData.finishedAt),
+      ownedPlatform: sanitizeOwnedPlatformMap(rawData.ownedPlatform),
+      tagsByGame: sanitizeTagsByGame(rawData.tagsByGame),
       yearlyGoal: sanitizeYearlyGoal(rawData.yearlyGoal),
       preferences: {
         theme: normalizeThemeMode(rawPrefs.theme, "playstation"),
       },
     },
   };
+}
+
+function mergeTagsByGame(
+  current: Record<string, string[]>,
+  imported: Record<string, string[]>
+): Record<string, string[]> {
+  const result: Record<string, string[]> = {};
+  for (const gameId of new Set([...Object.keys(imported), ...Object.keys(current)])) {
+    const tags = sanitizeGameTags([
+      ...(current[gameId] ?? []),
+      ...(imported[gameId] ?? []),
+    ]);
+    if (tags.length > 0) result[gameId] = tags;
+  }
+  return result;
 }
 
 export function mergeVaultData(
@@ -558,6 +749,13 @@ export function mergeVaultData(
       ...imported.shelves.filter((shelf) => !existingShelfIds.has(shelf.id)),
     ],
     milestones: { ...imported.milestones, ...current.milestones },
+    // Schema v2 maps: union of keys, current device wins conflicts;
+    // tags union per game (current tags first).
+    personalRatings: { ...imported.personalRatings, ...current.personalRatings },
+    startedAt: { ...imported.startedAt, ...current.startedAt },
+    finishedAt: { ...imported.finishedAt, ...current.finishedAt },
+    ownedPlatform: { ...imported.ownedPlatform, ...current.ownedPlatform },
+    tagsByGame: mergeTagsByGame(current.tagsByGame, imported.tagsByGame),
     yearlyGoal: current.yearlyGoal || imported.yearlyGoal,
     preferences:
       current.preferences.theme !== "light" ? current.preferences : imported.preferences,

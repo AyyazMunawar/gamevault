@@ -9,7 +9,12 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { useVault } from "../context/VaultContext";
-import { getCollectionAnalytics, getJournalAnalytics } from "../utils/analytics";
+import {
+  countFinishedInYear,
+  getAveragePersonalRating,
+  getCollectionAnalytics,
+  getJournalAnalytics,
+} from "../utils/analytics";
 import { exportWrappedCardPng, type WrappedSummaryData } from "../utils/canvasExport";
 import { GameCover } from "./GameCover";
 import { ModalShell, PREMIUM_EASE } from "./MotionPrimitives";
@@ -69,6 +74,9 @@ export function VaultWrappedModal() {
     journalEntries,
     gamesById,
     yearlyGoal,
+    personalRatings,
+    finishedAt,
+    cloudUser,
     theme,
     openGameDetails,
     showToast,
@@ -104,8 +112,9 @@ export function VaultWrappedModal() {
       ? Math.round((analytics.completed / analytics.total) * 100)
       : 0;
 
+    const personal = getAveragePersonalRating(personalRatings);
     return {
-      ownerName: "Ayyaz Munawar",
+      ownerName: cloudUser?.displayName?.trim() || "Your Vault",
       year: yearlyGoal.year || new Date().getFullYear(),
       archetypeTitle: archetype.title,
       archetypeTagline: archetype.tagline,
@@ -117,12 +126,14 @@ export function VaultWrappedModal() {
       topGenres: analytics.favoriteGenres.slice(0, 4),
       topGames: analytics.mostPlayed.slice(0, 5),
       averageRating: analytics.averageRating,
+      averagePersonalRating: personal.average,
+      personalRatedCount: personal.ratedCount,
       journalCount: journalStats.total,
       journalAverage: journalStats.averageRating,
-      goalCompleted: analytics.completed,
+      goalCompleted: countFinishedInYear(finishedAt, yearlyGoal.year),
       goalTarget: yearlyGoal.target,
     };
-  }, [collectionGames, journalEntries, gamesById, yearlyGoal]);
+  }, [collectionGames, journalEntries, gamesById, yearlyGoal, personalRatings, finishedAt, cloudUser]);
 
   const maxGenreCount = Math.max(1, ...summary.topGenres.map(([, cnt]) => cnt));
   const maxTopHours = Math.max(1, ...summary.topGames.map((g) => g.hoursPlayed || 0));
@@ -156,6 +167,9 @@ export function VaultWrappedModal() {
       `Archetype: ${summary.archetypeTitle}`,
       `Playtime: ${summary.totalHours}h across ${summary.totalGames} games (${summary.completionRate}% completed)`,
       `Top Genre: ${summary.topGenre} | Yearly Goal: ${summary.goalCompleted}/${summary.goalTarget}`,
+      summary.personalRatedCount > 0
+        ? `Your average rating: ★ ${summary.averagePersonalRating}/5 (${summary.personalRatedCount} rated)`
+        : "",
       topTitles ? `\nMost Played:\n${topTitles}` : "",
     ]
       .filter(Boolean)
@@ -352,6 +366,14 @@ export function VaultWrappedModal() {
               </div>
 
               <div className="wrapped-critique-row">
+                <div>
+                  <span>Your rating avg</span>
+                  <strong className="mono-num">
+                    {summary.personalRatedCount > 0
+                      ? `★ ${summary.averagePersonalRating} / 5.0 (${summary.personalRatedCount} rated)`
+                      : "No ratings yet"}
+                  </strong>
+                </div>
                 <div>
                   <span>Catalog rating avg</span>
                   <strong className="mono-num">★ {summary.averageRating} / 5.0</strong>

@@ -17,7 +17,7 @@ A personal gaming library web app: browse a Steam game catalog, build your colle
 ## Features
 
 - **Explore** the game catalog with search, genre filters, and sorting (catalog loads lazily in the background, so first paint stays fast)
-- **Collection** tracking: playing / completed / backlog / on-hold / dropped, progress, hours, notes, favorites, custom shelves, milestones, yearly goal
+- **Collection** tracking: playing / completed / backlog / on-hold / dropped, progress, hours, notes, favorites, custom shelves, milestones, yearly goal, plus per-game 1–5 star rating, started/finished dates, owned platform, and tags (filterable in the collection)
 - **Tier lists** (S–D) with drag-and-drop and shareable canvas export
 - **Journal & reviews** per game
 - **Statistics** and a "Vault Wrapped" summary
@@ -29,7 +29,7 @@ A personal gaming library web app: browse a Steam game catalog, build your colle
 
 ## Data & cloud sync
 
-GameVault is local-first: your library lives in your browser's localStorage and the app works fully signed out and offline. JSON backup export/import (merge or replace, with a safety copy) is built in.
+GameVault is local-first: your library lives in your browser's localStorage and the app works fully signed out and offline. JSON backup export/import (merge or replace, with a safety copy) is built in. Data schema is v2; v1 backups and cloud data still import and migrate automatically.
 
 Sign in with Google to sync the same library across devices via Firebase (Firestore document `users/{uid}`, readable/writable only by that user). Local edits push after a short debounce; changes from another device arrive live. Sync failures never touch local data. New users start with an empty library — no demo data is seeded.
 

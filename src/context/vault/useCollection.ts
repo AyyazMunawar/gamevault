@@ -3,7 +3,19 @@
 // and creating custom games. All writes go through setVaultData; the
 // provider persists the payload.
 import { useCallback } from "react";
-import type { Game, GameStatus, NewGameInput } from "../../types/gamevault";
+import type {
+  Game,
+  GameStatus,
+  NewGameInput,
+  OwnedPlatform,
+} from "../../types/gamevault";
+import {
+  deriveStatusDates,
+  sanitizeGameTags,
+  sanitizeIsoDate,
+  sanitizeOwnedPlatform,
+  sanitizePersonalRating,
+} from "../../utils/storage";
 import type { SetVaultData, ShowToast } from "./types";
 
 interface UseCollectionOptions {
@@ -119,9 +131,19 @@ export function useCollection({
             ? Math.max(0, Number(patch.hoursPlayed) || 0)
             : undefined;
 
+        const autoDates = deriveStatusDates(
+          { startedAt: prev.startedAt[gameId], finishedAt: prev.finishedAt[gameId] },
+          patch.status
+        );
         return {
           ...prev,
           collectionIds: [...new Set([...prev.collectionIds, gameId])],
+          startedAt: autoDates.startedAt
+            ? { ...prev.startedAt, [gameId]: autoDates.startedAt }
+            : prev.startedAt,
+          finishedAt: autoDates.finishedAt
+            ? { ...prev.finishedAt, [gameId]: autoDates.finishedAt }
+            : prev.finishedAt,
           status: patch.status ? { ...prev.status, [gameId]: patch.status } : prev.status,
           progress:
             clampedProgress !== undefined
@@ -189,6 +211,7 @@ export function useCollection({
         inCollection: true,
       };
 
+      const autoDates = deriveStatusDates({}, newGame.status);
       setVaultData((prev) => ({
         ...prev,
         customGames: [...prev.customGames, newGame],
@@ -196,6 +219,12 @@ export function useCollection({
         status: { ...prev.status, [id]: newGame.status },
         progress: { ...prev.progress, [id]: newGame.progress },
         hours: { ...prev.hours, [id]: newGame.hoursPlayed },
+        startedAt: autoDates.startedAt
+          ? { ...prev.startedAt, [id]: autoDates.startedAt }
+          : prev.startedAt,
+        finishedAt: autoDates.finishedAt
+          ? { ...prev.finishedAt, [id]: autoDates.finishedAt }
+          : prev.finishedAt,
       }));
 
       showToast(`${newGame.title} added to your library.`);
@@ -225,6 +254,110 @@ export function useCollection({
     [gamesById, setVaultData, showToast]
   );
 
+
+  // Schema v2 per-game map setters. Setting a value also adds the game
+  // to the collection (same as updateGameRecord); clearing only removes
+  // the map entry. All values are sanitized before they are stored.
+  const setPersonalRating = useCallback(
+    (gameId: string, rating: number | null) => {
+      const clean = rating === null ? null : sanitizePersonalRating(rating);
+      setVaultData((prev) => {
+        const next = { ...prev.personalRatings };
+        if (clean === null) delete next[gameId];
+        else next[gameId] = clean;
+        return {
+          ...prev,
+          personalRatings: next,
+          collectionIds:
+            clean === null
+              ? prev.collectionIds
+              : [...new Set([...prev.collectionIds, gameId])],
+        };
+      });
+    },
+    [setVaultData]
+  );
+
+  const setStartedAt = useCallback(
+    (gameId: string, date: string | null) => {
+      const clean = date === null ? null : sanitizeIsoDate(date);
+      setVaultData((prev) => {
+        const next = { ...prev.startedAt };
+        if (clean === null) delete next[gameId];
+        else next[gameId] = clean;
+        return {
+          ...prev,
+          startedAt: next,
+          collectionIds:
+            clean === null
+              ? prev.collectionIds
+              : [...new Set([...prev.collectionIds, gameId])],
+        };
+      });
+    },
+    [setVaultData]
+  );
+
+  const setFinishedAt = useCallback(
+    (gameId: string, date: string | null) => {
+      const clean = date === null ? null : sanitizeIsoDate(date);
+      setVaultData((prev) => {
+        const next = { ...prev.finishedAt };
+        if (clean === null) delete next[gameId];
+        else next[gameId] = clean;
+        return {
+          ...prev,
+          finishedAt: next,
+          collectionIds:
+            clean === null
+              ? prev.collectionIds
+              : [...new Set([...prev.collectionIds, gameId])],
+        };
+      });
+    },
+    [setVaultData]
+  );
+
+  const setOwnedPlatform = useCallback(
+    (gameId: string, platform: OwnedPlatform | null) => {
+      const clean = platform === null ? null : sanitizeOwnedPlatform(platform);
+      setVaultData((prev) => {
+        const next = { ...prev.ownedPlatform };
+        if (clean === null) delete next[gameId];
+        else next[gameId] = clean;
+        return {
+          ...prev,
+          ownedPlatform: next,
+          collectionIds:
+            clean === null
+              ? prev.collectionIds
+              : [...new Set([...prev.collectionIds, gameId])],
+        };
+      });
+    },
+    [setVaultData]
+  );
+
+  const setGameTags = useCallback(
+    (gameId: string, tags: string[]) => {
+      const clean = sanitizeGameTags(tags);
+      setVaultData((prev) => {
+        const next = { ...prev.tagsByGame };
+        if (clean.length === 0) delete next[gameId];
+        else next[gameId] = clean;
+        return {
+          ...prev,
+          tagsByGame: next,
+          collectionIds:
+            clean.length === 0
+              ? prev.collectionIds
+              : [...new Set([...prev.collectionIds, gameId])],
+        };
+      });
+    },
+    [setVaultData]
+  );
+
   return {
     addToCollection,
     removeFromCollection,
@@ -232,6 +365,11 @@ export function useCollection({
     toggleFavorite,
     updateGameRecord,
     logSessionProgress,
+    setPersonalRating,
+    setStartedAt,
+    setFinishedAt,
+    setOwnedPlatform,
+    setGameTags,
     addCustomGame,
     registerSteamGame,
   };

@@ -16,6 +16,8 @@ export function CollectionPage() {
     favoriteIds,
     notesByGame,
     shelves,
+    tagsByGame,
+    ownedPlatform,
     collectionFilter: category,
     setCollectionFilter: setCategory,
     navigate,
@@ -29,6 +31,8 @@ export function CollectionPage() {
   const [genre, setGenre] = useState("all");
   const [shelfFilter, setShelfFilter] = useState("all");
   const [minRating, setMinRating] = useState(0);
+  const [tagFilter, setTagFilter] = useState("all");
+  const [platformFilter, setPlatformFilter] = useState("all");
   const [sort, setSort] = useState<SortKey>("recent");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
@@ -49,6 +53,30 @@ export function CollectionPage() {
     [collectionGames]
   );
 
+  const availableTags = useMemo(
+    () =>
+      [
+        ...new Set(
+          collectionGames.flatMap((g) => tagsByGame[g.id] ?? [])
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
+    [collectionGames, tagsByGame]
+  );
+
+  const availablePlatforms = useMemo(
+    () =>
+      [
+        ...new Set(
+          collectionGames
+            .map((g) => ownedPlatform[g.id])
+            .filter((platform): platform is NonNullable<typeof platform> =>
+              Boolean(platform)
+            )
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
+    [collectionGames, ownedPlatform]
+  );
+
   // Reset stale genre selection if its last game was removed
   useEffect(() => {
     if (genre !== "all" && !availableGenres.includes(genre)) {
@@ -62,6 +90,18 @@ export function CollectionPage() {
     }
   }, [shelfFilter, shelves]);
 
+  useEffect(() => {
+    if (tagFilter !== "all" && !availableTags.includes(tagFilter)) {
+      setTagFilter("all");
+    }
+  }, [tagFilter, availableTags]);
+
+  useEffect(() => {
+    if (platformFilter !== "all" && !availablePlatforms.includes(platformFilter as never)) {
+      setPlatformFilter("all");
+    }
+  }, [platformFilter, availablePlatforms]);
+
   const filteredGames = useMemo(() => {
     const q = query.trim().toLowerCase();
     const activeShelfObj =
@@ -74,7 +114,19 @@ export function CollectionPage() {
       const matchesGenre = genre === "all" || game.genre === genre;
       const matchesShelf = !shelfSet || shelfSet.has(game.id);
       const matchesRating = Number(game.rating) >= minRating;
-      return matchesCat && matchesQ && matchesGenre && matchesShelf && matchesRating;
+      const matchesTag =
+        tagFilter === "all" || (tagsByGame[game.id] ?? []).includes(tagFilter);
+      const matchesPlatform =
+        platformFilter === "all" || ownedPlatform[game.id] === platformFilter;
+      return (
+        matchesCat &&
+        matchesQ &&
+        matchesGenre &&
+        matchesShelf &&
+        matchesRating &&
+        matchesTag &&
+        matchesPlatform
+      );
     });
 
     return [...list].sort((a, b) => {
@@ -91,7 +143,7 @@ export function CollectionPage() {
           return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime();
       }
     });
-  }, [collectionGames, category, query, genre, shelfFilter, shelves, minRating, sort]);
+  }, [collectionGames, category, query, genre, shelfFilter, shelves, minRating, tagFilter, platformFilter, tagsByGame, ownedPlatform, sort]);
 
   const openManage = (game: Game) => {
     setManagedGame(game);
@@ -174,6 +226,12 @@ export function CollectionPage() {
           onShelfFilterChange={setShelfFilter}
           minRating={minRating}
           onMinRatingChange={setMinRating}
+          availableTags={availableTags}
+          tagFilter={tagFilter}
+          onTagFilterChange={setTagFilter}
+          availablePlatforms={availablePlatforms}
+          platformFilter={platformFilter}
+          onPlatformFilterChange={setPlatformFilter}
           sort={sort}
           onSortChange={setSort}
           viewMode={viewMode}
@@ -219,6 +277,8 @@ export function CollectionPage() {
                   setGenre("all");
                   setShelfFilter("all");
                   setMinRating(0);
+                  setTagFilter("all");
+                  setPlatformFilter("all");
                 }
               }}
             >

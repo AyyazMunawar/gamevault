@@ -164,3 +164,29 @@ export function getJournalAnalytics(
     recentDate: latestDate ? formatDisplayDate(latestDate) : "No activity",
   };
 }
+
+/** Games finished in a given calendar year, from the finishedAt map. */
+export function countFinishedInYear(
+  finishedAt: Record<string, string>,
+  year: number
+): number {
+  const prefix = `${year}-`;
+  return Object.values(finishedAt).filter(
+    (date) => typeof date === "string" && date.startsWith(prefix)
+  ).length;
+}
+
+/** Average 1-5 personal rating across rated games ("0.0" when none). */
+export function getAveragePersonalRating(
+  personalRatings: Record<string, number>
+): { average: string; ratedCount: number } {
+  const values = Object.values(personalRatings).filter(
+    (value) => Number.isFinite(value) && value >= 1 && value <= 5
+  );
+  return {
+    average: values.length
+      ? (values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)
+      : "0.0",
+    ratedCount: values.length,
+  };
+}

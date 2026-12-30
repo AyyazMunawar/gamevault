@@ -13,6 +13,7 @@ import type {
   GameVaultDataPayload,
   JournalEntry,
   NewGameInput,
+  OwnedPlatform,
   ThemeMode,
   TierListState,
   TierRank,
@@ -79,6 +80,11 @@ export interface VaultContextValue {
   tierList: TierListState;
   shelves: CustomShelf[];
   milestonesByGame: Record<string, GameMilestone[]>;
+  personalRatings: Record<string, number>;
+  startedAt: Record<string, string>;
+  finishedAt: Record<string, string>;
+  ownedPlatform: Record<string, OwnedPlatform>;
+  tagsByGame: Record<string, string[]>;
   yearlyGoal: YearlyGoal;
   safetyBackup: GameVaultBackupSnapshot | null;
   toast: ToastState;
@@ -98,6 +104,15 @@ export interface VaultContextValue {
     silent?: boolean
   ) => void;
   logSessionProgress: (gameId: string) => void;
+  /** Set/clear (null) the 1-5 personal star rating for a game. */
+  setPersonalRating: (gameId: string, rating: number | null) => void;
+  /** Set/clear (null) ISO YYYY-MM-DD started/finished dates. */
+  setStartedAt: (gameId: string, date: string | null) => void;
+  setFinishedAt: (gameId: string, date: string | null) => void;
+  /** Set/clear (null) the platform the game is owned on. */
+  setOwnedPlatform: (gameId: string, platform: OwnedPlatform | null) => void;
+  /** Replace a game's tags (sanitized; empty array clears). */
+  setGameTags: (gameId: string, tags: string[]) => void;
   addCustomGame: (input: NewGameInput) => Game;
   /** Persist a game fetched from live Steam search; optionally collect it. */
   registerSteamGame: (game: Game, addToCollection?: boolean) => void;
