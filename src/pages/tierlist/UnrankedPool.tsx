@@ -2,6 +2,7 @@
 // cards with quick-rank buttons. State/handlers stay in TierListPage (props).
 import { Search, X } from "lucide-react";
 import type React from "react";
+import { useEffect, useState } from "react";
 import { GameCover } from "../../components/GameCover";
 import type { Game, TierRank } from "../../types/gamevault";
 import { TIER_RANKS } from "../../utils/storage";
@@ -36,6 +37,14 @@ export function UnrankedPool({
   onCardClick,
   onAssignRank,
 }: UnrankedPoolProps) {
+  // Render in pages so a huge collection does not build a wall of cards.
+  const PAGE = 24;
+  const [visibleCount, setVisibleCount] = useState(PAGE);
+  useEffect(() => {
+    setVisibleCount(PAGE);
+  }, [query]);
+  const visibleGames = games.slice(0, visibleCount);
+
   return (
     <section
       className={`unranked-pool ${isDropActive ? "is-drop-active" : ""}`}
@@ -75,8 +84,9 @@ export function UnrankedPool({
       </div>
 
       {games.length > 0 ? (
+        <>
         <div className="unranked-grid">
-          {games.map((game) => (
+          {visibleGames.map((game) => (
             <div
               key={game.id}
               className="unranked-card"
@@ -116,6 +126,16 @@ export function UnrankedPool({
             </div>
           ))}
         </div>
+        {games.length > visibleCount && (
+          <button
+            type="button"
+            className="outline-button unranked-show-more"
+            onClick={() => setVisibleCount((count) => count + PAGE)}
+          >
+            Show more ({games.length - visibleCount} remaining)
+          </button>
+        )}
+        </>
       ) : (
         <p className="empty-small">
           {query

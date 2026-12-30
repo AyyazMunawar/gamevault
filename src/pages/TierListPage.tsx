@@ -9,7 +9,7 @@ import { QuickAssignModal } from "./tierlist/QuickAssignModal";
 import { ShelfAddModal } from "./tierlist/ShelfAddModal";
 import { ShelvesWorkspace } from "./tierlist/ShelvesWorkspace";
 import { ShelfFormModal } from "./tierlist/ShelfFormModal";
-import { TierRow } from "./tierlist/TierRow";
+import { TierRow, type TierDensity } from "./tierlist/TierRow";
 import { UnrankedPool } from "./tierlist/UnrankedPool";
 
 export function TierListPage() {
@@ -43,6 +43,26 @@ export function TierListPage() {
   const deferredCatalogQuery = useDeferredValue(catalogQuery);
   const [catalogTargetRank, setCatalogTargetRank] = useState<TierRank>("S");
   const [confirmReset, setConfirmReset] = useState(false);
+  // Density: remembered per device; big boards start compact so rows
+  // stay balanced instead of growing into walls of covers.
+  const [density, setDensity] = useState<TierDensity>(() => {
+    try {
+      const stored = window.localStorage.getItem("gamevault-tier-density");
+      if (stored === "compact" || stored === "comfortable") return stored;
+    } catch {
+      /* storage unavailable */
+    }
+    const ranked = TIER_RANKS.reduce((sum, rank) => sum + tierList[rank].length, 0);
+    return ranked > 60 ? "compact" : "comfortable";
+  });
+  const changeDensity = (next: TierDensity) => {
+    setDensity(next);
+    try {
+      window.localStorage.setItem("gamevault-tier-density", next);
+    } catch {
+      /* storage unavailable */
+    }
+  };
   const [exportingPng, setExportingPng] = useState(false);
 
   // Custom Shelves state
@@ -242,6 +262,24 @@ export function TierListPage() {
             </div>
 
             <div className="tier-toolbar-actions">
+              <div className="segmented-control tier-density-toggle" role="group" aria-label="Tier tile size">
+                <button
+                  type="button"
+                  className={`segmented-btn ${density === "comfortable" ? "active" : ""}`}
+                  aria-pressed={density === "comfortable"}
+                  onClick={() => changeDensity("comfortable")}
+                >
+                  Comfortable
+                </button>
+                <button
+                  type="button"
+                  className={`segmented-btn ${density === "compact" ? "active" : ""}`}
+                  aria-pressed={density === "compact"}
+                  onClick={() => changeDensity("compact")}
+                >
+                  Compact
+                </button>
+              </div>
               <button
                 type="button"
                 className="outline-button"
@@ -298,11 +336,12 @@ export function TierListPage() {
             </div>
           </div>
           {/* S / A / B / C / D Board */}
-          <div className="tier-board" aria-label="Tier list ranking board">
+          <div className={`tier-board density-${density}`} aria-label="Tier list ranking board">
             {TIER_RANKS.map((rank) => (
               <TierRow
                 key={rank}
                 rank={rank}
+                density={density}
                 games={tierList[rank]
                   .map((id) => gamesById.get(id))
                   .filter((g): g is Game => Boolean(g))}
