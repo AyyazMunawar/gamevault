@@ -7,7 +7,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { SEED_GAMES } from "../data/games";
+import { CURATED_GAMES_LIST, loadCatalogGames } from "../data/games";
 import type {
   ActivePage,
   CustomShelf,
@@ -74,6 +74,10 @@ interface VaultContextValue {
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
   vaultData: GameVaultDataPayload;
+  /** True once the full catalog chunk has loaded and merged in. */
+  catalogReady: boolean;
+  /** Resolve with catalog games, loading the chunk first if needed. */
+  ensureCatalogLoaded: () => Promise<Game[]>;
   allGames: Game[];
   gamesById: Map<string, Game>;
   searchIndex: Map<string, string>;
@@ -130,14 +134,17 @@ interface VaultContextValue {
 const VaultContext = createContext<VaultContextValue | null>(null);
 
 const DEFAULT_COMPARE_PAIR: [string, string] = [
-  SEED_GAMES[0]?.id || "elden-ring",
-  SEED_GAMES[1]?.id || "baldurs-gate-3",
+  CURATED_GAMES_LIST[0]?.id || "elden-ring",
+  CURATED_GAMES_LIST[1]?.id || "baldurs-gate-3",
 ];
 
 export function VaultProvider({ children }: { children: React.ReactNode }) {
   const [vaultData, setVaultData] = useState<GameVaultDataPayload>(
     () => loadVaultSnapshot().data
   );
+  // Full catalog loads in the background; curated games render immediately.
+  const [catalogGames, setCatalogGames] = useState<Game[]>([]);
+  const [catalogReady, setCatalogReady] = useState(false);
   const [page, setPage] = useState<ActivePage>("overview");
   const [previousPage, setPreviousPage] = useState<ActivePage>("overview");
   const [collectionFilter, setCollectionFilter] = useState<
@@ -221,6 +228,43 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     }, 2800);
   }, []);
 
+  const ensureCatalogLoaded = useCallback(async (): Promise<Game[]> => {
+    const games = await loadCatalogGames();
+    setCatalogGames((prev) => (prev.length > 0 ? prev : games));
+    setCatalogReady(true);
+    return games;
+  }, []);
+
+  // Fetch the catalog chunk after first paint so it never blocks rendering.
+  useEffect(() => {
+    let cancelled = false;
+    const start = () => {
+      loadCatalogGames()
+        .then((games) => {
+          if (cancelled) return;
+          setCatalogGames(games);
+          setCatalogReady(true);
+        })
+        .catch(() => {
+          if (!cancelled) {
+            showToast("Game catalog could not load. Your collection is safe.", true);
+          }
+        });
+    };
+    const idleId =
+      typeof window.requestIdleCallback === "function"
+        ? window.requestIdleCallback(start, { timeout: 2000 })
+        : window.setTimeout(start, 50);
+    return () => {
+      cancelled = true;
+      if (typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId as number);
+      } else {
+        window.clearTimeout(idleId as number);
+      }
+    };
+  }, [showToast]);
+
   const toggleSidebar = useCallback(() => {
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches) {
       setSidebarOpen((prev) => !prev);
@@ -297,10 +341,11 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   const favoriteSet = useMemo(() => new Set(vaultData.favorites), [vaultData.favorites]);
 
   const allGames = useMemo<Game[]>(() => {
-    const mergedRaw =
-      vaultData.customGames.length > 0
-        ? [...SEED_GAMES, ...vaultData.customGames]
-        : SEED_GAMES;
+    const mergedRaw = [
+      ...CURATED_GAMES_LIST,
+      ...catalogGames,
+      ...vaultData.customGames,
+    ];
 
     return mergedRaw.map((game) => {
       const inCollection = collectionSet.has(game.id);
@@ -337,6 +382,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       };
     });
   }, [
+    catalogGames,
     vaultData.customGames,
     collectionSet,
     vaultData.status,
@@ -354,10 +400,11 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
 
   const searchIndex = useMemo(() => {
     const map = new Map<string, string>();
-    const source =
-      vaultData.customGames.length > 0
-        ? [...SEED_GAMES, ...vaultData.customGames]
-        : SEED_GAMES;
+    const source = [
+      ...CURATED_GAMES_LIST,
+      ...catalogGames,
+      ...vaultData.customGames,
+    ];
     for (const game of source) {
       map.set(
         game.id,
@@ -365,7 +412,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       );
     }
     return map;
-  }, [vaultData.customGames]);
+  }, [catalogGames, vaultData.customGames]);
 
   const collectionGames = useMemo(
     () => allGames.filter((game) => game.inCollection),
@@ -908,6 +955,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       setTheme,
       toggleTheme,
       vaultData,
+      catalogReady,
+      ensureCatalogLoaded,
       allGames,
       gamesById,
       searchIndex,
@@ -972,6 +1021,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       setTheme,
       toggleTheme,
       vaultData,
+      catalogReady,
+      ensureCatalogLoaded,
       allGames,
       gamesById,
       searchIndex,

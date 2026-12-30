@@ -1,6 +1,5 @@
 import type { Game } from "../types/gamevault";
 import { formatCompactCount } from "../utils/analytics";
-import catalogRaw from "./catalogGames.json";
 
 export const FEATURED_GAME_IDS: string[] = [
   "elden-ring",
@@ -596,25 +595,51 @@ const CURATED_GAMES: Game[] = RAW_CURATED_GAMES.map((game) => {
   };
 });
 
-const EXPANDED_STEAM_GAMES: Game[] = (catalogRaw as CompactCatalogRow[]).map((row) => ({
-  id: `steam-${row.a}`,
-  title: row.t,
-  steamAppId: row.a,
-  reviewCount: row.c,
-  cover: `https://cdn.cloudflare.steamstatic.com/steam/apps/${row.a}/library_600x900_2x.jpg`,
-  headerImage: `https://cdn.cloudflare.steamstatic.com/steam/apps/${row.a}/header.jpg`,
-  releaseYear: row.y,
-  genre: row.g,
-  rating: row.r,
-  status: "catalog",
-  progress: 0,
-  hoursPlayed: 0,
-  dateAdded: `${row.y}-06-15`,
-  developer: row.d,
-  publisher: row.p,
-  platforms: ["PC", "Steam Deck"],
-  description: buildCatalogDescription(row),
-  inCollection: false,
-}));
+function mapCatalogRow(row: CompactCatalogRow): Game {
+  return {
+    id: `steam-${row.a}`,
+    title: row.t,
+    steamAppId: row.a,
+    reviewCount: row.c,
+    cover: `https://cdn.cloudflare.steamstatic.com/steam/apps/${row.a}/library_600x900_2x.jpg`,
+    headerImage: `https://cdn.cloudflare.steamstatic.com/steam/apps/${row.a}/header.jpg`,
+    releaseYear: row.y,
+    genre: row.g,
+    rating: row.r,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
+    dateAdded: `${row.y}-06-15`,
+    developer: row.d,
+    publisher: row.p,
+    platforms: ["PC", "Steam Deck"],
+    description: buildCatalogDescription(row),
+    inCollection: false,
+  };
+}
 
-export const SEED_GAMES: Game[] = [...CURATED_GAMES, ...EXPANDED_STEAM_GAMES];
+/**
+ * Curated games ship in the main bundle so the app renders instantly.
+ * The full 5,300+ game catalog lives in a separate chunk that is
+ * fetched in the background after first paint (see loadCatalogGames).
+ */
+export const CURATED_GAMES_LIST: Game[] = CURATED_GAMES;
+
+/** Back-compat alias: seed/collection defaults only need curated games. */
+export const SEED_GAMES: Game[] = CURATED_GAMES;
+
+let catalogPromise: Promise<Game[]> | null = null;
+
+/** Load the full Steam catalog chunk once; subsequent calls reuse it. */
+export function loadCatalogGames(): Promise<Game[]> {
+  if (!catalogPromise) {
+    catalogPromise = import("./catalogGames.json")
+      .then((mod) => (mod.default as CompactCatalogRow[]).map(mapCatalogRow))
+      .catch((error: unknown) => {
+        // Allow a later retry instead of caching the failure forever.
+        catalogPromise = null;
+        throw error;
+      });
+  }
+  return catalogPromise;
+}

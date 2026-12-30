@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { MotionConfig } from "motion/react";
 import { AddGameModal } from "./components/AddGameModal";
 import { CommandPalette } from "./components/CommandPalette";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MobileNavBar } from "./components/MobileNavBar";
 import { PageTransition } from "./components/MotionPrimitives";
 import { OfflineIndicator } from "./components/OfflineIndicator";
@@ -50,6 +51,7 @@ function GameVaultShell() {
       <main className="main-content">
         <Topbar />
         <PageTransition pageKey={pageKey}>
+          <ErrorBoundary resetKey={pageKey}>
           <Suspense fallback={null}>
             {page === "overview" && <OverviewPage />}
             {page === "explore" && <ExplorePage />}
@@ -61,6 +63,7 @@ function GameVaultShell() {
             {page === "statistics" && <StatisticsPage />}
             {page === "data" && <DataPage />}
           </Suspense>
+          </ErrorBoundary>
         </PageTransition>
       </main>
       <MobileNavBar />

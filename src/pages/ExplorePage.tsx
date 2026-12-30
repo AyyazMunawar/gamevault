@@ -30,6 +30,7 @@ const PAGE_STEP = 24;
 export function ExplorePage() {
   const {
     allGames,
+    catalogReady,
     gamesById,
     searchIndex,
     favoriteIds,
@@ -350,6 +351,20 @@ export function ExplorePage() {
             {filteredGames.length === 1 ? "game" : "games"}
           </span>
         </div>
+
+        {!catalogReady && (
+          <>
+            <div className="catalog-loading" role="status">
+              <span className="catalog-loading-spinner" aria-hidden="true" />
+              Loading the full 5,300+ game catalog…
+            </div>
+            <div className="catalog-skeleton-grid" aria-hidden="true">
+              {Array.from({ length: 12 }).map((_, index) => (
+                <div key={index} className="catalog-skeleton-card" />
+              ))}
+            </div>
+          </>
+        )}
 
         {visibleGames.length > 0 ? (
           <>

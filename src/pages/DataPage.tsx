@@ -15,7 +15,6 @@ import {
 } from "../components/MotionPrimitives";
 import { PWAInstallButton } from "../components/PWAInstallButton";
 import { useVault } from "../context/VaultContext";
-import { SEED_GAMES } from "../data/games";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import type { GameVaultDataPayload } from "../types/gamevault";
 import { formatBytes } from "../utils/analytics";
@@ -29,13 +28,13 @@ interface PendingImportState {
   warnings: string[];
 }
 
-const SEED_GAME_IDS = new Set(SEED_GAMES.map((game) => game.id));
-
 export function DataPage() {
   const {
     theme,
     setTheme,
     vaultData,
+    allGames,
+    ensureCatalogLoaded,
     getSnapshot,
     importBackupData,
     safetyBackup,
@@ -97,7 +96,14 @@ export function DataPage() {
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
-      const result = validateGameVaultBackup(parsed, SEED_GAME_IDS);
+      // Wait for the full catalog so backup references to catalog games
+      // are recognised instead of being dropped as unknown.
+      const catalog = await ensureCatalogLoaded().catch(() => []);
+      const knownGameIds = new Set([
+        ...allGames.map((game) => game.id),
+        ...catalog.map((game) => game.id),
+      ]);
+      const result = validateGameVaultBackup(parsed, knownGameIds);
       if (!result.valid || !result.data) {
         throw new Error(result.errors.join(" "));
       }
