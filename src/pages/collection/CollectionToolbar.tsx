@@ -1,6 +1,6 @@
 // Collection status tabs + search/filter/sort/view-mode toolbar.
 // Filter state stays in CollectionPage (category itself lives in vault context).
-import { LayoutGrid, List, Search, X } from "lucide-react";
+import { CheckSquare, Heart, LayoutGrid, List, Search, X } from "lucide-react";
 import { motion } from "motion/react";
 import type { CustomShelf } from "../../types/gamevault";
 import { STATUS_TABS, type CategoryFilter, type SortKey } from "./collectionFilters";
@@ -28,6 +28,10 @@ interface CollectionToolbarProps {
   onSortChange: (value: SortKey) => void;
   viewMode: "grid" | "list";
   onViewModeChange: (value: "grid" | "list") => void;
+  favoritesOnly: boolean;
+  onFavoritesOnlyChange: (value: boolean) => void;
+  selectMode: boolean;
+  onToggleSelectMode: () => void;
 }
 
 export function CollectionToolbar({
@@ -53,6 +57,10 @@ export function CollectionToolbar({
   onSortChange,
   viewMode,
   onViewModeChange,
+  favoritesOnly,
+  onFavoritesOnlyChange,
+  selectMode,
+  onToggleSelectMode,
 }: CollectionToolbarProps) {
   return (
     <>
@@ -184,6 +192,26 @@ export function CollectionToolbar({
           <option value="rating">Highest rated</option>
           <option value="release">Newest release</option>
         </select>
+
+        <button
+          type="button"
+          className={`toolbar-toggle-button ${favoritesOnly ? "active" : ""}`}
+          aria-pressed={favoritesOnly}
+          onClick={() => onFavoritesOnlyChange(!favoritesOnly)}
+        >
+          <Heart size={14} fill={favoritesOnly ? "currentColor" : "none"} />
+          Favorites
+        </button>
+
+        <button
+          type="button"
+          className={`toolbar-toggle-button ${selectMode ? "active" : ""}`}
+          aria-pressed={selectMode}
+          onClick={onToggleSelectMode}
+        >
+          <CheckSquare size={14} />
+          Select
+        </button>
 
         <div className="view-toggle" role="group" aria-label="Display mode">
           <button

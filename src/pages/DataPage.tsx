@@ -20,6 +20,7 @@ import {
   ImportPreviewModal,
   type PendingImportState,
 } from "./data/ImportPreviewModal";
+import { SteamImportCard } from "./data/SteamImportCard";
 import { ThemeStudio } from "./data/ThemeStudio";
 
 export function DataPage() {
@@ -231,6 +232,9 @@ export function DataPage() {
         onExport={handleExport}
         onFileSelected={handleFileSelected}
       />
+
+      {/* Steam Library Import */}
+      <SteamImportCard />
 
       {/* Appearance Settings — Visual Theme Studio */}
       <ThemeStudio theme={theme} onSetTheme={setTheme} />

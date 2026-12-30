@@ -16,8 +16,10 @@ A personal gaming library web app: browse a Steam game catalog, build your colle
 
 ## Features
 
-- **Explore** the game catalog with search, genre filters, and sorting (catalog loads lazily in the background, so first paint stays fast)
+- **Explore** the game catalog with search, genre/decade/minimum-rating filters, and sorting (catalog loads lazily in the background, so first paint stays fast)
 - **Collection** tracking: playing / completed / backlog / on-hold / dropped, progress, hours, notes, favorites, custom shelves, milestones, yearly goal, plus per-game 1–5 star rating, started/finished dates, owned platform, and tags (filterable in the collection)
+- **Steam library import** (Data & Settings): paste a public Steam profile URL/vanity/SteamID64 to import your whole library with playtime hours — no Steam login or API key; re-imports keep your statuses and never lower hours
+- **Bulk edit** in Collection select mode: set status, favorite/unfavorite, add a tag, or remove many games at once, plus a favorites-only filter
 - **Tier lists** (S–D) with drag-and-drop and shareable canvas export
 - **Journal & reviews** per game
 - **Statistics** and a "Vault Wrapped" summary

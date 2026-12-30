@@ -19,6 +19,11 @@ import type {
   TierRank,
   YearlyGoal,
 } from "../../types/gamevault";
+import type { BulkAction } from "../../utils/bulkEdit";
+import type {
+  SteamImportStats,
+  SteamLibraryGame,
+} from "../../utils/steamLibrary";
 
 export interface ToastState {
   message: string;
@@ -116,6 +121,16 @@ export interface VaultContextValue {
   addCustomGame: (input: NewGameInput) => Game;
   /** Persist a game fetched from live Steam search; optionally collect it. */
   registerSteamGame: (game: Game, addToCollection?: boolean) => void;
+  /**
+   * Merge an imported Steam library into the collection. Pass the
+   * freshly loaded catalog so appId matching sees every catalog game.
+   */
+  importSteamLibrary: (
+    games: SteamLibraryGame[],
+    catalogGames: Game[]
+  ) => SteamImportStats;
+  /** Apply one bulk action to the given collection game ids. */
+  bulkEditCollection: (gameIds: string[], action: BulkAction) => void;
   saveJournalEntry: (entry: Omit<JournalEntry, "id">, existingId?: string | null) => void;
   deleteJournalEntry: (entryId: string) => void;
   assignGameToTier: (

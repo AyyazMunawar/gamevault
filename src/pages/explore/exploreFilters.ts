@@ -1,4 +1,4 @@
-// Explore catalog sort keys and page size (moved from ExplorePage).
+// Explore catalog sort keys, page size, and decade/rating filters.
 
 export type SortKey =
   | "popular"
@@ -10,3 +10,54 @@ export type SortKey =
   | "za";
 
 export const PAGE_STEP = 24;
+
+export type DecadeFilter =
+  | "all"
+  | "2020s"
+  | "2010s"
+  | "2000s"
+  | "1990s"
+  | "before-1990";
+
+export const DECADE_OPTIONS: { value: DecadeFilter; label: string }[] = [
+  { value: "all", label: "All years" },
+  { value: "2020s", label: "2020s" },
+  { value: "2010s", label: "2010s" },
+  { value: "2000s", label: "2000s" },
+  { value: "1990s", label: "1990s" },
+  { value: "before-1990", label: "Before 1990" },
+];
+
+export const MIN_RATING_OPTIONS: { value: number; label: string }[] = [
+  { value: 0, label: "Any rating" },
+  { value: 4, label: "4.0+ rating" },
+  { value: 4.5, label: "4.5+ rating" },
+  { value: 4.8, label: "4.8+ rating" },
+];
+
+export function matchesDecade(releaseYear: number, decade: DecadeFilter): boolean {
+  switch (decade) {
+    case "all":
+      return true;
+    case "2020s":
+      return releaseYear >= 2020;
+    case "2010s":
+      return releaseYear >= 2010 && releaseYear < 2020;
+    case "2000s":
+      return releaseYear >= 2000 && releaseYear < 2010;
+    case "1990s":
+      return releaseYear >= 1990 && releaseYear < 2000;
+    case "before-1990":
+      return releaseYear < 1990;
+  }
+}
+
+export function matchesExploreFilters(
+  game: { releaseYear: number; rating: number },
+  filters: { decade: DecadeFilter; minRating: number }
+): boolean {
+  return (
+    matchesDecade(game.releaseYear, filters.decade) &&
+    Number(game.rating) >= filters.minRating
+  );
+}

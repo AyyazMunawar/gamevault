@@ -1,5 +1,5 @@
 // One collection game card (grid and list layouts share this markup).
-import { Heart, Pencil } from "lucide-react";
+import { Check, Heart, Pencil } from "lucide-react";
 import { motion } from "motion/react";
 import type React from "react";
 import { GameCover } from "../../components/GameCover";
@@ -15,6 +15,9 @@ interface CollectionCardProps {
   onKeyDown: (event: React.KeyboardEvent, gameId: string) => void;
   onToggleFavorite: (gameId: string) => void;
   onManage: (game: Game) => void;
+  selectMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelect?: (gameId: string) => void;
 }
 
 export function CollectionCard({
@@ -25,17 +28,36 @@ export function CollectionCard({
   onKeyDown,
   onToggleFavorite,
   onManage,
+  selectMode = false,
+  isSelected = false,
+  onToggleSelect,
 }: CollectionCardProps) {
   return (
   <motion.article
-    
+
     layout
-    className="collection-card"
+    className={`collection-card ${selectMode ? "is-select-mode" : ""} ${
+      isSelected ? "is-selected" : ""
+    }`}
     tabIndex={0}
+    role={selectMode ? "checkbox" : undefined}
+    aria-checked={selectMode ? isSelected : undefined}
+    aria-label={
+      selectMode ? `${isSelected ? "Deselect" : "Select"} ${game.title}` : undefined
+    }
     whileHover={{ y: viewMode === "grid" ? -3 : -1 }}
     transition={{ duration: 0.18, ease: PREMIUM_EASE }}
-    onClick={() => onOpen(game.id)}
-    onKeyDown={(event) => onKeyDown(event, game.id)}
+    onClick={() =>
+      selectMode && onToggleSelect ? onToggleSelect(game.id) : onOpen(game.id)
+    }
+    onKeyDown={(event) => {
+      if (selectMode && onToggleSelect && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        onToggleSelect(game.id);
+        return;
+      }
+      onKeyDown(event, game.id);
+    }}
   >
     <div className="collection-cover">
       <GameCover
@@ -48,6 +70,14 @@ export function CollectionCard({
       <span className="collection-status-label">
         {formatShortStatus(game.status)}
       </span>
+      {selectMode && (
+        <span
+          className={`collection-select-check ${isSelected ? "is-checked" : ""}`}
+          aria-hidden="true"
+        >
+          {isSelected && <Check size={14} strokeWidth={3} />}
+        </span>
+      )}
       <motion.button
         type="button"
         whileTap={{ scale: 0.85 }}

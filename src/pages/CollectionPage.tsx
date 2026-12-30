@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import type { Game, GameStatus } from "../types/gamevault";
 import { getCollectionAnalytics } from "../utils/analytics";
+import { BulkActionBar } from "./collection/BulkActionBar";
 import { CollectionCard } from "./collection/CollectionCard";
 import type { SortKey } from "./collection/collectionFilters";
 import { CollectionStats } from "./collection/CollectionStats";
@@ -25,6 +26,7 @@ export function CollectionPage() {
     toggleFavorite,
     updateGameRecord,
     removeFromCollection,
+    bulkEditCollection,
   } = useVault();
 
   const [query, setQuery] = useState("");
@@ -35,6 +37,9 @@ export function CollectionPage() {
   const [platformFilter, setPlatformFilter] = useState("all");
   const [sort, setSort] = useState<SortKey>("recent");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // Manage Game Modal State
   const [managedGame, setManagedGame] = useState<Game | null>(null);
@@ -118,6 +123,7 @@ export function CollectionPage() {
         tagFilter === "all" || (tagsByGame[game.id] ?? []).includes(tagFilter);
       const matchesPlatform =
         platformFilter === "all" || ownedPlatform[game.id] === platformFilter;
+      const matchesFavorite = !favoritesOnly || favoriteIds.has(game.id);
       return (
         matchesCat &&
         matchesQ &&
@@ -125,7 +131,8 @@ export function CollectionPage() {
         matchesShelf &&
         matchesRating &&
         matchesTag &&
-        matchesPlatform
+        matchesPlatform &&
+        matchesFavorite
       );
     });
 
@@ -143,7 +150,21 @@ export function CollectionPage() {
           return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime();
       }
     });
-  }, [collectionGames, category, query, genre, shelfFilter, shelves, minRating, tagFilter, platformFilter, tagsByGame, ownedPlatform, sort]);
+  }, [collectionGames, category, query, genre, shelfFilter, shelves, minRating, tagFilter, platformFilter, tagsByGame, ownedPlatform, favoritesOnly, favoriteIds, sort]);
+
+  const toggleSelectMode = () => {
+    setSelectMode((prev) => !prev);
+    setSelectedIds(new Set());
+  };
+
+  const toggleSelected = (gameId: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(gameId)) next.delete(gameId);
+      else next.add(gameId);
+      return next;
+    });
+  };
 
   const openManage = (game: Game) => {
     setManagedGame(game);
@@ -236,7 +257,27 @@ export function CollectionPage() {
           onSortChange={setSort}
           viewMode={viewMode}
           onViewModeChange={setViewMode}
+          favoritesOnly={favoritesOnly}
+          onFavoritesOnlyChange={setFavoritesOnly}
+          selectMode={selectMode}
+          onToggleSelectMode={toggleSelectMode}
         />
+
+        {selectMode && (
+          <BulkActionBar
+            selectedCount={selectedIds.size}
+            visibleCount={filteredGames.length}
+            onSelectAllVisible={() =>
+              setSelectedIds(new Set(filteredGames.map((game) => game.id)))
+            }
+            onClearSelection={() => setSelectedIds(new Set())}
+            onExitSelectMode={toggleSelectMode}
+            onApply={(action) => {
+              bulkEditCollection([...selectedIds], action);
+              if (action.type === "remove") setSelectedIds(new Set());
+            }}
+          />
+        )}
 
         {filteredGames.length > 0 ? (
           <div className={`collection-grid ${viewMode === "list" ? "collection-list" : ""}`}>
@@ -250,6 +291,9 @@ export function CollectionPage() {
                 onKeyDown={handleCardKeyDown}
                 onToggleFavorite={toggleFavorite}
                 onManage={openManage}
+                selectMode={selectMode}
+                isSelected={selectedIds.has(game.id)}
+                onToggleSelect={toggleSelected}
               />
             ))}
           </div>
@@ -279,6 +323,7 @@ export function CollectionPage() {
                   setMinRating(0);
                   setTagFilter("all");
                   setPlatformFilter("all");
+                  setFavoritesOnly(false);
                 }
               }}
             >

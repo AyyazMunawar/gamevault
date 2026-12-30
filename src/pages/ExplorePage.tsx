@@ -6,7 +6,14 @@ import { FEATURED_GAME_IDS, GENRE_OPTIONS } from "../data/games";
 import type { Game } from "../types/gamevault";
 import { ExploreGrid } from "./explore/ExploreGrid";
 import { ExploreSpotlight } from "./explore/ExploreSpotlight";
-import { PAGE_STEP, type SortKey } from "./explore/exploreFilters";
+import {
+  DECADE_OPTIONS,
+  MIN_RATING_OPTIONS,
+  PAGE_STEP,
+  matchesExploreFilters,
+  type DecadeFilter,
+  type SortKey,
+} from "./explore/exploreFilters";
 import { QuickViewModal } from "./explore/QuickViewModal";
 import { matchesSearch } from "../utils/search";
 import {
@@ -34,6 +41,8 @@ export function ExplorePage() {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [genre, setGenre] = useState("All Games");
+  const [decade, setDecade] = useState<DecadeFilter>("all");
+  const [minRating, setMinRating] = useState(0);
   const [sort, setSort] = useState<SortKey>("popular");
   const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
   const [spotlightIndex, setSpotlightIndex] = useState(0);
@@ -60,6 +69,7 @@ export function ExplorePage() {
     const q = deferredQuery.trim().toLowerCase();
     const list = allGames.filter((game) => {
       if (genre !== "All Games" && game.genre !== genre) return false;
+      if (!matchesExploreFilters(game, { decade, minRating })) return false;
       if (!q) return true;
       return matchesSearch(searchIndex.get(game.id) || "", q);
     });
@@ -84,7 +94,7 @@ export function ExplorePage() {
           return 0;
       }
     });
-  }, [allGames, searchIndex, deferredQuery, genre, sort]);
+  }, [allGames, searchIndex, deferredQuery, genre, decade, minRating, sort]);
 
   const visibleGames = filteredGames.slice(0, visibleCount);
 
@@ -133,6 +143,8 @@ export function ExplorePage() {
   const clearFilters = () => {
     setQuery("");
     setGenre("All Games");
+    setDecade("all");
+    setMinRating(0);
     setSort("popular");
     setVisibleCount(PAGE_STEP);
   };
@@ -219,6 +231,42 @@ export function ExplorePage() {
             </button>
           )}
         </div>
+
+        <label className="sort-control">
+          <span>Decade</span>
+          <select
+            value={decade}
+            aria-label="Filter by decade"
+            onChange={(event) => {
+              setDecade(event.target.value as DecadeFilter);
+              setVisibleCount(PAGE_STEP);
+            }}
+          >
+            {DECADE_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="sort-control">
+          <span>Rating</span>
+          <select
+            value={minRating}
+            aria-label="Filter by minimum rating"
+            onChange={(event) => {
+              setMinRating(Number(event.target.value));
+              setVisibleCount(PAGE_STEP);
+            }}
+          >
+            {MIN_RATING_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <label className="sort-control">
           <span>Sort by</span>

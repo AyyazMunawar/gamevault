@@ -4,6 +4,7 @@
 
 .explore-search-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -78,7 +79,7 @@
 }
 
 .sort-control select {
-  min-width: 164px;
+  min-width: 132px;
   height: 40px;
   padding: 0 12px;
   border: 1px solid var(--line);

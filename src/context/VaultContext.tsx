@@ -91,7 +91,16 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     setGameTags,
     addCustomGame,
     registerSteamGame,
-  } = useCollection({ setVaultData, gamesById, collectionSet, favoriteSet, showToast });
+    importSteamLibrary,
+    bulkEditCollection,
+  } = useCollection({
+    vaultData,
+    setVaultData,
+    gamesById,
+    collectionSet,
+    favoriteSet,
+    showToast,
+  });
 
   const { saveJournalEntry, deleteJournalEntry } = useJournal({
     journalEntries: vaultData.journalEntries,
@@ -215,6 +224,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       setGameTags,
       addCustomGame,
       registerSteamGame,
+      importSteamLibrary,
+      bulkEditCollection,
       saveJournalEntry,
       deleteJournalEntry,
       assignGameToTier,
@@ -287,6 +298,8 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       setGameTags,
       addCustomGame,
       registerSteamGame,
+      importSteamLibrary,
+      bulkEditCollection,
       saveJournalEntry,
       deleteJournalEntry,
       assignGameToTier,

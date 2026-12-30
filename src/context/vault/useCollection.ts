@@ -6,9 +6,16 @@ import { useCallback } from "react";
 import type {
   Game,
   GameStatus,
+  GameVaultDataPayload,
   NewGameInput,
   OwnedPlatform,
 } from "../../types/gamevault";
+import { applyBulkEdit, type BulkAction } from "../../utils/bulkEdit";
+import {
+  mergeSteamLibrary,
+  type SteamImportStats,
+  type SteamLibraryGame,
+} from "../../utils/steamLibrary";
 import {
   deriveStatusDates,
   sanitizeGameTags,
@@ -19,6 +26,7 @@ import {
 import type { SetVaultData, ShowToast } from "./types";
 
 interface UseCollectionOptions {
+  vaultData: GameVaultDataPayload;
   setVaultData: SetVaultData;
   gamesById: Map<string, Game>;
   collectionSet: Set<string>;
@@ -27,6 +35,7 @@ interface UseCollectionOptions {
 }
 
 export function useCollection({
+  vaultData,
   setVaultData,
   gamesById,
   collectionSet,
@@ -358,6 +367,38 @@ export function useCollection({
     [setVaultData]
   );
 
+  const importSteamLibrary = useCallback(
+    (games: SteamLibraryGame[], catalogGames: Game[]): SteamImportStats => {
+      const knownGames = [...gamesById.values(), ...catalogGames];
+      const outcome = mergeSteamLibrary(vaultData, games, knownGames);
+      setVaultData(outcome.payload);
+      const { added, updated } = outcome.stats;
+      showToast(
+        `Steam import done: ${added} added, ${updated} updated in your collection.`
+      );
+      return outcome.stats;
+    },
+    [vaultData, gamesById, setVaultData, showToast]
+  );
+
+  const bulkEditCollection = useCallback(
+    (gameIds: string[], action: BulkAction) => {
+      const ids = [...new Set(gameIds)];
+      if (ids.length === 0) return;
+      setVaultData((prev) => applyBulkEdit(prev, ids, action));
+      const noun = ids.length === 1 ? "game" : "games";
+      const messages: Record<BulkAction["type"], string> = {
+        "set-status": `${ids.length} ${noun} updated.`,
+        favorite: `${ids.length} ${noun} added to favorites.`,
+        unfavorite: `${ids.length} ${noun} removed from favorites.`,
+        "add-tag": `Tag added to ${ids.length} ${noun}.`,
+        remove: `${ids.length} ${noun} removed from your collection.`,
+      };
+      showToast(messages[action.type]);
+    },
+    [setVaultData, showToast]
+  );
+
   return {
     addToCollection,
     removeFromCollection,
@@ -372,5 +413,7 @@ export function useCollection({
     setGameTags,
     addCustomGame,
     registerSteamGame,
+    importSteamLibrary,
+    bulkEditCollection,
   };
 }
