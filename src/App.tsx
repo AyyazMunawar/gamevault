@@ -36,6 +36,9 @@ const JournalPage = lazy(() =>
 const StatisticsPage = lazy(() =>
   import("./pages/StatisticsPage").then((m) => ({ default: m.StatisticsPage }))
 );
+const PublicProfilePage = lazy(() =>
+  import("./pages/PublicProfilePage").then((m) => ({ default: m.PublicProfilePage }))
+);
 const TierListPage = lazy(() =>
   import("./pages/TierListPage").then((m) => ({ default: m.TierListPage }))
 );
@@ -72,6 +75,7 @@ function GameVaultShell() {
             {page === "journal" && <JournalPage />}
             {page === "statistics" && <StatisticsPage />}
             {page === "data" && <DataPage />}
+            {page === "profile" && <PublicProfilePage />}
           </Suspense>
           </ErrorBoundary>
         </PageTransition>

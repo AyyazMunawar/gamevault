@@ -1,6 +1,6 @@
 import { ArrowRight, Minus, Plus, Target, Trophy } from "lucide-react";
 import { motion } from "motion/react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   AnimatedCounter,
   PREMIUM_EASE,
@@ -13,6 +13,7 @@ import {
   getCollectionAnalytics,
   getJournalAnalytics,
 } from "../utils/analytics";
+import { backlogEstimate } from "../utils/estimates";
 
 export function StatisticsPage() {
   const {
@@ -20,6 +21,7 @@ export function StatisticsPage() {
     collectionGames,
     journalEntries,
     yearlyGoal,
+    estimatedHours,
     setYearlyGoalTarget,
     setWrappedOpen,
     navigate,
@@ -47,6 +49,11 @@ export function StatisticsPage() {
     { label: "Dropped", count: analytics.dropped, tone: "crimson" },
   ];
 
+  const [hoursPerDay, setHoursPerDay] = useState(2);
+  const backlog = useMemo(
+    () => backlogEstimate(collectionGames, estimatedHours, hoursPerDay),
+    [collectionGames, estimatedHours, hoursPerDay]
+  );
   const maxGenreHours = Math.max(1, ...analytics.hoursByGenre.map(([, hrs]) => hrs));
   const maxGenreCount = Math.max(1, ...analytics.favoriteGenres.map(([, cnt]) => cnt));
 
@@ -163,6 +170,47 @@ export function StatisticsPage() {
           </article>
         </StaggerItem>
       </StaggerGroup>
+
+      {/* Backlog time estimate (rough genre averages, not measured data) */}
+      <article className="analytics-panel" aria-label="Backlog time estimate">
+        <h3>Backlog time estimate</h3>
+        <p className="analytics-panel-sub">
+          Rough genre-average estimates (not HowLongToBeat data) — override any
+          game on its details page.
+        </p>
+        {backlog.gameCount > 0 ? (
+          <>
+            <p>
+              <strong>~{backlog.totalHours}h</strong> across {backlog.gameCount}{" "}
+              backlog / on-hold {backlog.gameCount === 1 ? "game" : "games"}
+              {backlog.playingCount > 0
+                ? ` · plus ~${backlog.playingHours}h left in ${backlog.playingCount} currently playing`
+                : ""}
+              .
+            </p>
+            <div className="phasef-backlog-controls">
+              <label>
+                At{" "}
+                <input
+                  type="number"
+                  min={0.5}
+                  step={0.5}
+                  value={hoursPerDay}
+                  onChange={(e) => setHoursPerDay(Math.max(0.5, Number(e.target.value) || 0.5))}
+                  aria-label="Hours played per day"
+                />{" "}
+                hrs/day
+              </label>
+              <span>
+                ≈ {backlog.daysToFinish} days
+                {backlog.finishDate ? ` — done around ${backlog.finishDate}` : ""}
+              </span>
+            </div>
+          </>
+        ) : (
+          <p className="empty-small">No backlog games — nothing to estimate. Nice.</p>
+        )}
+      </article>
 
       {/* Visual Breakdown Panels */}
       <div className="analytics-grid">

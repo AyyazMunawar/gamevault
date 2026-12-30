@@ -1,0 +1,38 @@
+/* Phase F: prices/wishlist, estimates, release calendar, sharing.
+   Uses existing design tokens/classes; only layout helpers here. */
+.phasef-actions { flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.phasef-note { opacity: 0.85; font-size: 0.92rem; }
+.phasef-error { color: #ff8a8a; font-size: 0.92rem; }
+.phasef-discount { color: #7ee2a8; font-weight: 700; }
+.phasef-drop-badge {
+  display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px;
+  background: rgba(46, 204, 113, 0.18); color: #7ee2a8; font-weight: 700;
+}
+.phasef-override { display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
+.phasef-override input { max-width: 8rem; }
+.phasef-release-grid {
+  display: grid; gap: 1rem; margin-top: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.phasef-release-card {
+  display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem;
+  border: 1px solid var(--border, rgba(255,255,255,0.12)); border-radius: 14px;
+}
+.phasef-release-card.is-followed {
+  border-color: rgba(46, 204, 113, 0.55);
+  box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.35);
+}
+.phasef-release-open {
+  display: flex; flex-direction: column; gap: 0.4rem; text-align: left;
+  background: none; border: none; color: inherit; cursor: pointer; padding: 0;
+}
+.phasef-release-title { font-weight: 700; }
+.phasef-release-meta { opacity: 0.8; font-size: 0.88rem; }
+.phasef-drop-banner {
+  display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
+  justify-content: space-between; padding: 0.85rem 1rem; margin: 1rem 0;
+  border-radius: 14px; border: 1px solid rgba(46, 204, 113, 0.5);
+  background: rgba(46, 204, 113, 0.12);
+}
+.phasef-backlog-controls { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.phasef-backlog-controls input { max-width: 5.5rem; }

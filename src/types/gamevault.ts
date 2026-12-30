@@ -15,7 +15,8 @@ export type ActivePage =
   | "details"
   | "journal"
   | "statistics"
-  | "data";
+  | "data"
+  | "profile";
 
 export type ThemeMode = "light" | "dark" | "playstation";
 
@@ -99,6 +100,15 @@ export interface JournalEntry {
   tags: string[];
 }
 
+/** Last Steam price seen for a wishlist game (Phase F). Amounts are
+ * Steam's minor units (cents/paisa): final = 1999 means 19.99. */
+export interface LastSeenPrice {
+  final: number;
+  currency: string;
+  formatted: string;
+  checkedAt: string;
+}
+
 export interface GameVaultDataPayload {
   collectionIds: string[];
   favorites: string[];
@@ -117,6 +127,12 @@ export interface GameVaultDataPayload {
   finishedAt: Record<string, string>;
   ownedPlatform: Record<string, OwnedPlatform>;
   tagsByGame: Record<string, string[]>;
+  /** Phase F additive v2 fields (absent in older v2/v1 data -> defaults). */
+  estimatedHours: Record<string, number>;
+  wantToBuy: string[];
+  lastSeenPrices: Record<string, LastSeenPrice>;
+  followingIds: string[];
+  publicProfileEnabled: boolean;
   yearlyGoal: YearlyGoal;
   preferences: {
     theme: ThemeMode;

@@ -5,7 +5,7 @@ import type { ActivePage, GameStatus } from "../../types/gamevault";
 
 export type CollectionFilter = "all" | Exclude<GameStatus, "catalog">;
 
-const PAGE_PATHS: Record<Exclude<ActivePage, "details">, string> = {
+const PAGE_PATHS: Record<Exclude<ActivePage, "details" | "profile">, string> = {
   overview: "/",
   explore: "/explore",
   collection: "/collection",
@@ -16,10 +16,10 @@ const PAGE_PATHS: Record<Exclude<ActivePage, "details">, string> = {
   data: "/data",
 };
 
-const PATH_PAGES = new Map<string, Exclude<ActivePage, "details">>(
+const PATH_PAGES = new Map<string, Exclude<ActivePage, "details" | "profile">>(
   Object.entries(PAGE_PATHS).map(([page, path]) => [
     path,
-    page as Exclude<ActivePage, "details">,
+    page as Exclude<ActivePage, "details" | "profile">,
   ])
 );
 
@@ -35,6 +35,8 @@ const COLLECTION_FILTERS: CollectionFilter[] = [
 export interface RouteState {
   page: ActivePage;
   gameId: string | null;
+  /** Firebase uid for /u/<uid> public profile routes. */
+  profileUid: string | null;
   collectionFilter: CollectionFilter;
   /** True when the path did not match any known route. */
   unknown: boolean;
@@ -47,6 +49,9 @@ export function pathForPage(
 ): string {
   if (page === "details") {
     return gameId ? `/game/${encodeURIComponent(gameId)}` : "/explore";
+  }
+  if (page === "profile") {
+    return gameId ? `/u/${encodeURIComponent(gameId)}` : "/";
   }
   const base = PAGE_PATHS[page];
   if (page === "collection" && collectionFilter && collectionFilter !== "all") {
@@ -66,7 +71,14 @@ export function parseRoute(pathname: string, search: string): RouteState {
     } catch {
       // Keep the raw segment; details page will show not-found.
     }
-    return { page: "details", gameId, collectionFilter: "all", unknown: false };
+    return { page: "details", gameId, profileUid: null, collectionFilter: "all", unknown: false };
+  }
+
+  const profileMatch = path.match(/^\/u\/(.+)$/);
+  if (profileMatch) {
+    let profileUid = profileMatch[1];
+    try { profileUid = decodeURIComponent(profileUid); } catch { /* keep raw */ }
+    return { page: "profile", gameId: null, profileUid, collectionFilter: "all", unknown: false };
   }
 
   const page = PATH_PAGES.get(path);
@@ -78,13 +90,13 @@ export function parseRoute(pathname: string, search: string): RouteState {
         collectionFilter = raw as CollectionFilter;
       }
     }
-    return { page, gameId: null, collectionFilter, unknown: false };
+    return { page, gameId: null, profileUid: null, collectionFilter, unknown: false };
   }
 
-  return { page: "overview", gameId: null, collectionFilter: "all", unknown: true };
+  return { page: "overview", gameId: null, profileUid: null, collectionFilter: "all", unknown: true };
 }
 
-const PAGE_TITLES: Record<Exclude<ActivePage, "details">, string> = {
+const PAGE_TITLES: Record<Exclude<ActivePage, "details" | "profile">, string> = {
   overview: "GameVault — Your Gaming Universe",
   explore: "Explore Games · GameVault",
   collection: "My Collection · GameVault",
@@ -100,12 +112,13 @@ export function titleForPage(page: ActivePage, gameTitle?: string | null): strin
   if (page === "details") {
     return gameTitle ? `${gameTitle} · GameVault` : "Game Details · GameVault";
   }
+  if (page === "profile") return "Public Profile · GameVault";
   return PAGE_TITLES[page];
 }
 
 export function currentRoute(): RouteState {
   if (typeof window === "undefined") {
-    return { page: "overview", gameId: null, collectionFilter: "all", unknown: false };
+    return { page: "overview", gameId: null, profileUid: null, collectionFilter: "all", unknown: false };
   }
   return parseRoute(window.location.pathname, window.location.search);
 }

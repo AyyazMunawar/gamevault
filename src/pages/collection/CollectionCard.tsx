@@ -15,6 +15,9 @@ interface CollectionCardProps {
   onKeyDown: (event: React.KeyboardEvent, gameId: string) => void;
   onToggleFavorite: (gameId: string) => void;
   onManage: (game: Game) => void;
+  estimatedRemainingHours?: number | null;
+  isWishlist?: boolean;
+  hasPriceDrop?: boolean;
   selectMode?: boolean;
   isSelected?: boolean;
   onToggleSelect?: (gameId: string) => void;
@@ -28,6 +31,9 @@ export function CollectionCard({
   onKeyDown,
   onToggleFavorite,
   onManage,
+  estimatedRemainingHours = null,
+  isWishlist = false,
+  hasPriceDrop = false,
   selectMode = false,
   isSelected = false,
   onToggleSelect,
@@ -105,6 +111,14 @@ export function CollectionCard({
           <span>{game.genre}</span>
           <span aria-hidden="true">·</span>
           <strong>★ {game.rating.toFixed(1)}</strong>
+          {estimatedRemainingHours !== null && estimatedRemainingHours > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span title="Rough genre-average estimate">~{estimatedRemainingHours}h est.</span>
+            </>
+          )}
+          {isWishlist && <span className="phasef-drop-badge">Wishlist</span>}
+          {hasPriceDrop && <span className="phasef-drop-badge">Price drop</span>}
         </div>
         {viewMode === "grid" && (
           <div className="collection-progress">

@@ -15,6 +15,7 @@ import {
 } from "../utils/storage";
 import { AccountCard } from "./data/AccountCard";
 import { BackupCards } from "./data/BackupCards";
+import { ShareCard } from "./data/ShareCard";
 import { DangerZone } from "./data/DangerZone";
 import { ErrorLogCard } from "./data/ErrorLogCard";
 import {
@@ -226,6 +227,7 @@ export function DataPage() {
 
       {/* Account & Cloud Sync */}
       <AccountCard />
+      <ShareCard />
 
       {/* Export / Import Backup Cards */}
       <BackupCards

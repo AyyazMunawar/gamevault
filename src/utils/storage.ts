@@ -7,6 +7,7 @@ import type {
   GameVaultBackupSnapshot,
   GameVaultDataPayload,
   JournalEntry,
+  LastSeenPrice,
   OwnedPlatform,
   ThemeMode,
   TierListState,
@@ -48,6 +49,11 @@ export const STORAGE_KEYS = {
   finishedAt: "gamevault-finished-at",
   ownedPlatform: "gamevault-owned-platform",
   tagsByGame: "gamevault-tags-by-game",
+  estimatedHours: "gamevault-estimated-hours",
+  wantToBuy: "gamevault-want-to-buy",
+  lastSeenPrices: "gamevault-last-seen-prices",
+  followingIds: "gamevault-following",
+  publicProfileEnabled: "gamevault-public-profile-enabled",
   yearlyGoal: "gamevault-yearly-goal",
   theme: "gamevault-theme",
   psThemeMigrated: "gamevault-ps-theme-v1",
@@ -287,6 +293,34 @@ export function sanitizeTagsByGame(value: unknown): Record<string, string[]> {
   return result;
 }
 
+/** Clamp a user hour-estimate override to 0.5-1000h; null clears it. */
+export function sanitizeEstimatedHours(value: unknown): number | null {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  return Math.min(1000, Math.max(0.5, Math.round(num * 2) / 2));
+}
+
+export function sanitizeEstimatedHoursMap(value: unknown): Record<string, number> {
+  return sanitizeMap(value, sanitizeEstimatedHours);
+}
+
+export function sanitizeLastSeenPrices(value: unknown): Record<string, LastSeenPrice> {
+  const result: Record<string, LastSeenPrice> = {};
+  for (const [key, item] of Object.entries(toObject(value))) {
+    if (!key.trim() || !item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const final = Number(rec.final);
+    if (!Number.isFinite(final) || final < 0) continue;
+    result[key] = {
+      final: Math.round(final),
+      currency: typeof rec.currency === "string" && rec.currency ? rec.currency.slice(0, 8) : "USD",
+      formatted: typeof rec.formatted === "string" ? rec.formatted.slice(0, 40) : "",
+      checkedAt: typeof rec.checkedAt === "string" ? rec.checkedAt.slice(0, 40) : "",
+    };
+  }
+  return result;
+}
+
 export function todayIsoDate(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -330,6 +364,11 @@ export function createEmptyVaultData(): GameVaultDataPayload {
     finishedAt: {},
     ownedPlatform: {},
     tagsByGame: {},
+    estimatedHours: {},
+    wantToBuy: [],
+    lastSeenPrices: {},
+    followingIds: [],
+    publicProfileEnabled: false,
     yearlyGoal: { year: new Date().getFullYear(), target: 12 },
     preferences: { theme: "playstation" },
   };
@@ -481,6 +520,10 @@ export function loadVaultSnapshot(): GameVaultBackupSnapshot {
   const storedFinishedAt = readJson<unknown>(STORAGE_KEYS.finishedAt, null);
   const storedOwnedPlatform = readJson<unknown>(STORAGE_KEYS.ownedPlatform, null);
   const storedTagsByGame = readJson<unknown>(STORAGE_KEYS.tagsByGame, null);
+  const storedEstimatedHours = readJson<unknown>(STORAGE_KEYS.estimatedHours, null);
+  const storedWantToBuy = readJson<unknown>(STORAGE_KEYS.wantToBuy, null);
+  const storedLastSeenPrices = readJson<unknown>(STORAGE_KEYS.lastSeenPrices, null);
+  const storedFollowing = readJson<unknown>(STORAGE_KEYS.followingIds, null);
   const rawTheme = safeGetItem(STORAGE_KEYS.theme);
   const hasPsMigration = safeGetItem(STORAGE_KEYS.psThemeMigrated) === "1";
   let theme: ThemeMode;
@@ -546,6 +589,11 @@ export function loadVaultSnapshot(): GameVaultBackupSnapshot {
       finishedAt: sanitizeDateMap(storedFinishedAt),
       ownedPlatform: sanitizeOwnedPlatformMap(storedOwnedPlatform),
       tagsByGame: sanitizeTagsByGame(storedTagsByGame),
+      estimatedHours: sanitizeEstimatedHoursMap(storedEstimatedHours),
+      wantToBuy: toStringArray(storedWantToBuy),
+      lastSeenPrices: sanitizeLastSeenPrices(storedLastSeenPrices),
+      followingIds: toStringArray(storedFollowing),
+      publicProfileEnabled: safeGetItem(STORAGE_KEYS.publicProfileEnabled) === "1",
       yearlyGoal: hasKey(STORAGE_KEYS.yearlyGoal)
         ? sanitizeYearlyGoal(storedYearlyGoal)
         : { year: new Date().getFullYear(), target: 12 },
@@ -572,6 +620,11 @@ export function persistVaultData(data: GameVaultDataPayload): boolean {
     writeJson(STORAGE_KEYS.finishedAt, data.finishedAt),
     writeJson(STORAGE_KEYS.ownedPlatform, data.ownedPlatform),
     writeJson(STORAGE_KEYS.tagsByGame, data.tagsByGame),
+    writeJson(STORAGE_KEYS.estimatedHours, data.estimatedHours ?? {}),
+    writeJson(STORAGE_KEYS.wantToBuy, data.wantToBuy ?? []),
+    writeJson(STORAGE_KEYS.lastSeenPrices, data.lastSeenPrices ?? {}),
+    writeJson(STORAGE_KEYS.followingIds, data.followingIds ?? []),
+    safeSetItem(STORAGE_KEYS.publicProfileEnabled, data.publicProfileEnabled ? "1" : "0"),
     writeJson(STORAGE_KEYS.yearlyGoal, data.yearlyGoal),
     safeSetItem(STORAGE_KEYS.theme, data.preferences.theme),
   ];
@@ -598,6 +651,11 @@ export function getReplaceSafetyBackup(): GameVaultBackupSnapshot | null {
       finishedAt: sanitizeDateMap(data.finishedAt),
       ownedPlatform: sanitizeOwnedPlatformMap(data.ownedPlatform),
       tagsByGame: sanitizeTagsByGame(data.tagsByGame),
+      estimatedHours: sanitizeEstimatedHoursMap(data.estimatedHours),
+      wantToBuy: toStringArray(data.wantToBuy),
+      lastSeenPrices: sanitizeLastSeenPrices(data.lastSeenPrices),
+      followingIds: toStringArray(data.followingIds),
+      publicProfileEnabled: data.publicProfileEnabled === true,
     },
   };
 }
@@ -739,6 +797,11 @@ export function validateGameVaultBackup(
       finishedAt: sanitizeDateMap(rawData.finishedAt),
       ownedPlatform: sanitizeOwnedPlatformMap(rawData.ownedPlatform),
       tagsByGame: sanitizeTagsByGame(rawData.tagsByGame),
+      estimatedHours: sanitizeEstimatedHoursMap(rawData.estimatedHours),
+      wantToBuy: toStringArray(rawData.wantToBuy).filter((id) => validIds.has(id)),
+      lastSeenPrices: sanitizeLastSeenPrices(rawData.lastSeenPrices),
+      followingIds: toStringArray(rawData.followingIds).filter((id) => validIds.has(id)),
+      publicProfileEnabled: rawData.publicProfileEnabled === true,
       yearlyGoal: sanitizeYearlyGoal(rawData.yearlyGoal),
       preferences: {
         theme: normalizeThemeMode(rawPrefs.theme, "playstation"),
@@ -818,6 +881,11 @@ export function mergeVaultData(
     finishedAt: { ...imported.finishedAt, ...current.finishedAt },
     ownedPlatform: { ...imported.ownedPlatform, ...current.ownedPlatform },
     tagsByGame: mergeTagsByGame(current.tagsByGame, imported.tagsByGame),
+    estimatedHours: { ...(imported.estimatedHours ?? {}), ...(current.estimatedHours ?? {}) },
+    wantToBuy: [...new Set([...(current.wantToBuy ?? []), ...(imported.wantToBuy ?? [])])],
+    lastSeenPrices: { ...(imported.lastSeenPrices ?? {}), ...(current.lastSeenPrices ?? {}) },
+    followingIds: [...new Set([...(current.followingIds ?? []), ...(imported.followingIds ?? [])])],
+    publicProfileEnabled: current.publicProfileEnabled === true || imported.publicProfileEnabled === true,
     yearlyGoal: current.yearlyGoal || imported.yearlyGoal,
     preferences:
       current.preferences.theme !== "light" ? current.preferences : imported.preferences,

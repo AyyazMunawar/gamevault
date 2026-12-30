@@ -19,6 +19,7 @@ import type {
   TierRank,
   YearlyGoal,
 } from "../../types/gamevault";
+import type { PriceDrop } from "./useWishlist";
 import type {
   AccountSwitchChoice,
   AccountSwitchReason,
@@ -56,6 +57,7 @@ export interface PendingAccountSwitch {
 export interface VaultContextValue {
   page: ActivePage;
   selectedGameId: string | null;
+  profileUid: string | null;
   previousPage: ActivePage;
   collectionFilter: "all" | Exclude<GameStatus, "catalog">;
   setCollectionFilter: (filter: "all" | Exclude<GameStatus, "catalog">) => void;
@@ -65,8 +67,8 @@ export interface VaultContextValue {
   openJournalForGame: (gameId: string) => void;
   draftJournalGameId: string | null;
   clearDraftJournalGameId: () => void;
-  discoverTab: "picker" | "compare";
-  setDiscoverTab: (tab: "picker" | "compare") => void;
+  discoverTab: "picker" | "compare" | "releases";
+  setDiscoverTab: (tab: "picker" | "compare" | "releases") => void;
   comparePair: [string, string];
   setComparePair: Dispatch<SetStateAction<[string, string]>>;
   openCompareWithGame: (gameId: string) => void;
@@ -106,6 +108,18 @@ export interface VaultContextValue {
   finishedAt: Record<string, string>;
   ownedPlatform: Record<string, OwnedPlatform>;
   tagsByGame: Record<string, string[]>;
+  estimatedHours: Record<string, number>;
+  wantToBuyIds: Set<string>;
+  lastSeenPrices: Record<string, import("../../types/gamevault").LastSeenPrice>;
+  followingIds: Set<string>;
+  publicProfileEnabled: boolean;
+  priceDrops: PriceDrop[];
+  dismissPriceDrops: () => void;
+  setEstimatedHours: (gameId: string, hours: number | null) => void;
+  toggleWantToBuy: (gameId: string) => void;
+  toggleFollowing: (gameId: string) => void;
+  setPublicProfileEnabled: (enabled: boolean) => void;
+  recordLastSeenPrice: (gameId: string, price: import("../../types/gamevault").LastSeenPrice) => void;
   yearlyGoal: YearlyGoal;
   safetyBackup: GameVaultBackupSnapshot | null;
   toast: ToastState;

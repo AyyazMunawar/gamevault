@@ -25,6 +25,10 @@ A personal gaming library web app: browse a Steam game catalog, build your colle
 - **Statistics** and a "Vault Wrapped" summary
 - **Discover tools**: a "For you" row personalized from your favorites, personal ratings, completions, and hours (falls back to clearly-labelled popular picks until you have taste data), a taste-weighted Play Next picker, and game comparison. Details pages show related games scored by genre, developer, era, and rating
 - **URL routing**: every page and game has its own shareable link (`/collection`, `/game/elden-ring`, …)
+- **Backlog time estimates**: rough genre-average hours-to-finish per game (details + collection cards) and a Statistics backlog panel (total hours, finish date at your hrs/day). These are labelled estimates, not HowLongToBeat data, and any game can carry your own override estimate
+- **Steam prices & wishlist**: details pages show the live Steam price/discount/free status via `/api/price` (Pakistan region PKR first, US USD fallback, region labelled, 6h cache, rate-limited). "Want to buy" wishlist with last-seen price; on load up to 20 wishlist prices are re-checked and drops are bannered on Overview. Explore has a wishlist-only filter
+- **Release calendar** (Discover tab): catalog games dated this year or later, follow/unfollow with followed pinned first. Honest limit: the catalog knows release years only, so current-year games may already be out
+- **Sharing**: copy a game link from its details page, copy a library summary from Data & Settings, or opt in to a public profile at `/u/<uid>` (display name, headline stats, top 12 games — never notes/journal/email). Public profiles need the Firestore rules below; until they are published, publishing fails with a clear error and nothing becomes public
 - Command palette, three themes (light, dark, PlayStation), mobile navigation
 - PWA: installable, offline caching of app shell and artwork
 - **Reset library** in Data & Settings → Danger zone, guarded by a typed confirmation, a backup download offer, and an on-device safety copy
@@ -35,6 +39,29 @@ A personal gaming library web app: browse a Steam game catalog, build your colle
 GameVault is local-first: your library lives in your browser's localStorage and the app works fully signed out and offline. JSON backup export/import (merge or replace, with a safety copy) is built in. Data schema is v2; v1 backups and cloud data still import and migrate automatically.
 
 Sign in with Google to sync the same library across devices via Firebase (Firestore document `users/{uid}`, readable/writable only by that user). Local edits push after a short debounce; changes from another device arrive live. Sync failures never touch local data. New users start with an empty library — no demo data is seeded. The device remembers which account its library belongs to (`lastUid`/`libraryOwnerUid`, local only); a different account signing in over a non-empty library must explicitly choose merge / start fresh / cancel before anything syncs.
+
+## Public profiles (Firestore rules)
+
+Public profiles are **off by default** and do not work until these rules are published: Firebase console → Firestore Database → Rules. Keep your existing `users/{uid}` rule as-is and add the `publicProfiles` block inside the same `match /databases/{database}/documents`:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /publicProfiles/{uid} {
+      // Anyone with the link can read the opt-in snapshot.
+      allow read: if true;
+      // Only the owner can publish, refresh, or remove it.
+      allow create, update, delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+Then sign in, open Data & Settings → Share → "Publish public profile", and share the `/u/<uid>` link. Unpublish deletes the snapshot. Re-publish to refresh it after library changes (it is a snapshot, not live).
 
 ## Tech
 

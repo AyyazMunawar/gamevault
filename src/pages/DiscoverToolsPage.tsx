@@ -13,6 +13,7 @@ import { ForYouSection } from "./discover/ForYouSection";
 import { CompareWorkspace } from "./discover/CompareWorkspace";
 import { PickerControls } from "./discover/PickerControls";
 import { PickerSpotlight } from "./discover/PickerSpotlight";
+import { ReleaseCalendar } from "./discover/ReleaseCalendar";
 import {
   matchesEra,
   MOOD_OPTIONS,
@@ -207,6 +208,15 @@ export function DiscoverToolsPage() {
           <button
             type="button"
             role="tab"
+            aria-selected={discoverTab === "releases"}
+            className={`segmented-btn ${discoverTab === "releases" ? "active" : ""}`}
+            onClick={() => setDiscoverTab("releases")}
+          >
+            Release Calendar
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={discoverTab === "compare"}
             className={`segmented-btn ${discoverTab === "compare" ? "active" : ""}`}
             onClick={() => setDiscoverTab("compare")}
@@ -222,7 +232,9 @@ export function DiscoverToolsPage() {
           onToggleCollection={toggleCollection}
         />
       )}
-      {discoverTab === "picker" ? (
+      {discoverTab === "releases" ? (
+        <ReleaseCalendar />
+      ) : discoverTab === "picker" ? (
         <div className="picker-workspace">
           {/* Controls Panel */}
           <PickerControls

@@ -1,0 +1,187 @@
+// Phase F details section: Steam price + wishlist, rough time
+// estimate with user override, follow (upcoming), and copy-link share.
+import { Bell, BellRing, Clock3, Link2, ShoppingCart, Tag } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useVault } from "../../context/VaultContext";
+import type { Game } from "../../types/gamevault";
+import { estimateForGame, remainingEstimatedHours } from "../../utils/estimates";
+import {
+  fetchSteamPrice,
+  formatPrice,
+  isPriceDrop,
+  toLastSeenPrice,
+  type SteamPrice,
+} from "../../utils/steamPrice";
+
+export function PriceEstimateSection({ game }: { game: Game }) {
+  const {
+    estimatedHours,
+    setEstimatedHours,
+    wantToBuyIds,
+    toggleWantToBuy,
+    followingIds,
+    toggleFollowing,
+    lastSeenPrices,
+    recordLastSeenPrice,
+    showToast,
+  } = useVault();
+  const [price, setPrice] = useState<SteamPrice | null>(null);
+  const [priceState, setPriceState] = useState<"loading" | "done" | "none">(
+    game.steamAppId ? "loading" : "none"
+  );
+  const [overrideDraft, setOverrideDraft] = useState("");
+  const estimate = estimateForGame(game, estimatedHours);
+  const remaining = remainingEstimatedHours(game, estimatedHours);
+  const wanted = wantToBuyIds.has(game.id);
+  const following = followingIds.has(game.id);
+  const isUpcoming = game.releaseYear >= new Date().getFullYear();
+  const previous = lastSeenPrices[game.id];
+  const dropped = isPriceDrop(previous, price);
+
+  useEffect(() => {
+    setPrice(null);
+    setOverrideDraft(
+      estimatedHours[game.id] ? String(estimatedHours[game.id]) : ""
+    );
+    if (!game.steamAppId) {
+      setPriceState("none");
+      return;
+    }
+    let cancelled = false;
+    setPriceState("loading");
+    void fetchSteamPrice(game.steamAppId).then((result) => {
+      if (cancelled) return;
+      setPrice(result);
+      setPriceState(result ? "done" : "none");
+      // Keep the wishlist baseline fresh when viewing a wanted game.
+      if (result && wantToBuyIds.has(game.id)) {
+        recordLastSeenPrice(game.id, toLastSeenPrice(result));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Re-run per game only; wishlist baseline handled on toggle/load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.id, game.steamAppId]);
+
+  const handleToggleWishlist = () => {
+    toggleWantToBuy(game.id);
+    if (!wanted && price) recordLastSeenPrice(game.id, toLastSeenPrice(price));
+  };
+
+  const handleCopyLink = async () => {
+    const url = `${window.location.origin}/game/${encodeURIComponent(game.id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Game link copied — share it anywhere.");
+    } catch {
+      showToast(`Copy this link: ${url}`, true);
+    }
+  };
+
+  const handleSaveOverride = () => {
+    const value = Number(overrideDraft);
+    if (!overrideDraft.trim() || !Number.isFinite(value) || value <= 0) {
+      setEstimatedHours(game.id, null);
+      showToast("Estimate reset to the genre average.");
+      return;
+    }
+    setEstimatedHours(game.id, value);
+    showToast(`Your estimate for ${game.title}: ${value}h.`);
+  };
+
+  return (
+    <section className="details-section" aria-labelledby="price-estimate-title">
+      <p className="section-kicker">Price &amp; time</p>
+      <h2 id="price-estimate-title" className="details-section-heading">
+        Steam price &amp; rough time estimate
+      </h2>
+      <div className="info-grid">
+        <div className="info-cell">
+          <span>Steam price</span>
+          <strong>
+            {priceState === "loading"
+              ? "Checking Steam…"
+              : price
+                ? formatPrice(price)
+                : "Not listed on Steam"}
+          </strong>
+          {price && !price.isFree && price.discountPercent > 0 && (
+            <small className="phasef-discount">
+              <Tag size={13} aria-hidden="true" /> -{price.discountPercent}%
+              {price.initialFormatted ? ` (was ${price.initialFormatted})` : ""}
+            </small>
+          )}
+          {price && (
+            <small>
+              {price.region === "PK"
+                ? "Pakistan region price (PKR)"
+                : price.region === "US"
+                  ? "US region price (USD) — no PK price on Steam"
+                  : "Steam store price"}
+              {" · cached up to 6h"}
+            </small>
+          )}
+          {dropped && previous && (
+            <small className="phasef-drop-badge">
+              Price drop since last seen ({previous.formatted})
+            </small>
+          )}
+          {wanted && previous && !dropped && (
+            <small>Last seen: {previous.formatted}</small>
+          )}
+        </div>
+        <div className="info-cell">
+          <span>
+            <Clock3 size={13} aria-hidden="true" /> Estimated time to finish
+          </span>
+          <strong>~{estimate.hours}h{remaining !== estimate.hours && game.status !== "completed" ? ` (${remaining}h left)` : ""}</strong>
+          <small>
+            {estimate.isOverride
+              ? "Your own estimate"
+              : `Rough ${game.genre} genre average — an estimate, not measured data`}
+          </small>
+          <span className="phasef-override">
+            <input
+              type="number"
+              min={0.5}
+              step={0.5}
+              value={overrideDraft}
+              onChange={(e) => setOverrideDraft(e.target.value)}
+              placeholder="Your hours"
+              aria-label={`Your estimated hours for ${game.title}`}
+            />
+            <button type="button" className="outline-button" onClick={handleSaveOverride}>
+              Save estimate
+            </button>
+          </span>
+        </div>
+      </div>
+      <div className="detail-actions phasef-actions">
+        <button
+          type="button"
+          className={`outline-button ${wanted ? "is-favorite" : ""}`}
+          onClick={handleToggleWishlist}
+          aria-pressed={wanted}
+        >
+          <ShoppingCart size={15} /> {wanted ? "On wishlist" : "Want to buy"}
+        </button>
+        {isUpcoming && (
+          <button
+            type="button"
+            className={`outline-button ${following ? "is-favorite" : ""}`}
+            onClick={() => toggleFollowing(game.id)}
+            aria-pressed={following}
+          >
+            {following ? <BellRing size={15} /> : <Bell size={15} />}
+            {following ? "Following release" : `Follow ${game.releaseYear} release`}
+          </button>
+        )}
+        <button type="button" className="outline-button" onClick={() => void handleCopyLink()}>
+          <Link2 size={15} /> Copy game link
+        </button>
+      </div>
+    </section>
+  );
+}

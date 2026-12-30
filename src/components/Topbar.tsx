@@ -27,6 +27,7 @@ const PAGE_LABELS: Record<ActivePage, string> = {
   journal: "Gaming Journal",
   statistics: "Statistics",
   data: "Data & Settings",
+  profile: "Public Profile",
 };
 
 const THEME_OPTIONS: {

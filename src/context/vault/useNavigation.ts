@@ -40,12 +40,15 @@ export function useNavigation() {
   const [selectedGameId, setSelectedGameId] = useState<string | null>(
     initialRoute.gameId
   );
+  const [profileUid, setProfileUid] = useState<string | null>(
+    initialRoute.profileUid
+  );
   const pageRef = useRef(page);
   pageRef.current = page;
   const selectedGameIdRef = useRef(selectedGameId);
   selectedGameIdRef.current = selectedGameId;
   const [draftJournalGameId, setDraftJournalGameId] = useState<string | null>(null);
-  const [discoverTab, setDiscoverTab] = useState<"picker" | "compare">("picker");
+  const [discoverTab, setDiscoverTab] = useState<"picker" | "compare" | "releases">("picker");
   const [comparePair, setComparePair] = useState<[string, string]>(DEFAULT_COMPARE_PAIR);
   const [wrappedOpen, setWrappedOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -99,6 +102,7 @@ export function useNavigation() {
         setCollectionFilterState(route.collectionFilter);
       }
       setSelectedGameId(route.gameId);
+      setProfileUid(route.profileUid);
       setPage(route.page);
       setSidebarOpen(false);
       scrollTop();
@@ -132,7 +136,8 @@ export function useNavigation() {
         setPreviousPage(nextPage);
       }
       if (gameId !== undefined) {
-        setSelectedGameId(gameId);
+        if (nextPage === "profile") setProfileUid(gameId);
+        else setSelectedGameId(gameId);
       }
       setPage(nextPage);
       setSidebarOpen(false);
@@ -206,6 +211,7 @@ export function useNavigation() {
     collectionFilter,
     setCollectionFilter,
     selectedGameId,
+    profileUid,
     draftJournalGameId,
     clearDraftJournalGameId,
     discoverTab,

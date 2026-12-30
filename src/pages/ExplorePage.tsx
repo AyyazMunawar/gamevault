@@ -37,6 +37,8 @@ export function ExplorePage() {
     toggleCollection,
     toggleFavorite,
     registerSteamGame,
+    wantToBuyIds,
+    lastSeenPrices,
   } = useVault();
 
   const [query, setQuery] = useState("");
@@ -49,6 +51,7 @@ export function ExplorePage() {
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [spotlightPaused, setSpotlightPaused] = useState(false);
   const [quickViewGameId, setQuickViewGameId] = useState<string | null>(null);
+  const [wishlistOnly, setWishlistOnly] = useState(false);
 
   const featuredGames = useMemo(
     () =>
@@ -69,6 +72,7 @@ export function ExplorePage() {
   const filteredGames = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     const list = allGames.filter((game) => {
+      if (wishlistOnly && !wantToBuyIds.has(game.id)) return false;
       if (genre !== "All Games" && game.genre !== genre) return false;
       if (!matchesExploreFilters(game, { decade, minRating })) return false;
       if (!q) return true;
@@ -95,7 +99,7 @@ export function ExplorePage() {
           return 0;
       }
     });
-  }, [allGames, searchIndex, deferredQuery, genre, decade, minRating, sort]);
+  }, [allGames, searchIndex, deferredQuery, genre, decade, minRating, sort, wishlistOnly, wantToBuyIds]);
 
   // DOM cap: at most MAX_RENDERED_CARDS cards render at once;
   // load-more slides the window forward through the filtered list.
@@ -305,6 +309,21 @@ export function ExplorePage() {
           </span>
         </div>
 
+        <div className="detail-actions phasef-actions">
+          <button
+            type="button"
+            className={`outline-button ${wishlistOnly ? "is-favorite" : ""}`}
+            onClick={() => { setWishlistOnly((v) => !v); setVisibleCount(PAGE_STEP); }}
+            aria-pressed={wishlistOnly}
+          >
+            Wishlist only ({wantToBuyIds.size})
+          </button>
+          {wishlistOnly && wantToBuyIds.size > 0 && (
+            <span className="phasef-note">
+              Last seen: {[...wantToBuyIds].map((id) => lastSeenPrices[id]?.formatted).filter(Boolean).join(" · ") || "open a game to check its price"}
+            </span>
+          )}
+        </div>
         <div className="filter-tab-bar" role="group" aria-label="Filter by genre">
           {GENRE_OPTIONS.map((option) => {
             const isActive = genre === option;

@@ -23,6 +23,7 @@ import { usePreferences } from "./vault/usePreferences";
 import { useShelves } from "./vault/useShelves";
 import { useTierList } from "./vault/useTierList";
 import { useToast } from "./vault/useToast";
+import { useWishlist } from "./vault/useWishlist";
 
 const VaultContext = createContext<VaultContextValue | null>(null);
 
@@ -78,6 +79,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     collectionFilter,
     setCollectionFilter,
     selectedGameId,
+    profileUid,
     draftJournalGameId,
     clearDraftJournalGameId,
     discoverTab,
@@ -193,6 +195,19 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     onClearLocalLibrary: clearSafetyBackup,
   });
 
+  const {
+    priceDrops,
+    dismissPriceDrops,
+    setEstimatedHours,
+    toggleWantToBuy,
+    toggleFollowing,
+    setPublicProfileEnabled,
+    recordLastSeenPrice,
+  } = useWishlist({ vaultData, setVaultData, gamesById, catalogReady, showToast });
+
+  const wantToBuyIds = useMemo(() => new Set(vaultData.wantToBuy ?? []), [vaultData.wantToBuy]);
+  const followingIdSet = useMemo(() => new Set(vaultData.followingIds ?? []), [vaultData.followingIds]);
+
   const resetLibrary = useCallback(async () => {
     const empty = resetLibraryLocal();
     const clearedCloud = await resetCloudLibrary(empty);
@@ -207,6 +222,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     () => ({
       page,
       selectedGameId,
+      profileUid,
       previousPage,
       collectionFilter,
       setCollectionFilter,
@@ -255,6 +271,18 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       finishedAt: vaultData.finishedAt,
       ownedPlatform: vaultData.ownedPlatform,
       tagsByGame: vaultData.tagsByGame,
+      estimatedHours: vaultData.estimatedHours ?? {},
+      wantToBuyIds,
+      lastSeenPrices: vaultData.lastSeenPrices ?? {},
+      followingIds: followingIdSet,
+      publicProfileEnabled: vaultData.publicProfileEnabled === true,
+      priceDrops,
+      dismissPriceDrops,
+      setEstimatedHours,
+      toggleWantToBuy,
+      toggleFollowing,
+      setPublicProfileEnabled,
+      recordLastSeenPrice,
       yearlyGoal: vaultData.yearlyGoal,
       safetyBackup,
       toast,
@@ -304,6 +332,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     [
       page,
       selectedGameId,
+      profileUid,
       previousPage,
       collectionFilter,
       navigate,
@@ -333,6 +362,15 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       searchIndex,
       collectionGames,
       favoriteSet,
+      wantToBuyIds,
+      followingIdSet,
+      priceDrops,
+      dismissPriceDrops,
+      setEstimatedHours,
+      toggleWantToBuy,
+      toggleFollowing,
+      setPublicProfileEnabled,
+      recordLastSeenPrice,
       safetyBackup,
       toast,
       showToast,

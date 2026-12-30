@@ -114,7 +114,10 @@ export function isLibraryEmpty(data: GameVaultDataPayload): boolean {
     !mapHasEntries(data.startedAt) &&
     !mapHasEntries(data.finishedAt) &&
     !mapHasEntries(data.ownedPlatform) &&
-    !mapHasEntries(data.tagsByGame)
+    !mapHasEntries(data.tagsByGame) &&
+    (data.wantToBuy ?? []).length === 0 &&
+    (data.followingIds ?? []).length === 0 &&
+    !mapHasEntries(data.estimatedHours)
   );
 }
 

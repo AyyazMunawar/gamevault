@@ -7,6 +7,7 @@ import {
   collectionOrderIndex,
   compareRecentlyAdded,
 } from "../utils/catalogDisplay";
+import { remainingEstimatedHours } from "../utils/estimates";
 import { BulkActionBar } from "./collection/BulkActionBar";
 import { CollectionCard } from "./collection/CollectionCard";
 import type { SortKey } from "./collection/collectionFilters";
@@ -32,6 +33,9 @@ export function CollectionPage() {
     updateGameRecord,
     removeFromCollection,
     bulkEditCollection,
+    estimatedHours,
+    wantToBuyIds,
+    priceDrops,
   } = useVault();
 
   const [query, setQuery] = useState("");
@@ -302,6 +306,13 @@ export function CollectionPage() {
                 onKeyDown={handleCardKeyDown}
                 onToggleFavorite={toggleFavorite}
                 onManage={openManage}
+                estimatedRemainingHours={
+                  game.status === "backlog" || game.status === "on-hold" || game.status === "playing"
+                    ? remainingEstimatedHours(game, estimatedHours)
+                    : null
+                }
+                isWishlist={wantToBuyIds.has(game.id)}
+                hasPriceDrop={priceDrops.some((d) => d.gameId === game.id)}
                 selectMode={selectMode}
                 isSelected={selectedIds.has(game.id)}
                 onToggleSelect={toggleSelected}

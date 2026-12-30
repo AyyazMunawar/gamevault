@@ -12,6 +12,7 @@ import { GallerySection } from "./details/GallerySection";
 import { GameInfoSection } from "./details/GameInfoSection";
 import { LightboxModal } from "./details/LightboxModal";
 import { MilestonesSection } from "./details/MilestonesSection";
+import { PriceEstimateSection } from "./details/PriceEstimateSection";
 import { ProgressPanel } from "./details/ProgressPanel";
 import { RelatedGamesSection } from "./details/RelatedGamesSection";
 
@@ -25,6 +26,7 @@ const BACK_LABELS: Record<ActivePage, string> = {
   journal: "journal",
   statistics: "statistics",
   data: "settings",
+  profile: "profile",
 };
 
 export function DetailsPage() {
@@ -288,6 +290,7 @@ export function DetailsPage() {
       <div className="details-layout">
         <div className="details-main">
           <GameInfoSection game={game} />
+          <PriceEstimateSection game={game} />
 
           {/* Per-Game Milestone Checklist */}
           <MilestonesSection
