@@ -330,6 +330,7 @@ export function TierListPage() {
           {/* Unranked Collection Pool */}
           <UnrankedPool
             games={unrankedCollection}
+            collectionCount={collectionGames.length}
             query={unrankedQuery}
             onQueryChange={setUnrankedQuery}
             isDropActive={dropTarget === "unranked"}

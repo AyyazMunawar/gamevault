@@ -1,5 +1,3 @@
-import { SEED_GAMES } from "../data/games";
-import { DEFAULT_JOURNAL_ENTRIES } from "../data/journalDefaults";
 import type {
   BackupValidationResult,
   CustomShelf,
@@ -213,59 +211,6 @@ function sanitizeYearlyGoal(value: unknown): YearlyGoal {
   };
 }
 
-function buildDefaultTierList(seededCollection: Game[]): TierListState {
-  const sorted = [...seededCollection].sort((a, b) => b.rating - a.rating);
-  return {
-    S: sorted.slice(0, 2).map((g) => g.id),
-    A: sorted.slice(2, 4).map((g) => g.id),
-    B: sorted.slice(4, 5).map((g) => g.id),
-    C: [],
-    D: [],
-  };
-}
-
-function buildDefaultShelves(seededCollection: Game[]): CustomShelf[] {
-  const today = new Date().toISOString().slice(0, 10);
-  const topRated = [...seededCollection]
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 4)
-    .map((g) => g.id);
-  const upNext = seededCollection
-    .filter((g) => g.status === "playing" || g.status === "backlog")
-    .slice(0, 4)
-    .map((g) => g.id);
-
-  return [
-    {
-      id: "shelf-essentials",
-      name: "All-Time Essentials",
-      description: "Unforgettable worlds and personal benchmarks worth replaying.",
-      gameIds: topRated,
-      createdAt: today,
-    },
-    {
-      id: "shelf-weekend",
-      name: "Weekend Rotation",
-      description: "Active campaigns and short-list backlog picks ready to launch.",
-      gameIds: upNext,
-      createdAt: today,
-    },
-  ];
-}
-
-function buildDefaultMilestones(seededCollection: Game[]): Record<string, GameMilestone[]> {
-  const active = seededCollection.find((g) => g.status === "playing");
-  if (!active) return {};
-  return {
-    [active.id]: [
-      { id: `ms-${active.id}-1`, label: "Complete opening chapter", completed: true },
-      { id: `ms-${active.id}-2`, label: "Finish main story campaign", completed: false },
-      { id: `ms-${active.id}-3`, label: "Clear major side quests", completed: false },
-      { id: `ms-${active.id}-4`, label: "100% completion / achievements", completed: false },
-    ],
-  };
-}
-
 function sanitizeCustomGame(item: Record<string, unknown>, defaultDescription: string): Game {
   const progress = Math.min(100, Math.max(0, Number(item.progress) || 0));
   const hoursPlayed = Math.max(0, Number(item.hoursPlayed) || 0);
@@ -297,7 +242,9 @@ function sanitizeCustomGame(item: Record<string, unknown>, defaultDescription: s
 }
 
 export function loadVaultSnapshot(): GameVaultBackupSnapshot {
-  const seededCollection = SEED_GAMES.filter((game) => game.inCollection);
+  // First run (no stored keys) starts with an empty library: no demo
+  // collection, journal, tier list, shelves, or milestones are seeded.
+  // Existing users keep whatever is already in localStorage untouched.
   const storedCollection = readJson<unknown>(STORAGE_KEYS.collection, null);
   const storedProgress = readJson<unknown>(STORAGE_KEYS.progress, null);
   const storedHours = readJson<unknown>(STORAGE_KEYS.hours, null);
@@ -334,7 +281,7 @@ export function loadVaultSnapshot(): GameVaultBackupSnapshot {
 
   const collectionIds = hasKey(STORAGE_KEYS.collection)
     ? toStringArray(storedCollection)
-    : [...seededCollection.map((g) => g.id), ...customGames.map((g) => g.id)];
+    : customGames.map((g) => g.id);
 
   const journalEntries: JournalEntry[] = Array.isArray(storedJournal)
     ? (storedJournal as JournalEntry[]).filter(
@@ -344,7 +291,7 @@ export function loadVaultSnapshot(): GameVaultBackupSnapshot {
           typeof entry.gameId === "string" &&
           typeof entry.title === "string"
       )
-    : [...DEFAULT_JOURNAL_ENTRIES];
+    : [];
 
   return {
     schemaVersion: GAMEVAULT_SCHEMA_VERSION,
@@ -353,27 +300,21 @@ export function loadVaultSnapshot(): GameVaultBackupSnapshot {
     data: {
       collectionIds,
       favorites: toStringArray(readJson<unknown>(STORAGE_KEYS.favorites, [])),
-      progress: hasKey(STORAGE_KEYS.progress)
-        ? toNumberMap(storedProgress)
-        : Object.fromEntries(seededCollection.map((g) => [g.id, Number(g.progress || 0)])),
-      hours: hasKey(STORAGE_KEYS.hours)
-        ? toNumberMap(storedHours)
-        : Object.fromEntries(seededCollection.map((g) => [g.id, Number(g.hoursPlayed || 0)])),
+      progress: hasKey(STORAGE_KEYS.progress) ? toNumberMap(storedProgress) : {},
+      hours: hasKey(STORAGE_KEYS.hours) ? toNumberMap(storedHours) : {},
       notes: toStringMap(readJson<unknown>(STORAGE_KEYS.notes, {})),
-      status: hasKey(STORAGE_KEYS.status)
-        ? toStatusMap(storedStatus)
-        : Object.fromEntries(seededCollection.map((g) => [g.id, g.status])),
+      status: hasKey(STORAGE_KEYS.status) ? toStatusMap(storedStatus) : {},
       customGames,
       journalEntries,
       tierList: hasKey(STORAGE_KEYS.tierList)
         ? sanitizeTierList(storedTierList)
-        : buildDefaultTierList(seededCollection),
+        : createEmptyTierList(),
       shelves: hasKey(STORAGE_KEYS.shelves)
         ? sanitizeShelves(storedShelves)
-        : buildDefaultShelves(seededCollection),
+        : [],
       milestones: hasKey(STORAGE_KEYS.milestones)
         ? sanitizeMilestones(storedMilestones)
-        : buildDefaultMilestones(seededCollection),
+        : {},
       yearlyGoal: hasKey(STORAGE_KEYS.yearlyGoal)
         ? sanitizeYearlyGoal(storedYearlyGoal)
         : { year: new Date().getFullYear(), target: 12 },

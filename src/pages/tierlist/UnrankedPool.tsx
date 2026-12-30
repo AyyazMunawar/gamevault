@@ -9,6 +9,7 @@ import { TIER_META } from "./tierMeta";
 
 interface UnrankedPoolProps {
   games: Game[];
+  collectionCount: number;
   query: string;
   onQueryChange: (value: string) => void;
   isDropActive: boolean;
@@ -23,6 +24,7 @@ interface UnrankedPoolProps {
 
 export function UnrankedPool({
   games,
+  collectionCount,
   query,
   onQueryChange,
   isDropActive,
@@ -118,7 +120,9 @@ export function UnrankedPool({
         <p className="empty-small">
           {query
             ? "No unranked collection games match that search."
-            : "Every game in your collection is ranked! Add more titles from the 5,346-game catalog above."}
+            : collectionCount === 0
+              ? "Your collection is empty. Add games from Explore, then rank them here."
+              : "Every game in your collection is ranked! Add more titles from the catalog above."}
         </p>
       )}
     </section>

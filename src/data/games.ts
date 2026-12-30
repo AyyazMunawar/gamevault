@@ -625,9 +625,6 @@ function mapCatalogRow(row: CompactCatalogRow): Game {
  */
 export const CURATED_GAMES_LIST: Game[] = CURATED_GAMES;
 
-/** Back-compat alias: seed/collection defaults only need curated games. */
-export const SEED_GAMES: Game[] = CURATED_GAMES;
-
 let catalogPromise: Promise<Game[]> | null = null;
 
 /** Load the full Steam catalog chunk once; subsequent calls reuse it. */

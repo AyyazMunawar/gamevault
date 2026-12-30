@@ -175,6 +175,8 @@ export function OverviewPage() {
           overviewSearch={overviewSearch}
           sortAsc={sortAsc}
           catalogCount={allGames.length}
+          collectionCount={collectionGames.length}
+          onExplore={() => navigate("explore")}
           onShowRecent={handleShowRecent}
           onToggleSort={() => setSortAsc((prev) => !prev)}
           onResetView={handleShowRecent}

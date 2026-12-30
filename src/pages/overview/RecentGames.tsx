@@ -13,6 +13,8 @@ interface RecentGamesProps {
   overviewSearch: string;
   sortAsc: boolean;
   catalogCount: number;
+  collectionCount: number;
+  onExplore: () => void;
   onShowRecent: () => void;
   onToggleSort: () => void;
   onResetView: () => void;
@@ -27,6 +29,8 @@ export function RecentGames({
   overviewSearch,
   sortAsc,
   catalogCount,
+  collectionCount,
+  onExplore,
   onShowRecent,
   onToggleSort,
   onResetView,
@@ -105,13 +109,18 @@ export function RecentGames({
         </div>
       ) : (
         <div className="empty-panel">
-          <h3>No matching games</h3>
+          <h3>{collectionCount === 0 ? "Your collection is empty" : "No matching games"}</h3>
           <p>
-            Try searching another title or explore all{" "}
-            {catalogCount.toLocaleString("en-US")} catalog games.
+            {collectionCount === 0
+              ? `Explore all ${catalogCount.toLocaleString("en-US")} catalog games and add your first title.`
+              : `Try searching another title or explore all ${catalogCount.toLocaleString("en-US")} catalog games.`}
           </p>
-          <button type="button" className="outline-button" onClick={onResetView}>
-            Reset view
+          <button
+            type="button"
+            className="outline-button"
+            onClick={collectionCount === 0 ? onExplore : onResetView}
+          >
+            {collectionCount === 0 ? "Explore games" : "Reset view"}
           </button>
         </div>
       )}
