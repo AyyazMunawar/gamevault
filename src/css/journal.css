@@ -1,0 +1,507 @@
+/* ==========================================================================
+   Gaming Journal, Reviews & Timeline Styles
+   ========================================================================== */
+
+.journal-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.journal-stat {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-sm), var(--inner-highlight);
+}
+
+.journal-stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.journal-stat strong {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.journal-stat small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.journal-stat.accent strong {
+  color: var(--lime-dark);
+}
+
+.journal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  gap: 36px;
+  align-items: start;
+  margin-top: 42px;
+}
+
+.journal-main,
+.journal-sidebar {
+  min-width: 0;
+}
+
+.journal-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.journal-search {
+  position: relative;
+  flex: 1 1 220px;
+}
+
+.journal-search .search-icon {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.journal-search input,
+.journal-toolbar select {
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  outline: none;
+  color: var(--text);
+  background: var(--surface-strong);
+  font-size: 12.5px;
+  box-shadow: var(--shadow-xs);
+}
+
+.journal-search input {
+  width: 100%;
+  padding: 0 36px 0 38px;
+}
+
+.journal-toolbar select {
+  padding: 0 10px;
+}
+
+.journal-search input:focus,
+.journal-toolbar select:focus {
+  border-color: var(--lime-dark);
+  box-shadow: 0 0 0 3px var(--lime-wash);
+}
+
+/* Journal Entry Cards */
+.journal-entries {
+  display: grid;
+  gap: 12px;
+}
+
+.journal-entry-card {
+  display: grid;
+  grid-template-columns: 94px minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm), var(--inner-highlight);
+  transition: border-color 0.16s ease, transform 0.18s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.journal-entry-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-card-hover), var(--inner-highlight);
+}
+
+.journal-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  align-self: start;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #1d1f1b;
+  box-shadow: var(--shadow-xs);
+}
+
+.journal-cover > img,
+.journal-cover > .cover-fallback,
+.journal-cover > .cover-framed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+
+.journal-card-body {
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.journal-card-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.journal-card-body h3 {
+  margin: 6px 0 6px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.journal-card-body p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--muted-strong);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.journal-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-rating {
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.journal-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+
+/* Sidebar Panels */
+.journal-side-panel {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-sm), var(--inner-highlight);
+}
+
+.journal-side-panel + .journal-side-panel {
+  margin-top: 16px;
+}
+
+.review-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+}
+
+.review-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.review-item:hover strong {
+  color: var(--lime-dark);
+}
+
+.review-thumb {
+  position: relative;
+  width: 34px;
+  height: 48px;
+  border-radius: 5px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #1d1f1b;
+  box-shadow: var(--shadow-xs);
+}
+
+.review-thumb > img,
+.review-thumb > .cover-fallback,
+.review-thumb > .cover-framed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.review-item-copy {
+  min-width: 0;
+}
+
+.review-item-copy strong {
+  display: block;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-item-copy span {
+  display: block;
+  margin-top: 3px;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.journal-prompt {
+  background: var(--lime-wash);
+  border-color: color-mix(in srgb, var(--lime-dark) 22%, transparent);
+}
+
+.journal-prompt h3 {
+  margin: 6px 0 8px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.journal-prompt p {
+  margin: 0 0 14px;
+  color: var(--muted-strong);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Gaming Timeline */
+.journal-timeline {
+  position: relative;
+  margin-top: 20px;
+  padding-left: 24px;
+}
+
+.journal-timeline::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 5px;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 0 22px;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: -23px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--lime-dark);
+}
+
+.timeline-date {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline-content {
+  min-width: 0;
+}
+
+.timeline-content strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.timeline-content span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.timeline-entry-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.timeline-entry-link:hover {
+  color: var(--lime-dark);
+}
+
+/* Reader Modal */
+.reader-card {
+  width: min(580px, 100%);
+  padding: 0;
+  overflow: hidden;
+}
+
+.reader-cover {
+  position: relative;
+  aspect-ratio: 460 / 215;
+  background: #20221e;
+  overflow: hidden;
+}
+
+.reader-cover > img,
+.reader-cover > .cover-fallback,
+.reader-cover > .cover-framed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.reader-close {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  background: rgba(15, 16, 14, 0.65);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+}
+
+.reader-body {
+  padding: 26px;
+}
+
+.reader-body h2 {
+  margin: 6px 0 10px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-meta strong {
+  color: var(--amber);
+}
+
+.reader-content {
+  margin: 20px 0 18px;
+  color: var(--muted-strong);
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+.reader-moment {
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--lime-dark) 24%, transparent);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--lime-wash);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.reader-tags {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1120px) {
+  .journal-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .journal-layout {
+    grid-template-columns: minmax(0, 1fr) 254px;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .journal-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .journal-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .journal-entry-card {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+
+  .journal-card-actions {
+    grid-column: span 2;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .timeline-item {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 12px;
+  }
+}

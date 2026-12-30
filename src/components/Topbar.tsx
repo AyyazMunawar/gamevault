@@ -1,0 +1,262 @@
+import { Check, ChevronDown, Gamepad2, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { useVault } from "../context/VaultContext";
+import type { ActivePage, ThemeMode } from "../types/gamevault";
+
+const PAGE_LABELS: Record<ActivePage, string> = {
+  overview: "Overview",
+  explore: "Explore Games",
+  collection: "My Collection",
+  tierlist: "Tier List & Shelves",
+  discover: "Play Next & Compare",
+  details: "Game Details",
+  journal: "Gaming Journal",
+  statistics: "Statistics",
+  data: "Data & Settings",
+};
+
+const THEME_OPTIONS: {
+  id: ThemeMode;
+  label: string;
+  shortLabel: string;
+  subtitle: string;
+  swatchClass: string;
+}[] = [
+  {
+    id: "playstation",
+    label: "PlayStation OLED",
+    shortLabel: "PS5",
+    subtitle: "Midnight obsidian, cobalt glow & adaptive art",
+    swatchClass: "swatch-playstation",
+  },
+  {
+    id: "dark",
+    label: "Charcoal Studio",
+    shortLabel: "Dark",
+    subtitle: "Quiet dark matte with editorial lime",
+    swatchClass: "swatch-dark",
+  },
+  {
+    id: "light",
+    label: "Warm Paper",
+    shortLabel: "Light",
+    subtitle: "Daylight archival canvas",
+    swatchClass: "swatch-light",
+  },
+];
+
+export function Topbar() {
+  const {
+    page,
+    previousPage,
+    selectedGameId,
+    gamesById,
+    allGames,
+    navigate,
+    sidebarOpen,
+    sidebarCollapsed,
+    toggleSidebar,
+    setCommandOpen,
+    theme,
+    setTheme,
+    overviewSearch,
+    setOverviewSearch,
+  } = useVault();
+
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(event.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setThemeMenuOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [themeMenuOpen]);
+
+  const currentGame =
+    page === "details" && selectedGameId ? gamesById.get(selectedGameId) || null : null;
+
+  const activeThemeMeta =
+    THEME_OPTIONS.find((item) => item.id === theme) || THEME_OPTIONS[0];
+
+  const renderThemeIcon = (mode: ThemeMode) => {
+    if (mode === "playstation") return <Gamepad2 size={16} />;
+    if (mode === "dark") return <Moon size={16} />;
+    return <Sun size={16} />;
+  };
+
+  return (
+    <header className="topbar">
+      <div className="topbar-left">
+        <button
+          type="button"
+          className="menu-toggle icon-button"
+          onClick={toggleSidebar}
+          aria-label="Toggle navigation sidebar"
+          aria-expanded={sidebarOpen || !sidebarCollapsed}
+          title={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+        >
+          <Menu size={18} />
+        </button>
+
+        {page === "overview" ? (
+          <div className="search-wrap">
+            <Search className="search-icon" size={16} aria-hidden="true" />
+            <input
+              type="search"
+              value={overviewSearch}
+              onChange={(event) => setOverviewSearch(event.target.value)}
+              placeholder={`Filter library or press ⌘K for ${allGames.length.toLocaleString("en-US")} games...`}
+              aria-label="Filter your game library"
+            />
+            {overviewSearch ? (
+              <button
+                type="button"
+                className="clear-input-btn"
+                onClick={() => setOverviewSearch("")}
+                aria-label="Clear library filter"
+              >
+                <X size={15} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="search-kbd-trigger"
+                onClick={() => setCommandOpen(true)}
+                aria-label="Open global quick search"
+              >
+                <kbd>⌘K</kbd>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="breadcrumb" aria-label="Breadcrumb">
+            <button type="button" onClick={() => navigate("overview")}>
+              Overview
+            </button>
+            <span>/</span>
+            {page === "details" && previousPage !== "overview" && (
+              <>
+                <button type="button" onClick={() => navigate(previousPage)}>
+                  {PAGE_LABELS[previousPage]}
+                </button>
+                <span>/</span>
+              </>
+            )}
+            <strong>{currentGame ? currentGame.title : PAGE_LABELS[page]}</strong>
+          </div>
+        )}
+      </div>
+
+      <div className="top-actions">
+        <button
+          type="button"
+          className={`command-trigger ${page === "overview" ? "command-trigger-mobile-only" : ""}`}
+          onClick={() => setCommandOpen(true)}
+          aria-label="Quick search across all games"
+        >
+          <Search size={14} />
+          <span>Quick search</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <div className="theme-menu-wrap" ref={themeMenuRef}>
+          <button
+            type="button"
+            className="icon-button theme-trigger-btn"
+            onClick={() => setThemeMenuOpen((prev) => !prev)}
+            aria-label="Switch color theme"
+            aria-expanded={themeMenuOpen}
+            aria-haspopup="menu"
+            title={`Theme: ${activeThemeMeta.label}`}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={theme}
+                className="theme-icon-swap"
+                initial={{ opacity: 0, rotate: -30, scale: 0.75 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 30, scale: 0.75 }}
+                transition={{ duration: 0.16 }}
+              >
+                {renderThemeIcon(theme)}
+              </motion.span>
+            </AnimatePresence>
+            <span className="theme-trigger-label">{activeThemeMeta.shortLabel}</span>
+            <ChevronDown size={13} className="theme-trigger-chevron" aria-hidden="true" />
+          </button>
+
+          <AnimatePresence>
+            {themeMenuOpen && (
+              <motion.div
+                className="theme-popover"
+                role="menu"
+                aria-label="Theme selection"
+                initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <p className="theme-popover-title">Appearance theme</p>
+                {THEME_OPTIONS.map((option) => {
+                  const isActive = theme === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={isActive}
+                      className={`theme-option-row ${isActive ? "is-active" : ""}`}
+                      onClick={() => {
+                        setTheme(option.id);
+                        setThemeMenuOpen(false);
+                      }}
+                    >
+                      <span
+                        className={`theme-swatch-mini ${option.swatchClass}`}
+                        aria-hidden="true"
+                      />
+                      <span className="theme-option-copy">
+                        <strong>{option.label}</strong>
+                        <span>{option.subtitle}</span>
+                      </span>
+                      {isActive && <Check size={15} className="theme-option-check" />}
+                    </button>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <button
+          type="button"
+          className="profile"
+          onClick={() => navigate("data")}
+          title="Data & Settings"
+          aria-label="Open profile and settings"
+        >
+          <div className="avatar" aria-hidden="true">
+            AM
+          </div>
+          <div className="profile-copy">
+            <strong>Ayyaz Munawar</strong>
+            <span>Collector</span>
+          </div>
+        </button>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,136 @@
+/* ==========================================================================
+   GameVault Design Tokens — Light & Dark Themes
+   ========================================================================== */
+
+:root {
+  /* Palette */
+  --bg: #f4f4f0;
+  --surface: #fbfbf8;
+  --surface-strong: #ffffff;
+  --text: #1c1d1b;
+  --muted: #6d7068;
+  --muted-strong: #4d5048;
+  --line: #e3e4dd;
+  --line-strong: #cfd2c7;
+
+  /* Brand Accent (10% budget) */
+  --lime: #b7d44b;
+  --lime-dark: #6f8618;
+  --lime-ink: #323c0e;
+  --lime-wash: #edf3ce;
+
+  /* Semantic Status Accents */
+  --amber: #b47028;
+  --amber-wash: #f6ebd9;
+  --teal: #347787;
+  --teal-wash: #e1eff2;
+  --violet: #6d588e;
+  --violet-wash: #ece7f4;
+  --crimson: #b2524f;
+  --crimson-wash: #f7e6e5;
+
+  /* Typography */
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout & Elevation */
+  --sidebar-width: 256px;
+  --topbar-height: 76px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius: 16px;
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  --shadow-xs: 0 1px 2px rgba(24, 26, 22, 0.05), 0 1px 3px rgba(24, 26, 22, 0.03);
+  --shadow-sm: 0 1px 2px rgba(24, 26, 22, 0.04), 0 6px 16px -4px rgba(24, 26, 22, 0.06);
+  --shadow-md: 0 2px 4px rgba(24, 26, 22, 0.04), 0 12px 28px -6px rgba(24, 26, 22, 0.09);
+  --shadow-lg: 0 4px 10px rgba(24, 26, 22, 0.06), 0 20px 44px -10px rgba(24, 26, 22, 0.14);
+  --shadow-cover: 0 2px 6px rgba(24, 26, 22, 0.08), 0 10px 22px -6px rgba(24, 26, 22, 0.14);
+  --shadow-card-hover: 0 4px 10px rgba(24, 26, 22, 0.07), 0 18px 34px -8px rgba(24, 26, 22, 0.15);
+  --shadow: var(--shadow-md);
+  --shadow-modal: 0 8px 24px rgba(15, 16, 14, 0.14), 0 28px 72px -12px rgba(15, 16, 14, 0.28);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #151614;
+  --surface: #1d1e1b;
+  --surface-strong: #232521;
+  --text: #f3f3ec;
+  --muted: #989c91;
+  --muted-strong: #c5c8be;
+  --line: #31332d;
+  --line-strong: #45483f;
+
+  --lime: #b7d44b;
+  --lime-dark: #b7d44b;
+  --lime-ink: #252d0a;
+  --lime-wash: #2d351a;
+
+  --amber: #e2a25d;
+  --amber-wash: #34291b;
+  --teal: #7dbbc8;
+  --teal-wash: #1d2e33;
+  --violet: #b6a5d4;
+  --violet-wash: #2a2434;
+  --crimson: #e08b88;
+  --crimson-wash: #352121;
+
+  --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.26), 0 2px 4px rgba(0, 0, 0, 0.16);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.24), 0 8px 20px -4px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.28), 0 16px 34px -6px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 8px 18px rgba(0, 0, 0, 0.34), 0 26px 52px -10px rgba(0, 0, 0, 0.56);
+  --shadow-cover: 0 4px 10px rgba(0, 0, 0, 0.34), 0 14px 28px -6px rgba(0, 0, 0, 0.48);
+  --shadow-card-hover: 0 6px 14px rgba(0, 0, 0, 0.36), 0 22px 42px -8px rgba(0, 0, 0, 0.58);
+  --shadow: var(--shadow-md);
+  --shadow-modal: 0 12px 32px rgba(0, 0, 0, 0.42), 0 32px 84px -10px rgba(0, 0, 0, 0.68);
+
+  color-scheme: dark;
+}
+
+[data-theme="playstation"] {
+  /* Midnight OLED Sapphire Canvas & Translucent Obsidian Surfaces */
+  --bg: #050814;
+  --surface: #0b1121;
+  --surface-strong: #10192e;
+  --text: #f4f8ff;
+  --muted: #8a9bb8;
+  --muted-strong: #c8d6ee;
+  --line: rgba(148, 186, 255, 0.14);
+  --line-strong: rgba(148, 186, 255, 0.3);
+
+  /* PlayStation Signature Cobalt & Ice-Blue Accent (10% budget) */
+  --lime: #47adff;
+  --lime-dark: #47adff;
+  --lime-ink: #031124;
+  --lime-wash: rgba(0, 112, 209, 0.22);
+  --ps-cobalt: #0070d1;
+  --ps-cobalt-bright: #2e9aff;
+  --ps-ring: rgba(255, 255, 255, 0.9);
+
+  /* Trophy-Inspired Semantic Accents */
+  --amber: #f0b95b;
+  --amber-wash: rgba(240, 185, 91, 0.16);
+  --teal: #63d4ea;
+  --teal-wash: rgba(99, 212, 234, 0.16);
+  --violet: #a799ff;
+  --violet-wash: rgba(167, 153, 255, 0.16);
+  --crimson: #f07b82;
+  --crimson-wash: rgba(240, 123, 130, 0.16);
+
+  /* Deep OLED Depth & Glass Rim Highlights */
+  --inner-highlight: inset 0 1px 0 rgba(190, 220, 255, 0.1);
+  --shadow-xs: 0 1px 3px rgba(0, 3, 12, 0.42), 0 2px 6px rgba(0, 3, 12, 0.28);
+  --shadow-sm: 0 2px 6px rgba(0, 4, 15, 0.44), 0 10px 26px -6px rgba(0, 4, 15, 0.56);
+  --shadow-md: 0 4px 12px rgba(0, 4, 15, 0.48), 0 18px 38px -8px rgba(0, 4, 15, 0.66);
+  --shadow-lg: 0 8px 20px rgba(0, 4, 15, 0.52), 0 28px 58px -12px rgba(0, 4, 15, 0.74);
+  --shadow-cover: 0 6px 16px rgba(0, 4, 15, 0.54), 0 16px 34px -8px rgba(0, 4, 15, 0.68);
+  --shadow-card-hover: 0 0 0 1px rgba(71, 173, 255, 0.35), 0 18px 42px -10px rgba(0, 56, 128, 0.48);
+  --shadow: var(--shadow-md);
+  --shadow-modal: 0 14px 36px rgba(0, 3, 12, 0.6), 0 36px 90px -12px rgba(0, 8, 28, 0.84);
+
+  color-scheme: dark;
+}

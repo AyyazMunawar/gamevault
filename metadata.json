@@ -1,0 +1,6 @@
+{
+  "name": "GameVault",
+  "description": "A personal gaming library, discovery catalog, journal, and collection manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

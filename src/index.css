@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="playstation"], [data-theme="playstation"] *));
+
+@import "./css/tokens.css";
+@import "./css/base.css";
+@import "./css/overview.css";
+@import "./css/explore.css";
+@import "./css/collection.css";
+@import "./css/details.css";
+@import "./css/journal.css";
+@import "./css/statistics.css";
+@import "./css/data.css";
+@import "./css/tierlist.css";
+@import "./css/wrapped.css";
+@import "./css/discover.css";
+@import "./css/animations.css";
+@import "./css/playstation.css";
+@import "./css/mobile.css";

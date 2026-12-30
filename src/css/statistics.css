@@ -1,0 +1,204 @@
+/* ==========================================================================
+   Statistics Analytics Page Styles
+   ========================================================================== */
+
+.analytics-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.analytics-kpi-grid > * {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+}
+
+.analytics-kpi {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-sm), var(--inner-highlight);
+}
+
+.analytics-kpi span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.analytics-kpi strong {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.analytics-kpi small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.analytics-panel {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-sm), var(--inner-highlight);
+}
+
+.analytics-panel h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.analytics-panel-sub {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.bar-list {
+  display: grid;
+  gap: 14px;
+}
+
+.bar-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.bar-row-head span {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.bar-row-head strong {
+  color: var(--muted-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lime);
+  transition: width 0.35s var(--ease);
+}
+
+.bar-fill.amber {
+  background: var(--amber);
+}
+
+.bar-fill.teal {
+  background: var(--teal);
+}
+
+.bar-fill.violet {
+  background: var(--violet);
+}
+
+.bar-fill.crimson {
+  background: var(--crimson);
+}
+
+/* Status Segmented Bar */
+.segmented-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--bg);
+  gap: 2px;
+  margin-bottom: 20px;
+}
+
+.segmented-slice {
+  height: 100%;
+  min-width: 4px;
+}
+
+.top-played-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.top-played-table th,
+.top-played-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  text-align: left;
+}
+
+.top-played-table th {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.top-played-table td.num,
+.top-played-table th.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.top-played-table tbody tr {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.top-played-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.top-played-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 960px) {
+  .analytics-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .analytics-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

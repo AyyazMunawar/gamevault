@@ -1,0 +1,547 @@
+/* ==========================================================================
+   GameVault Mobile & Touch-First Responsive System
+   ========================================================================== */
+
+/* Desktop: Hide mobile bottom navigation bar */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* Global touch comfort */
+button,
+a,
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+
+/* ==========================================================================
+   Mobile Breakpoint (<= 760px)
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  :root {
+    --topbar-height: 58px;
+  }
+
+  /* Compact Sticky Topbar (<= 15% combined sticky height with bottom nav) */
+  .topbar {
+    height: 58px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-left {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .top-actions {
+    gap: 6px;
+  }
+
+  .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .icon-button.theme-trigger-btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    gap: 0;
+  }
+
+  .theme-trigger-label,
+  .icon-button.theme-trigger-btn .theme-trigger-chevron {
+    display: none;
+  }
+
+  .theme-popover {
+    right: -36px;
+    width: min(260px, calc(100vw - 24px));
+  }
+
+  .search-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .search-wrap input {
+    height: 38px;
+    padding: 0 34px 0 34px;
+    font-size: 14px;
+  }
+
+  .search-wrap .search-icon {
+    left: 11px;
+    width: 15px;
+    height: 15px;
+  }
+
+  .command-trigger {
+    height: 38px;
+    padding: 0 10px;
+  }
+
+  .command-trigger span,
+  .command-trigger kbd {
+    display: none;
+  }
+
+  .command-trigger.command-trigger-mobile-only {
+    display: none;
+  }
+
+  .breadcrumb {
+    font-size: 12.5px;
+    gap: 5px;
+  }
+
+  .breadcrumb strong {
+    max-width: 44vw;
+  }
+
+  /* Main Content Safe Bottom Clearance for Fixed Bottom Tab Bar */
+  .page-content {
+    padding: 20px 14px calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .page-title {
+    font-size: clamp(28px, 8vw, 38px);
+    line-height: 1.08;
+  }
+
+  .page-intro {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .page-header-row {
+    gap: 14px;
+  }
+
+  .page-header-row > .primary-button,
+  .page-header-row > .stats-header-actions {
+    width: 100%;
+  }
+
+  .stats-header-actions > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .section-block {
+    margin-top: 30px;
+  }
+
+  .section-heading {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .section-heading h2 {
+    font-size: 19px;
+  }
+
+  /* Ensure Slide-Out Sidebar Drawer Sits Above Bottom Tab Bar */
+  .sidebar-scrim {
+    z-index: 42;
+  }
+
+  .sidebar,
+  .app-shell.sidebar-collapsed .sidebar {
+    z-index: 46;
+  }
+
+  /* Fixed Mobile Thumb-Zone Bottom Tab Bar */
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--surface-strong) 92%, transparent);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 24px -8px rgba(0, 0, 0, 0.22);
+  }
+
+  [data-theme="playstation"] .mobile-bottom-nav {
+    background: rgba(6, 10, 22, 0.88);
+    border-top-color: rgba(148, 186, 255, 0.16);
+    box-shadow: 0 -8px 28px -8px rgba(0, 4, 18, 0.72);
+  }
+
+  .mobile-nav-tab {
+    position: relative;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: color 0.16s ease, background 0.16s ease;
+  }
+
+  .mobile-nav-tab.is-active {
+    color: var(--lime-dark);
+    background: var(--lime-wash);
+  }
+
+  [data-theme="playstation"] .mobile-nav-tab.is-active {
+    color: #ffffff;
+    background: rgba(0, 112, 209, 0.24);
+    box-shadow: inset 0 0 0 1px rgba(71, 173, 255, 0.34);
+  }
+
+  [data-theme="playstation"] .mobile-nav-tab.is-active svg {
+    color: #5cbcff;
+  }
+
+  /* Keep Toast & Offline Indicator cleanly above Bottom Nav Bar */
+  .toast {
+    left: 14px;
+    right: 14px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    text-align: center;
+  }
+
+  .offline-indicator {
+    left: 14px;
+    right: 14px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    justify-content: center;
+  }
+
+  /* Overview KPI & Currently Playing Mobile Layout */
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .stat-card {
+    padding: 14px;
+    gap: 11px;
+  }
+
+  .stat-icon {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .stat-card-value {
+    font-size: 22px;
+  }
+
+  .playing-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .playing-actions button {
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  .overview-aside-stack {
+    gap: 16px;
+  }
+
+  .backlog-panel,
+  .goal-panel {
+    padding: 20px 18px;
+  }
+
+  /* Horizontally Scrollable Filter Tabs (No Tall Multi-Row Chip Walls) */
+  .filter-tabs,
+  .collection-tabs,
+  .discover-tabs,
+  .tierlist-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-right: -14px;
+    padding-right: 14px;
+  }
+
+  .filter-tabs::-webkit-scrollbar,
+  .collection-tabs::-webkit-scrollbar,
+  .discover-tabs::-webkit-scrollbar,
+  .tierlist-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-tab,
+  .collection-tab {
+    flex: 0 0 auto;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+
+  /* Collection & Explore Toolbar */
+  .collection-toolbar,
+  .collection-filters {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .collection-filters select,
+  .sort-control select {
+    width: 100%;
+    min-height: 42px;
+    font-size: 14px;
+  }
+
+  .collection-grid,
+  .explore-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+
+  .collection-list .collection-card {
+    grid-template-columns: 56px 1fr;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .collection-list .list-detail {
+    display: none;
+  }
+
+  .statistics-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-breakdown {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: 0;
+  }
+
+  /* Game Details Hero & Body on Mobile */
+  .detail-hero {
+    min-height: 340px;
+  }
+
+  .detail-hero-content {
+    padding: 24px 18px;
+  }
+
+  .detail-hero h1 {
+    font-size: clamp(26px, 7.5vw, 36px);
+  }
+
+  .detail-hero-description {
+    font-size: 13.5px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+
+  .detail-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .detail-actions > .primary-button {
+    grid-column: 1 / -1;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .detail-actions > .outline-button {
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  .details-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 26px;
+  }
+
+  .screenshots-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .lightbox-card {
+    padding: 46px 14px 18px;
+  }
+
+  /* Statistics Tables & KPI Grids */
+  .analytics-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .analytics-kpi {
+    padding: 15px;
+  }
+
+  .analytics-kpi strong {
+    font-size: 22px;
+  }
+
+  .analytics-panel {
+    padding: 18px 16px;
+    overflow-x: auto;
+  }
+
+  .top-played-table th,
+  .top-played-table td {
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+
+  /* Tier List & Shelves Mobile Polish */
+  .tier-row {
+    grid-template-columns: 1fr;
+  }
+
+  .tier-badge {
+    min-height: 46px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+
+  .tier-dropzone {
+    min-height: 92px;
+    padding: 10px;
+  }
+
+  .shelves-workspace {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  /* Play Next & Compare Mobile Polish */
+  .compare-grid,
+  .compare-selectors {
+    grid-template-columns: 1fr;
+  }
+
+  .picker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Data & Settings Mobile Polish */
+  .storage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .storage-stat {
+    padding: 14px;
+  }
+
+  .storage-stat strong {
+    font-size: 22px;
+  }
+
+  .data-card {
+    padding: 20px 18px;
+  }
+
+  .settings-row {
+    padding: 18px 16px;
+    gap: 14px;
+  }
+
+  /* Bottom-Sheet Style Modals on Mobile */
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-card,
+  .modal-card-wide,
+  .quick-view-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    border-radius: 20px 20px 0 0;
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .quick-view-card {
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal-actions > button,
+  .modal-actions-group > button {
+    flex: 1 1 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* Prevent iOS Safari input zoom */
+  .form-field input,
+  .form-field select,
+  .form-field textarea,
+  .tier-picker-search input {
+    font-size: 16px;
+  }
+}
+
+/* ==========================================================================
+   Extra-Small Phones (<= 420px)
+   ========================================================================== */
+
+@media (max-width: 420px) {
+  .stat-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 13px;
+    gap: 9px;
+  }
+
+  .stat-card > div:last-child {
+    width: 100%;
+  }
+
+  .playing-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .screenshots-grid {
+    grid-template-columns: 1fr;
+  }
+}

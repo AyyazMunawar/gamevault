@@ -1,0 +1,614 @@
+/* ==========================================================================
+   GameVault PlayStation 5 Midnight OLED Theme & Adaptive Backdrop System
+   ========================================================================== */
+
+/* Atmospheric OLED Canvas Glow */
+[data-theme="playstation"] body {
+  background-color: #050814;
+  background-image:
+    radial-gradient(ellipse 85% 48% at 52% -10%, rgba(0, 112, 209, 0.24), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(46, 154, 255, 0.1), transparent 62%),
+    linear-gradient(180deg, #060a18 0%, #050814 48%, #04060f 100%);
+  background-attachment: fixed;
+}
+
+/* Frosted Glass App Chrome (Sidebar & Topbar) */
+[data-theme="playstation"] .sidebar {
+  background: rgba(8, 13, 27, 0.82);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-right-color: rgba(148, 186, 255, 0.14);
+  box-shadow:
+    inset -1px 0 0 rgba(164, 206, 255, 0.08),
+    16px 0 44px -14px rgba(0, 4, 18, 0.72);
+}
+
+[data-theme="playstation"] .topbar {
+  background: rgba(6, 10, 22, 0.74);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom-color: rgba(148, 186, 255, 0.14);
+  box-shadow:
+    0 1px 0 rgba(180, 214, 255, 0.06),
+    0 10px 30px -12px rgba(0, 4, 18, 0.65);
+}
+
+[data-theme="playstation"] .nav-link.active {
+  background: linear-gradient(90deg, rgba(0, 112, 209, 0.26), rgba(0, 112, 209, 0.08));
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(71, 173, 255, 0.3);
+}
+
+[data-theme="playstation"] .nav-link.active svg {
+  color: #5cbcff;
+}
+
+/* PlayStation Primary Button — Crisp White Console CTA with Cobalt Focus Halo */
+[data-theme="playstation"] .primary-button {
+  background: #f4f8ff;
+  color: #050c1f;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 2px 10px rgba(0, 112, 209, 0.25),
+    0 10px 24px -8px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="playstation"] .primary-button .accent-icon {
+  color: #0070d1;
+}
+
+[data-theme="playstation"] .primary-button:hover {
+  background: #ffffff;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.92),
+    0 0 0 5px rgba(0, 112, 209, 0.42),
+    0 14px 30px -8px rgba(0, 112, 209, 0.45);
+}
+
+/* Translucent Obsidian Cards & Surfaces */
+[data-theme="playstation"] .stat-card,
+[data-theme="playstation"] .playing-feature,
+[data-theme="playstation"] .backlog-panel,
+[data-theme="playstation"] .goal-panel,
+[data-theme="playstation"] .goal-card,
+[data-theme="playstation"] .wrapped-promo-card,
+[data-theme="playstation"] .storage-stat,
+[data-theme="playstation"] .data-card,
+[data-theme="playstation"] .settings-row,
+[data-theme="playstation"] .stats-goal-strip,
+[data-theme="playstation"] .modal-card {
+  background: rgba(13, 20, 38, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(148, 186, 255, 0.14);
+}
+
+[data-theme="playstation"] .stat-card:hover {
+  border-color: rgba(148, 206, 255, 0.34);
+  box-shadow:
+    0 0 0 1px rgba(71, 173, 255, 0.26),
+    0 16px 34px -10px rgba(0, 68, 150, 0.42),
+    var(--inner-highlight);
+}
+
+/* Signature PS5 Dual-Ring Focus Halo on Game Covers & Cards */
+[data-theme="playstation"] .explore-cover,
+[data-theme="playstation"] .game-cover,
+[data-theme="playstation"] .recent-cover,
+[data-theme="playstation"] .collection-cover,
+[data-theme="playstation"] .featured-card {
+  border: 1px solid rgba(170, 204, 255, 0.16);
+  transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), border-color 0.2s ease;
+}
+
+[data-theme="playstation"] .explore-card:hover .explore-cover,
+[data-theme="playstation"] .explore-card:focus-within .explore-cover,
+[data-theme="playstation"] .game-card:hover .game-cover,
+[data-theme="playstation"] .game-card:focus-visible .game-cover,
+[data-theme="playstation"] .recent-card:hover .recent-cover,
+[data-theme="playstation"] .recent-card:focus-visible .recent-cover,
+[data-theme="playstation"] .collection-card:hover .collection-cover,
+[data-theme="playstation"] .featured-card:hover,
+[data-theme="playstation"] .featured-card:focus-visible {
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.88),
+    0 0 0 5px rgba(0, 112, 209, 0.42),
+    0 22px 46px -10px rgba(0, 10, 32, 0.85);
+}
+
+[data-theme="playstation"] .playing-feature:hover,
+[data-theme="playstation"] .playing-feature.is-spotlight {
+  border-color: rgba(148, 206, 255, 0.42);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 0 36px -10px rgba(0, 112, 209, 0.46),
+    var(--shadow-lg);
+}
+
+/* PS5 Progress Bars — Luminous Cobalt Shimmer */
+[data-theme="playstation"] .progress-track span,
+[data-theme="playstation"] .progress-bar-fill,
+[data-theme="playstation"] .goal-progress-fill {
+  background: linear-gradient(90deg, #0070d1 0%, #47adff 100%);
+  box-shadow: 0 0 14px rgba(71, 173, 255, 0.55);
+}
+
+/* Adaptive Full-Bleed PS5 Cover Backdrop (Overview & Details) */
+.ps-ambient-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.ps-ambient-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: min(74vh, 660px);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+
+[data-theme="playstation"] .ps-ambient-backdrop.is-active {
+  opacity: 1;
+}
+
+.ps-ambient-layer {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center 22%;
+  filter: blur(26px) saturate(1.18) brightness(0.56);
+  transform: scale(1.08);
+  will-change: opacity, transform;
+}
+
+.ps-ambient-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 65% at 68% 18%, rgba(0, 112, 209, 0.22), transparent 65%),
+    linear-gradient(
+      180deg,
+      rgba(5, 8, 20, 0.52) 0%,
+      rgba(5, 8, 20, 0.72) 52%,
+      #050814 100%
+    );
+}
+
+/* Details Page Hero Enhancement in PlayStation Theme */
+[data-theme="playstation"] .detail-hero {
+  border-color: rgba(164, 206, 255, 0.24);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 26px 68px -14px rgba(0, 40, 108, 0.58),
+    var(--shadow-lg);
+}
+
+[data-theme="playstation"] .detail-hero::before {
+  background:
+    linear-gradient(90deg, rgba(4, 8, 22, 0.94) 0%, rgba(5, 11, 28, 0.72) 50%, rgba(5, 11, 28, 0.16) 100%),
+    linear-gradient(0deg, rgba(4, 8, 22, 0.88) 0%, transparent 56%);
+}
+
+[data-theme="playstation"] .detail-hero .outline-button:hover {
+  border-color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 112, 209, 0.35);
+}
+
+/* PlayStation Active Game Dock Strip on Overview */
+.ps-spotlight-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ps-spotlight-caption strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Topbar Theme Switcher Popover & Settings Theme Studio Cards
+   ========================================================================== */
+
+.theme-menu-wrap {
+  position: relative;
+}
+
+.icon-button.theme-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: 38px;
+  padding: 0 11px;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted-strong);
+  border: 1px solid var(--line);
+  background: var(--surface-strong);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.icon-button.theme-trigger-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.icon-button.theme-trigger-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.icon-button.theme-trigger-btn .theme-trigger-chevron {
+  width: 13px;
+  height: 13px;
+  opacity: 0.72;
+}
+
+.theme-trigger-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.theme-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 60;
+  width: 248px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-lg), var(--inner-highlight);
+}
+
+[data-theme="playstation"] .theme-popover {
+  background: rgba(11, 18, 35, 0.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.theme-popover-title {
+  margin: 0;
+  padding: 6px 10px 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.theme-option-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-option-row:hover {
+  background: var(--bg);
+}
+
+.theme-option-row.is-active {
+  background: var(--lime-wash);
+  border-color: var(--lime-dark);
+}
+
+.theme-swatch-mini {
+  width: 30px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(128, 140, 160, 0.35);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.theme-swatch-mini::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.theme-swatch-mini.swatch-playstation {
+  background: linear-gradient(135deg, #050814 0%, #0d1c3d 100%);
+}
+
+.theme-swatch-mini.swatch-playstation::after {
+  background: #47adff;
+  box-shadow: 0 0 6px #0070d1;
+}
+
+.theme-swatch-mini.swatch-dark {
+  background: linear-gradient(135deg, #151614 0%, #262823 100%);
+}
+
+.theme-swatch-mini.swatch-dark::after {
+  background: #b7d44b;
+}
+
+.theme-swatch-mini.swatch-light {
+  background: linear-gradient(135deg, #f4f4f0 0%, #ffffff 100%);
+}
+
+.theme-swatch-mini.swatch-light::after {
+  background: #6f8618;
+}
+
+.theme-option-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.theme-option-copy strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.theme-option-copy span {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.theme-option-check {
+  color: var(--lime-dark);
+  flex-shrink: 0;
+}
+
+/* Settings Page — Visual 3-Card Theme Studio */
+.theme-studio-section {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+}
+
+.theme-studio-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.theme-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.theme-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  text-align: left;
+  transition: transform 0.18s var(--ease), border-color 0.18s ease, box-shadow 0.2s var(--ease);
+}
+
+.theme-preview-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-preview-card.is-selected {
+  border-color: var(--lime-dark);
+  background: var(--lime-wash);
+  box-shadow: 0 0 0 1px var(--lime-dark), var(--shadow-sm);
+}
+
+.theme-preview-canvas {
+  height: 92px;
+  border-radius: 10px;
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  border: 1px solid rgba(128, 140, 160, 0.2);
+  overflow: hidden;
+}
+
+.theme-preview-canvas.preview-playstation {
+  background:
+    radial-gradient(ellipse 90% 60% at 75% 0%, rgba(0, 112, 209, 0.45), transparent 70%),
+    #050814;
+}
+
+.theme-preview-canvas.preview-dark {
+  background: #151614;
+}
+
+.theme-preview-canvas.preview-light {
+  background: #f4f4f0;
+}
+
+.preview-rail {
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 5px;
+}
+
+.preview-playstation .preview-rail {
+  background: rgba(16, 25, 46, 0.86);
+  border: 1px solid rgba(148, 186, 255, 0.18);
+}
+
+.preview-dark .preview-rail {
+  background: #232521;
+  border: 1px solid #31332d;
+}
+
+.preview-light .preview-rail {
+  background: #ffffff;
+  border: 1px solid #e3e4dd;
+}
+
+.preview-rail span {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.45;
+}
+
+.preview-playstation .preview-rail span {
+  background: #8a9bb8;
+}
+
+.preview-playstation .preview-rail span:first-child {
+  background: #47adff;
+  opacity: 1;
+}
+
+.preview-dark .preview-rail span {
+  background: #989c91;
+}
+
+.preview-dark .preview-rail span:first-child {
+  background: #b7d44b;
+  opacity: 1;
+}
+
+.preview-light .preview-rail span {
+  background: #6d7068;
+}
+
+.preview-light .preview-rail span:first-child {
+  background: #6f8618;
+  opacity: 1;
+}
+
+.preview-main {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.preview-banner {
+  height: 36px;
+  border-radius: 6px;
+}
+
+.preview-playstation .preview-banner {
+  background: linear-gradient(120deg, rgba(0, 112, 209, 0.42), rgba(16, 25, 46, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 12px rgba(0, 112, 209, 0.45);
+}
+
+.preview-dark .preview-banner {
+  background: #232521;
+  border: 1px solid #3c3f37;
+}
+
+.preview-light .preview-banner {
+  background: #ffffff;
+  border: 1px solid #e3e4dd;
+}
+
+.preview-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  flex: 1;
+}
+
+.preview-tiles span {
+  border-radius: 5px;
+}
+
+.preview-playstation .preview-tiles span {
+  background: rgba(16, 25, 46, 0.85);
+  border: 1px solid rgba(148, 186, 255, 0.16);
+}
+
+.preview-playstation .preview-tiles span:first-child {
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 2px rgba(0, 112, 209, 0.35);
+}
+
+.preview-dark .preview-tiles span {
+  background: #1d1e1b;
+  border: 1px solid #31332d;
+}
+
+.preview-light .preview-tiles span {
+  background: #ffffff;
+  border: 1px solid #e3e4dd;
+}
+
+.theme-preview-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-preview-meta strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.theme-preview-meta span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.theme-active-indicator {
+  color: var(--lime-dark);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+  .theme-studio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .theme-trigger-label {
+    display: none;
+  }
+
+  .theme-trigger-btn {
+    width: 38px;
+    padding: 0;
+  }
+}
