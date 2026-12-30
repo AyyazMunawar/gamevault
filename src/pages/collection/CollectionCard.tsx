@@ -1,9 +1,9 @@
 // One collection game card (grid and list layouts share this markup).
-import { Check, Heart, Pencil } from "lucide-react";
+import { Check, Pencil } from "lucide-react";
 import { motion } from "motion/react";
 import type React from "react";
 import { GameCover } from "../../components/GameCover";
-import { PREMIUM_EASE } from "../../components/MotionPrimitives";
+import { FavoriteHeart, PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { formatShortStatus } from "../../utils/analytics";
 
@@ -98,7 +98,7 @@ export function CollectionCard({
             : `Add ${game.title} to favorites`
         }
       >
-        <Heart size={14} fill={isFavorite ? "currentColor" : "none"} />
+        <FavoriteHeart active={isFavorite} size={14} />
       </motion.button>
     </div>
 

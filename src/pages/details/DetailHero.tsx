@@ -1,8 +1,8 @@
 // Hero banner for the details page (markup moved verbatim from DetailsPage).
-import { ArrowRight, BookOpen, Heart, Minus, Scale } from "lucide-react";
+import { ArrowRight, BookOpen, Minus, Scale } from "lucide-react";
 import { motion } from "motion/react";
 import { GameCover } from "../../components/GameCover";
-import { PREMIUM_EASE } from "../../components/MotionPrimitives";
+import { FavoriteHeart, PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { formatReviewLabel } from "../../utils/analytics";
 import { displayDeveloper } from "../../utils/catalogDisplay";
@@ -88,7 +88,7 @@ export function DetailHero({
             className={`outline-button ${isFavorite ? "is-favorite" : ""}`}
             onClick={() => onToggleFavorite(game.id)}
           >
-            <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
+            <FavoriteHeart active={isFavorite} size={15} />
             {isFavorite ? "Favorited" : "Favorite"}
           </motion.button>
 

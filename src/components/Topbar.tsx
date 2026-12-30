@@ -235,8 +235,8 @@ export function Topbar() {
                       role="menuitemradio"
                       aria-checked={isActive}
                       className={`theme-option-row ${isActive ? "is-active" : ""}`}
-                      onClick={() => {
-                        setTheme(option.id);
+                      onClick={(event) => {
+                        setTheme(option.id, { x: event.clientX, y: event.clientY });
                         setThemeMenuOpen(false);
                       }}
                     >
@@ -308,7 +308,7 @@ export function Topbar() {
         ) : (
           <button
             type="button"
-            className="outline-button topbar-signin"
+            className={`outline-button topbar-signin ${cloudStatus === "error" ? "is-shaking" : ""}`}
             onClick={() => void signInWithGoogle()}
             disabled={cloudStatus === "loading"}
             title="Sign in with Google to sync your library"

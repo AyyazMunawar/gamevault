@@ -2,6 +2,7 @@
 // payload, mirrors it onto the document (data-theme + theme-color meta),
 // and provides set/toggle actions that write back into vaultData.
 import { useCallback, useEffect } from "react";
+import { flushSync } from "react-dom";
 import type { GameVaultDataPayload, ThemeMode } from "../../types/gamevault";
 import type { SetVaultData } from "./types";
 
@@ -23,11 +24,31 @@ export function usePreferences({ vaultData, setVaultData }: UsePreferencesOption
   }, [theme]);
 
   const setTheme = useCallback(
-    (nextTheme: ThemeMode) => {
-      setVaultData((prev) => ({
-        ...prev,
-        preferences: { ...prev.preferences, theme: nextTheme },
-      }));
+    (nextTheme: ThemeMode, origin?: { x: number; y: number }) => {
+      const apply = () =>
+        setVaultData((prev) => ({
+          ...prev,
+          preferences: { ...prev.preferences, theme: nextTheme },
+        }));
+      const doc = document as Document & {
+        startViewTransition?: (callback: () => void) => unknown;
+      };
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+      if (!doc.startViewTransition || reduced) {
+        apply();
+        return;
+      }
+      document.documentElement.style.setProperty(
+        "--theme-wipe-x",
+        `${origin?.x ?? window.innerWidth / 2}px`
+      );
+      document.documentElement.style.setProperty(
+        "--theme-wipe-y",
+        `${origin?.y ?? 40}px`
+      );
+      doc.startViewTransition(() => flushSync(apply));
     },
     [setVaultData]
   );

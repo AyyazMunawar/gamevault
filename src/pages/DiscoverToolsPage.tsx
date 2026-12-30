@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from "react";
+import { SegmentedPill } from "../components/MotionPrimitives";
 import { useVault } from "../context/VaultContext";
 import type { Game } from "../types/gamevault";
 import {
@@ -203,7 +204,8 @@ export function DiscoverToolsPage() {
             className={`segmented-btn ${discoverTab === "picker" ? "active" : ""}`}
             onClick={() => setDiscoverTab("picker")}
           >
-            Play Next Picker
+            {discoverTab === "picker" && <SegmentedPill layoutId="discoverTabPill" />}
+            <span>Play Next Picker</span>
           </button>
           <button
             type="button"
@@ -212,7 +214,8 @@ export function DiscoverToolsPage() {
             className={`segmented-btn ${discoverTab === "releases" ? "active" : ""}`}
             onClick={() => setDiscoverTab("releases")}
           >
-            Release Calendar
+            {discoverTab === "releases" && <SegmentedPill layoutId="discoverTabPill" />}
+            <span>Release Calendar</span>
           </button>
           <button
             type="button"
@@ -221,7 +224,8 @@ export function DiscoverToolsPage() {
             className={`segmented-btn ${discoverTab === "compare" ? "active" : ""}`}
             onClick={() => setDiscoverTab("compare")}
           >
-            Compare Games
+            {discoverTab === "compare" && <SegmentedPill layoutId="discoverTabPill" />}
+            <span>Compare Games</span>
           </button>
         </div>
       </div>

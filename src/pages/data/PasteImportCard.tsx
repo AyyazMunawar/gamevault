@@ -1,8 +1,9 @@
 // Keyless paste-list import (Data page): paste game titles, one per
 // line, match against the catalog, import into the collection. Works
 // with no Steam account or API key at all.
-import { CheckCircle2, ClipboardList, Download, Loader2, Search } from "lucide-react";
+import { ClipboardList, Download, Loader2, Search } from "lucide-react";
 import { useState } from "react";
+import { SuccessCheck } from "../../components/MotionPrimitives";
 import { GameCover } from "../../components/GameCover";
 import { useVault } from "../../context/VaultContext";
 import type { Game, GameStatus } from "../../types/gamevault";
@@ -30,6 +31,7 @@ export function PasteImportCard() {
   const [busy, setBusy] = useState(false);
   const [searching, setSearching] = useState(false);
   const [stats, setStats] = useState<PasteImportStats | null>(null);
+  const [shake, setShake] = useState(false);
 
   const matched = matches?.filter((m) => m.game) ?? [];
   const unmatched = matches?.filter((m) => !m.game) ?? [];
@@ -37,6 +39,8 @@ export function PasteImportCard() {
   const handleMatch = async () => {
     const entries = parseTitleList(text);
     if (!entries.length) {
+      setShake(true);
+      window.setTimeout(() => setShake(false), 360);
       showToast("Paste at least one game title first.", true);
       return;
     }
@@ -102,7 +106,7 @@ export function PasteImportCard() {
           </label>
           <textarea
             id="paste-import-input"
-            className="paste-import-textarea"
+            className={`paste-import-textarea ${shake ? "is-shaking is-invalid" : ""}`}
             value={text}
             onChange={(e) => {
               setText(e.target.value);
@@ -118,7 +122,7 @@ export function PasteImportCard() {
               type="button"
               className="outline-button"
               onClick={handleMatch}
-              disabled={busy || !text.trim()}
+              disabled={busy}
             >
               {busy ? <Loader2 size={15} className="spin-icon" /> : <Search size={15} />}
               {busy ? "Matching…" : "Match games"}
@@ -218,7 +222,7 @@ export function PasteImportCard() {
         {stats && (
           <div className="steam-import-done" role="status">
             <p>
-              <CheckCircle2 size={16} aria-hidden="true" /> Import complete:{" "}
+              <SuccessCheck size={17} /> Import complete:{" "}
               {stats.added} added, {stats.alreadyInCollection} already in
               your collection.
             </p>

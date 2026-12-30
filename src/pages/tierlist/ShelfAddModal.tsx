@@ -1,7 +1,7 @@
 // "Add games to shelf" picker modal (collection or full catalog scope).
 import { Check, Search, X } from "lucide-react";
 import { GameCover } from "../../components/GameCover";
-import { ModalShell } from "../../components/MotionPrimitives";
+import { ModalShell, SegmentedPill } from "../../components/MotionPrimitives";
 import type { CustomShelf, Game } from "../../types/gamevault";
 
 interface ShelfAddModalProps {
@@ -69,14 +69,16 @@ export function ShelfAddModal({
                 className={`segmented-btn ${source === "collection" ? "active" : ""}`}
                 onClick={() => onSourceChange("collection")}
               >
-                My Collection
+                {source === "collection" && <SegmentedPill layoutId="shelfSourcePill" />}
+                <span>My Collection</span>
               </button>
               <button
                 type="button"
                 className={`segmented-btn ${source === "catalog" ? "active" : ""}`}
                 onClick={() => onSourceChange("catalog")}
               >
-                All 5,346
+                {source === "catalog" && <SegmentedPill layoutId="shelfSourcePill" />}
+                <span>All games</span>
               </button>
             </div>
           </div>

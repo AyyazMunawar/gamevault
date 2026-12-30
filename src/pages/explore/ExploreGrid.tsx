@@ -1,10 +1,10 @@
 // Full catalog grid with loading skeleton, pagination, and empty state
 // (markup moved verbatim from ExplorePage; state/handlers stay in ExplorePage).
-import { ArrowDown, Check, Heart, Plus } from "lucide-react";
+import { ArrowDown, Check, Plus } from "lucide-react";
 import { motion } from "motion/react";
 import type React from "react";
 import { GameCover } from "../../components/GameCover";
-import { PREMIUM_EASE } from "../../components/MotionPrimitives";
+import { FavoriteHeart, PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { PAGE_STEP } from "./exploreFilters";
 
@@ -114,7 +114,7 @@ export function ExploreGrid({
                       }
                       aria-pressed={isFavorite}
                     >
-                      <Heart size={15} fill={isFavorite ? "currentColor" : "none"} />
+                      <FavoriteHeart active={isFavorite} size={15} />
                     </motion.button>
 
                     <button

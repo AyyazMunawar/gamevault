@@ -1,7 +1,8 @@
 // Collection status tabs + search/filter/sort/view-mode toolbar.
 // Filter state stays in CollectionPage (category itself lives in vault context).
-import { CheckSquare, Heart, LayoutGrid, List, Search, X } from "lucide-react";
+import { CheckSquare, LayoutGrid, List, Search, X } from "lucide-react";
 import { motion } from "motion/react";
+import { FavoriteHeart } from "../../components/MotionPrimitives";
 import type { CustomShelf } from "../../types/gamevault";
 import { STATUS_TABS, type CategoryFilter, type SortKey } from "./collectionFilters";
 
@@ -199,7 +200,7 @@ export function CollectionToolbar({
           aria-pressed={favoritesOnly}
           onClick={() => onFavoritesOnlyChange(!favoritesOnly)}
         >
-          <Heart size={14} fill={favoritesOnly ? "currentColor" : "none"} />
+          <FavoriteHeart active={favoritesOnly} size={14} />
           Favorites
         </button>
 
@@ -220,6 +221,9 @@ export function CollectionToolbar({
             onClick={() => onViewModeChange("grid")}
             aria-label="Grid view"
           >
+            {viewMode === "grid" && (
+              <motion.span layoutId="collectionViewPill" className="view-pill" transition={{ type: "spring", stiffness: 450, damping: 34 }} aria-hidden="true" />
+            )}
             <LayoutGrid size={15} />
           </button>
           <button
@@ -228,6 +232,9 @@ export function CollectionToolbar({
             onClick={() => onViewModeChange("list")}
             aria-label="List view"
           >
+            {viewMode === "list" && (
+              <motion.span layoutId="collectionViewPill" className="view-pill" transition={{ type: "spring", stiffness: 450, damping: 34 }} aria-hidden="true" />
+            )}
             <List size={15} />
           </button>
         </div>

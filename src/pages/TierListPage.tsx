@@ -1,4 +1,5 @@
 import { Download, Layers, Plus, RotateCcw } from "lucide-react";
+import { SegmentedPill } from "../components/MotionPrimitives";
 import React, { useDeferredValue, useMemo, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import type { CustomShelf, Game, TierRank } from "../types/gamevault";
@@ -149,6 +150,16 @@ export function TierListPage() {
     setDraggedGameId(gameId);
     event.dataTransfer.setData("text/plain", gameId);
     event.dataTransfer.effectAllowed = "move";
+    // Lifted drag ghost: slightly larger, tilted, deep shadow.
+    const source = event.currentTarget as HTMLElement;
+    if (source && event.dataTransfer.setDragImage) {
+      const ghost = source.cloneNode(true) as HTMLElement;
+      const rect = source.getBoundingClientRect();
+      ghost.style.cssText = `position:fixed;top:-1000px;left:-1000px;width:${rect.width}px;height:${rect.height}px;transform:scale(1.06) rotate(-2deg);box-shadow:0 24px 48px rgba(0,0,0,.45);border-radius:12px;overflow:hidden;pointer-events:none;`;
+      document.body.appendChild(ghost);
+      event.dataTransfer.setDragImage(ghost, rect.width / 2, rect.height / 2);
+      window.setTimeout(() => ghost.remove(), 0);
+    }
   };
 
   const handleDropOnZone = (event: React.DragEvent, target: TierRank | "unranked") => {
@@ -238,7 +249,8 @@ export function TierListPage() {
             className={`segmented-btn ${activeTab === "tierlist" ? "active" : ""}`}
             onClick={() => setActiveTab("tierlist")}
           >
-            Tier List
+            {activeTab === "tierlist" && <SegmentedPill layoutId="curatorTabPill" />}
+            <span>Tier List</span>
           </button>
           <button
             type="button"
@@ -247,7 +259,8 @@ export function TierListPage() {
             className={`segmented-btn ${activeTab === "shelves" ? "active" : ""}`}
             onClick={() => setActiveTab("shelves")}
           >
-            Custom Shelves ({shelves.length})
+            {activeTab === "shelves" && <SegmentedPill layoutId="curatorTabPill" />}
+            <span>Custom Shelves ({shelves.length})</span>
           </button>
         </div>
       </div>
@@ -269,7 +282,8 @@ export function TierListPage() {
                   aria-pressed={density === "comfortable"}
                   onClick={() => changeDensity("comfortable")}
                 >
-                  Comfortable
+                  {density === "comfortable" && <SegmentedPill layoutId="tierDensityPill" />}
+                  <span>Comfortable</span>
                 </button>
                 <button
                   type="button"
@@ -277,7 +291,8 @@ export function TierListPage() {
                   aria-pressed={density === "compact"}
                   onClick={() => changeDensity("compact")}
                 >
-                  Compact
+                  {density === "compact" && <SegmentedPill layoutId="tierDensityPill" />}
+                  <span>Compact</span>
                 </button>
               </div>
               <button
@@ -368,6 +383,7 @@ export function TierListPage() {
 
           {/* Unranked Collection Pool */}
           <UnrankedPool
+            draggedGameId={draggedGameId}
             games={unrankedCollection}
             collectionCount={collectionGames.length}
             query={unrankedQuery}

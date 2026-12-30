@@ -1,8 +1,8 @@
 // Animated quick-view modal (markup moved verbatim from ExplorePage;
 // quick-view state stays in ExplorePage).
-import { ArrowRight, Check, Heart, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 import { GameCover } from "../../components/GameCover";
-import { ModalShell } from "../../components/MotionPrimitives";
+import { FavoriteHeart, ModalShell } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { formatReviewLabel } from "../../utils/analytics";
 import { displayDeveloper } from "../../utils/catalogDisplay";
@@ -89,10 +89,7 @@ export function QuickViewModal({
                 className="outline-button"
                 onClick={() => onToggleFavorite(activeQuickView.id)}
               >
-                <Heart
-                  size={15}
-                  fill={favoriteIds.has(activeQuickView.id) ? "currentColor" : "none"}
-                />
+<FavoriteHeart active={favoriteIds.has(activeQuickView.id)} size={15} />
                 {favoriteIds.has(activeQuickView.id) ? "Favorited" : "Favorite"}
               </button>
 

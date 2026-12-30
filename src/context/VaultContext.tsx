@@ -34,7 +34,7 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
 
   const { theme, setTheme, toggleTheme } = usePreferences({ vaultData, setVaultData });
 
-  const { toast, showToast } = useToast();
+  const { toasts, showToast, dismissToast, setToastsPaused } = useToast();
 
   // localStorage write failures (quota full / storage blocked) are
   // surfaced, never silent: toast throttled to once per 30s so typing
@@ -286,7 +286,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       recordLastSeenPrice,
       yearlyGoal: vaultData.yearlyGoal,
       safetyBackup,
-      toast,
+      toasts,
+      dismissToast,
+      setToastsPaused,
       showToast,
       addToCollection,
       removeFromCollection,
@@ -374,7 +376,9 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       setPublicProfileEnabled,
       recordLastSeenPrice,
       safetyBackup,
-      toast,
+      toasts,
+      dismissToast,
+      setToastsPaused,
       showToast,
       addToCollection,
       removeFromCollection,

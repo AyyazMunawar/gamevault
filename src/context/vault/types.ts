@@ -31,10 +31,10 @@ import type {
   SteamLibraryGame,
 } from "../../utils/steamLibrary";
 
-export interface ToastState {
+export interface ToastItem {
+  id: number;
   message: string;
   isError: boolean;
-  visible: boolean;
 }
 
 /** Setter for the single persisted vault payload owned by VaultProvider. */
@@ -86,7 +86,7 @@ export interface VaultContextValue {
   overviewSearch: string;
   setOverviewSearch: (q: string) => void;
   theme: ThemeMode;
-  setTheme: (theme: ThemeMode) => void;
+  setTheme: (theme: ThemeMode, origin?: { x: number; y: number }) => void;
   toggleTheme: () => void;
   vaultData: GameVaultDataPayload;
   /** True once the full catalog chunk has loaded and merged in. */
@@ -122,8 +122,10 @@ export interface VaultContextValue {
   recordLastSeenPrice: (gameId: string, price: import("../../types/gamevault").LastSeenPrice) => void;
   yearlyGoal: YearlyGoal;
   safetyBackup: GameVaultBackupSnapshot | null;
-  toast: ToastState;
+  toasts: ToastItem[];
   showToast: (message: string, isError?: boolean) => void;
+  dismissToast: (id: number) => void;
+  setToastsPaused: (paused: boolean) => void;
   addToCollection: (gameId: string) => void;
   removeFromCollection: (gameId: string) => void;
   toggleCollection: (gameId: string) => void;

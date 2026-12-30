@@ -2,8 +2,9 @@
 // URL / vanity / SteamID64, preview the library, then merge it into
 // the collection. No Steam login or API key is involved; the profile's
 // game details must be public for Steam to expose the library.
-import { CheckCircle2, Download, Gamepad2, Loader2, Search } from "lucide-react";
+import { Download, Gamepad2, Loader2, Search } from "lucide-react";
 import React, { useState } from "react";
+import { SuccessCheck } from "../../components/MotionPrimitives";
 import { useVault } from "../../context/VaultContext";
 import {
   fetchSteamLibrary,
@@ -216,7 +217,7 @@ export function SteamImportCard() {
         {phase === "done" && stats && (
           <div className="steam-import-done" role="status">
             <p>
-              <CheckCircle2 size={16} aria-hidden="true" /> Import complete:{" "}
+              <SuccessCheck size={17} /> Import complete:{" "}
               {stats.added} added, {stats.updated} updated
               {stats.registered > 0
                 ? `, ${stats.registered} new games registered`

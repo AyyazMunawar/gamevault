@@ -1,0 +1,65 @@
+/* Micro-interaction polish: tasteful, transform/opacity only. */
+/* Button press squash */
+.primary-button:active:not(:disabled),.continue-button:active:not(:disabled),.outline-button:active:not(:disabled),.danger-button:active:not(:disabled),.icon-button:active,.command-trigger:active,.filter-tab:active,.segmented-btn:active,.toolbar-toggle-button:active,.view-button:active{transform:scale(.965)}
+.primary-button,.continue-button,.outline-button,.danger-button,.icon-button,.command-trigger,.filter-tab,.segmented-btn,.toolbar-toggle-button,.view-button{transition:transform .14s var(--ease),background .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease}
+/* Favorite heart */
+.favorite-heart{display:inline-grid;place-items:center;line-height:0}
+.favorite-heart.is-favorite{color:var(--crimson,#e5484d)}
+/* Search expand (desktop) + clear morph */
+@media(min-width:761px){
+ .search-wrap{width:min(320px,100%);transition:width .28s var(--ease)}
+ .search-wrap:focus-within{width:min(440px,100%)}
+ .explore-search{transition:flex .28s var(--ease),max-width .28s var(--ease)}
+ .explore-search:focus-within{flex-grow:1.35}
+ .collection-search{transition:flex .28s var(--ease)}
+ .collection-search:focus-within{flex-grow:1.3}
+}
+.clear-input-btn{animation:micro-pop .18s var(--ease)}
+@keyframes micro-pop{from{opacity:0;transform:translateY(-50%) scale(.6) rotate(-45deg)}to{opacity:1;transform:translateY(-50%) scale(1) rotate(0)}}
+.search-wrap .search-icon,.explore-search .search-icon,.collection-search .search-icon{transition:transform .2s var(--ease),color .2s ease}
+.search-wrap:focus-within .search-icon,.explore-search:focus-within .search-icon,.collection-search:focus-within .search-icon{transform:translateY(-50%) scale(1.12);color:var(--lime-dark)}
+/* Odometer */
+.animated-counter{display:inline-flex;align-items:baseline;font-variant-numeric:tabular-nums}
+.odometer-digit{display:inline-block;width:.62em;height:1em;overflow:hidden;vertical-align:baseline}
+.odometer-reel{display:flex;flex-direction:column;transition:transform .45s var(--ease)}
+.odometer-reel>span{height:1em;line-height:1;text-align:center}
+/* Toast stack */
+.toast-stack{position:fixed;z-index:60;right:24px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(380px,calc(100vw - 32px))}
+.toast-stack .toast{position:static;pointer-events:auto;display:flex;align-items:center;gap:9px;opacity:1;transform:none}
+.toast-stack .toast .success-check{flex:none;color:var(--lime-dark)}
+.toast-stack .toast.is-error .success-check{color:var(--crimson)}
+@media(max-width:640px){.toast-stack{right:16px;bottom:88px;left:16px;align-items:stretch}.toast-stack .toast{max-width:none}}
+/* Success check */
+.success-check{display:inline-grid;place-items:center;line-height:0}
+/* Shake on error */
+@keyframes micro-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.is-shaking{animation:micro-shake .32s ease}
+input.is-invalid,textarea.is-invalid{border-color:var(--crimson)!important;box-shadow:0 0 0 3px var(--crimson-wash,rgba(229,72,77,.15))!important}
+/* Drag lift */
+.tier-game-tile,.unranked-card{transition:transform .18s var(--ease),box-shadow .18s ease,opacity .18s ease}
+.tier-game-tile.is-dragging,.unranked-card.is-dragging{transform:scale(1.06) rotate(-1.5deg);box-shadow:var(--shadow-lg,0 18px 40px rgba(0,0,0,.35));opacity:.92;z-index:5}
+.tier-row.is-drop-active,.unranked-pool.is-drop-active{outline:2px dashed var(--lime-dark);outline-offset:-6px}
+/* Segmented pill glide */
+.segmented-control{position:relative}
+.segmented-btn{position:relative;isolation:isolate}
+.segmented-btn.active{background:transparent!important}
+.segmented-pill{position:absolute;inset:0;border-radius:inherit;background:var(--surface-strong);box-shadow:var(--shadow-xs);z-index:-1}
+.segmented-btn>span{position:relative;z-index:1}
+.view-toggle{position:relative}
+.view-button{position:relative;isolation:isolate}
+.view-button.active{background:transparent!important}
+.view-pill{position:absolute;inset:0;border-radius:inherit;background:var(--lime-wash);z-index:-1}
+/* Theme wipe via View Transitions */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){clip-path:circle(0 at var(--theme-wipe-x,50%) var(--theme-wipe-y,50%));animation:theme-wipe .55s var(--ease) forwards}
+@keyframes theme-wipe{to{clip-path:circle(150vmax at var(--theme-wipe-x,50%) var(--theme-wipe-y,50%))}}
+/* Spinner */
+.spin-icon{animation:micro-spin .8s linear infinite}
+@keyframes micro-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+ .clear-input-btn,.is-shaking,.spin-icon{animation:none!important}
+ .odometer-reel{transition:none!important}
+ ::view-transition-new(root){animation:none;clip-path:none}
+ .primary-button:active:not(:disabled),.outline-button:active:not(:disabled),.icon-button:active{transform:none}
+ .search-wrap,.explore-search,.collection-search{transition:none}
+}

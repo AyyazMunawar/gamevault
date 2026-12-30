@@ -138,7 +138,7 @@ export function DangerZone({ onDownloadBackup }: DangerZoneProps) {
         </label>
         <input
           id="reset-confirm-input"
-          className="danger-confirm-input"
+          className={`danger-confirm-input ${confirmText.length >= 5 && confirmText !== "RESET" ? "is-shaking is-invalid" : ""}`}
           type="text"
           value={confirmText}
           onChange={(event) => setConfirmText(event.target.value)}
@@ -261,7 +261,7 @@ export function DangerZone({ onDownloadBackup }: DangerZoneProps) {
         </label>
         <input
           id="delete-confirm-input"
-          className="danger-confirm-input"
+          className={`danger-confirm-input ${deleteConfirmText.length >= 6 && deleteConfirmText !== "DELETE" ? "is-shaking is-invalid" : ""}`}
           type="text"
           value={deleteConfirmText}
           onChange={(event) => setDeleteConfirmText(event.target.value)}

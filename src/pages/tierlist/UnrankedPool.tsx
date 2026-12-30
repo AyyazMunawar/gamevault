@@ -9,6 +9,7 @@ import { TIER_RANKS } from "../../utils/storage";
 import { TIER_META } from "./tierMeta";
 
 interface UnrankedPoolProps {
+  draggedGameId: string | null;
   games: Game[];
   collectionCount: number;
   query: string;
@@ -24,6 +25,7 @@ interface UnrankedPoolProps {
 }
 
 export function UnrankedPool({
+  draggedGameId,
   games,
   collectionCount,
   query,
@@ -89,7 +91,7 @@ export function UnrankedPool({
           {visibleGames.map((game) => (
             <div
               key={game.id}
-              className="unranked-card"
+              className={`unranked-card ${draggedGameId === game.id ? "is-dragging" : ""}`}
               draggable
               onDragStart={(event) => onCardDragStart(event, game.id)}
               onDragEnd={onCardDragEnd}

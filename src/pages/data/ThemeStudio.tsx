@@ -5,7 +5,7 @@ import type { ThemeMode } from "../../types/gamevault";
 
 interface ThemeStudioProps {
   theme: ThemeMode;
-  onSetTheme: (theme: ThemeMode) => void;
+  onSetTheme: (theme: ThemeMode, origin?: { x: number; y: number }) => void;
 }
 
 export function ThemeStudio({ theme, onSetTheme }: ThemeStudioProps) {
@@ -53,7 +53,7 @@ export function ThemeStudio({ theme, onSetTheme }: ThemeStudioProps) {
               role="radio"
               aria-checked={isSelected}
               className={`theme-preview-card ${isSelected ? "is-selected" : ""}`}
-              onClick={() => onSetTheme(option.id)}
+              onClick={(event) => onSetTheme(option.id, { x: event.clientX, y: event.clientY })}
             >
               <div className={`theme-preview-canvas ${option.previewClass}`} aria-hidden="true">
                 <div className="preview-rail">
