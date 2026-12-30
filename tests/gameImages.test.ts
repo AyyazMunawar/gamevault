@@ -120,3 +120,54 @@ describe("screenshot passthrough regression", () => {
     expect(candidates[0]).toBe(shot);
   });
 });
+
+describe("artwork fallback parsing/cache", () => {
+  it("parses header/capsule/screenshots and rejects non-https", async () => {
+    const { parseArtworkResponse, artworkImageUrls } = await import(
+      "../src/utils/gameImages"
+    );
+    const artwork = parseArtworkResponse({
+      header: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5041260/hash/header.jpg?t=1",
+      capsule: "http://insecure.example/capsule.jpg",
+      screenshots: [
+        { full: "https://example.com/ss_1.1920x1080.jpg", thumb: "https://example.com/ss_1.600x338.jpg" },
+        { full: "not-a-url" },
+      ],
+    });
+    expect(artwork.header).toContain("header.jpg");
+    expect(artwork.capsule).toBeNull();
+    expect(artwork.screenshots).toHaveLength(1);
+    expect(artworkImageUrls(artwork)[0]).toBe(artwork.header);
+    expect(parseArtworkResponse(null)).toEqual({
+      header: null,
+      capsule: null,
+      screenshots: [],
+    });
+    expect(parseArtworkResponse("junk").header).toBeNull();
+  });
+
+  it("artwork cache round-trips and expires", async () => {
+    const { readArtworkCache, writeArtworkCache } = await import(
+      "../src/utils/gameImages"
+    );
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    };
+    const artwork = {
+      header: "https://example.com/header.jpg",
+      capsule: null,
+      screenshots: [],
+    };
+    writeArtworkCache(storage, 5041260, artwork, 1_000);
+    expect(readArtworkCache(storage, 5041260, 2_000)?.header).toBe(
+      artwork.header
+    );
+    expect(
+      readArtworkCache(storage, 5041260, 1_000 + 8 * 24 * 60 * 60 * 1000)
+    ).toBeNull();
+    store.set("gamevault-artwork-1", "{broken");
+    expect(readArtworkCache(storage, 1)).toBeNull();
+  });
+});

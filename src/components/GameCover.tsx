@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { imageCandidates, isPortraitArtwork } from "../utils/gameImages";
+import {
+  artworkImageUrls,
+  extractSteamAppId,
+  fetchGameArtwork,
+  imageCandidates,
+  isPortraitArtwork,
+} from "../utils/gameImages";
 
 interface GameCoverProps {
   src: string;
@@ -31,14 +37,41 @@ export function GameCover({
 
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  // Extra URLs discovered via /api/artwork when every predictable CDN
+  // path 404s (hashed store_item_assets artwork, common for new games).
+  const [discovered, setDiscovered] = useState<string[]>([]);
+  const artworkRequestedFor = useRef<string | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     setIndex(0);
     setLoaded(false);
+    setDiscovered([]);
+    artworkRequestedFor.current = null;
   }, [src, fallbackSrc]);
 
-  const activeUrl = candidates[index];
+  const allCandidates = useMemo(
+    () => [...candidates, ...discovered.filter((url) => !candidates.includes(url))],
+    [candidates, discovered]
+  );
+  const activeUrl = allCandidates[index];
+  const chainExhausted = index >= allCandidates.length;
+
+  useEffect(() => {
+    if (!chainExhausted) return;
+    const appId = extractSteamAppId(src) ?? extractSteamAppId(fallbackSrc);
+    if (!appId || artworkRequestedFor.current === appId) return;
+    artworkRequestedFor.current = appId;
+    let cancelled = false;
+    void fetchGameArtwork(appId).then((artwork) => {
+      if (cancelled) return;
+      const urls = artworkImageUrls(artwork);
+      if (urls.length > 0) setDiscovered(urls);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [chainExhausted, src, fallbackSrc]);
   const isLandscapeInPortrait =
     expectsPortrait && Boolean(activeUrl) && !isPortraitArtwork(activeUrl);
 
