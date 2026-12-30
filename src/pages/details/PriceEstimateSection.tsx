@@ -116,9 +116,9 @@ export function PriceEstimateSection({ game }: { game: Game }) {
           {price && (
             <small>
               {price.region === "PK"
-                ? "Pakistan region price (PKR)"
+                ? `Pakistan region price${price.currency ? ` (${price.currency})` : ""}`
                 : price.region === "US"
-                  ? "US region price (USD) — no PK price on Steam"
+                  ? "US region price — no PK price on Steam"
                   : "Steam store price"}
               {" · cached up to 6h"}
             </small>
