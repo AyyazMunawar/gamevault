@@ -5,6 +5,7 @@ import { ModalShell } from "../../components/MotionPrimitives";
 import type { Game, TierRank } from "../../types/gamevault";
 import { TIER_RANKS } from "../../utils/storage";
 import { TIER_META } from "./tierMeta";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface CatalogTierModalProps {
   open: boolean;
@@ -60,6 +61,7 @@ export function CatalogTierModal({
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Search games..."
+            aria-label="Search catalog games to add to a tier"
           />
         </div>
 
@@ -69,6 +71,8 @@ export function CatalogTierModal({
               key={rank}
               type="button"
               className={`quick-rank-btn ${TIER_META[rank].toneClass} ${targetRank === rank ? "is-selected" : ""}`}
+              aria-label={`Target Tier ${rank}`}
+              aria-pressed={targetRank === rank}
               onClick={() => onTargetRankChange(rank)}
             >
               {rank}
@@ -100,7 +104,7 @@ export function CatalogTierModal({
               <span className="picker-result-copy">
                 <strong>{game.title}</strong>
                 <span>
-                  {game.genre} · {game.releaseYear} · ★ {game.rating.toFixed(1)}
+                  {game.genre} · {game.releaseYear} · {formatRatingLabel(game.rating)}
                 </span>
               </span>
               <span className={`picker-result-badge ${currentRank !== "unranked" ? "is-assigned" : ""}`}>

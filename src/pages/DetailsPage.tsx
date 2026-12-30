@@ -31,6 +31,9 @@ const BACK_LABELS: Record<ActivePage, string> = {
 
 export function DetailsPage() {
   const {
+    vaultData,
+    deleteCustomGame,
+    renameCustomGame,
     allGames,
     catalogReady,
     ensureCatalogLoaded,
@@ -74,6 +77,7 @@ export function DetailsPage() {
   const [savedLabel, setSavedLabel] = useState("Saved");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [newMilestoneText, setNewMilestoneText] = useState("");
+  const [renameDraft, setRenameDraft] = useState("");
 
   useEffect(() => {
     if (game) {
@@ -82,6 +86,7 @@ export function DetailsPage() {
       setSavedLabel("Saved");
       setLightboxIndex(null);
       setNewMilestoneText("");
+      setRenameDraft(game.title);
     }
     // Only reset draft when switching to a different game
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -309,6 +314,9 @@ export function DetailsPage() {
             game={game}
             screenshots={screenshots}
             loading={screenshotsLoading && realScreenshots.length === 0}
+            isArtworkFallback={
+              !screenshotsLoading && realScreenshots.length === 0
+            }
             onOpenScreenshot={setLightboxIndex}
           />
 
@@ -316,6 +324,63 @@ export function DetailsPage() {
             relatedGames={relatedGames}
             onOpenGame={openGameDetails}
           />
+
+          {vaultData.customGames.some((g) => g.id === game.id) && (
+            <section
+              className="details-section"
+              aria-labelledby="custom-game-title"
+            >
+              <p className="section-kicker">Your entry</p>
+              <h2 id="custom-game-title" className="details-section-heading">
+                Manage this game
+              </h2>
+              <p className="phasef-note">
+                This game was added by you or registered from Steam search,
+                so it can be renamed or deleted. Deleting also removes it
+                from your collection, favorites, tier list, shelves, and
+                journal.
+              </p>
+              <div className="detail-actions phasef-actions">
+                {game.id.startsWith("custom-") && (
+                  <>
+                    <input
+                      type="text"
+                      value={renameDraft}
+                      onChange={(event) => setRenameDraft(event.target.value)}
+                      aria-label="Game title"
+                      maxLength={120}
+                    />
+                    <button
+                      type="button"
+                      className="outline-button"
+                      disabled={
+                        !renameDraft.trim() || renameDraft.trim() === game.title
+                      }
+                      onClick={() => renameCustomGame(game.id, renameDraft)}
+                    >
+                      Rename
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  className="danger-button"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Delete ${game.title}? This removes the game and its journal entries, tier/shelf placements, and records. This cannot be undone.`
+                      )
+                    ) {
+                      deleteCustomGame(game.id);
+                      navigate("collection");
+                    }
+                  }}
+                >
+                  Delete game
+                </button>
+              </div>
+            </section>
+          )}
         </div>
 
         {/* Sticky Personal Progress Panel */}
@@ -349,7 +414,7 @@ export function DetailsPage() {
 
       <footer className="page-footer">
         <span>GameVault · {game.title}</span>
-        <span>Synced locally</span>
+        <span>Saved on this device</span>
       </footer>
 
       {/* Animated Screenshot Lightbox */}

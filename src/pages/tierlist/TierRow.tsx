@@ -99,7 +99,8 @@ export function TierRow({
                 type="button"
                 className="tier-tile-trigger"
                 onClick={() => onTileClick(game)}
-                title={`${game.title} — Click to move or inspect`}
+                aria-label={`${game.title}, Tier ${rank}. Tap to assign a different rank`}
+                title={`${game.title} — Tap to assign a rank`}
               >
                 <GameCover
                   src={game.cover}
@@ -135,7 +136,8 @@ export function TierRow({
           </>
         ) : (
           <span className="tier-empty-hint">
-            Drop games here for Tier {rank}
+            <span className="tier-copy-pointer">Drop games here for Tier {rank}</span>
+            <span className="tier-copy-touch">Tap a cover below to assign Tier {rank}</span>
           </span>
         )}
       </div>

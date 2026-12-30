@@ -99,6 +99,7 @@ export function UnrankedPool({
               <button
                 type="button"
                 className="unranked-cover-btn"
+                aria-label={`${game.title}. Tap to assign a tier`}
                 onClick={() => onCardClick(game)}
               >
                 <GameCover
@@ -118,6 +119,7 @@ export function UnrankedPool({
                       type="button"
                       className={`quick-rank-btn ${TIER_META[rank].toneClass}`}
                       onClick={() => onAssignRank(game.id, rank)}
+                      aria-label={`Assign ${game.title} to Tier ${rank}`}
                       title={`Move ${game.title} to Tier ${rank}`}
                     >
                       {rank}

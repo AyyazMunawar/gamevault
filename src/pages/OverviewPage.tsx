@@ -7,7 +7,11 @@ import { PREMIUM_EASE } from "../components/MotionPrimitives";
 import { useVault } from "../context/VaultContext";
 import { FEATURED_GAME_IDS } from "../data/games";
 import type { Game } from "../types/gamevault";
-import { countFinishedInYear, getDashboardStats } from "../utils/analytics";
+import {
+  countFinishedInYear,
+  formatRatingLabel,
+  getDashboardStats,
+} from "../utils/analytics";
 import {
   collectionOrderIndex,
   compareRecentlyAdded,
@@ -38,6 +42,7 @@ export function OverviewPage() {
     logSessionProgress,
     priceDrops,
     dismissPriceDrops,
+    setExploreWishlistOnly,
   } = useVault();
 
   const [recentMode, setRecentMode] = useState<"recent" | "backlog">("recent");
@@ -182,7 +187,16 @@ export function OverviewPage() {
             {priceDrops.map((d) => `${d.title} now ${d.current.finalFormatted || d.current.final / 100} (was ${d.previous.formatted})`).join(" · ")}
           </span>
           <span className="phasef-actions">
-            <button type="button" className="outline-button" onClick={() => openGameDetails(priceDrops[0].gameId)}>View</button>
+            <button
+              type="button"
+              className="outline-button"
+              onClick={() => {
+                setExploreWishlistOnly(true);
+                navigate("explore");
+              }}
+            >
+              View wishlist
+            </button>
             <button type="button" className="outline-button" onClick={dismissPriceDrops}>Dismiss</button>
           </span>
         </div>
@@ -326,6 +340,8 @@ export function OverviewPage() {
               key={game.id}
               className="featured-card"
               tabIndex={0}
+              role="button"
+              aria-label={`Open ${game.title} details`}
               whileHover={{ y: -3 }}
               transition={{ duration: 0.18, ease: PREMIUM_EASE }}
               onMouseEnter={() => setSpotlightGameId(game.id)}
@@ -347,7 +363,7 @@ export function OverviewPage() {
                   <span>{game.releaseYear}</span>
                   <span aria-hidden="true">·</span>
                   <span>{game.genre}</span>
-                  <strong>★ {game.rating.toFixed(1)}</strong>
+                  <strong>{formatRatingLabel(game.rating)}</strong>
                 </div>
               </div>
             </motion.article>
@@ -357,7 +373,7 @@ export function OverviewPage() {
 
       <footer className="page-footer">
         <span>GameVault · Your collection, your story.</span>
-        <span>Curated for you</span>
+        <span>Featured picks from the catalog</span>
       </footer>
     </section>
   );

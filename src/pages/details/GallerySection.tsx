@@ -8,6 +8,8 @@ interface GallerySectionProps {
   game: Game;
   screenshots: ScreenshotItem[];
   loading?: boolean;
+  /** True when only cover/header artwork variants are available. */
+  isArtworkFallback?: boolean;
   onOpenScreenshot: (index: number) => void;
 }
 
@@ -15,14 +17,18 @@ export function GallerySection({
   game,
   screenshots,
   loading = false,
+  isArtworkFallback = false,
   onOpenScreenshot,
 }: GallerySectionProps) {
+  const heading = isArtworkFallback ? "Artwork" : "Screenshots";
   return (
-    <section className="details-section">
+    <section className="details-section details-gallery-section">
       <div className="section-heading">
         <div>
-          <p className="section-kicker">Inside the world</p>
-          <h2>Screenshots</h2>
+          <p className="section-kicker">
+            {isArtworkFallback ? "Cover & header art" : "Inside the world"}
+          </p>
+          <h2>{heading}</h2>
         </div>
         <span className="section-meta">Select an image to enlarge</span>
       </div>
@@ -41,7 +47,7 @@ export function GallerySection({
             transition={{ duration: 0.16, ease: PREMIUM_EASE }}
             className="gallery-item"
             onClick={() => onOpenScreenshot(idx)}
-            aria-label={`Open screenshot ${idx + 1}`}
+            aria-label={`Open ${isArtworkFallback ? "artwork" : "screenshot"} ${idx + 1}`}
           >
             <GameCover
               src={shot.thumb || shot.src}

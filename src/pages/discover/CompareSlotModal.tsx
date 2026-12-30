@@ -4,6 +4,7 @@ import { GameCover } from "../../components/GameCover";
 import { ModalShell } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { displayDeveloper } from "../../utils/catalogDisplay";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface CompareSlotModalProps {
   selectingSlot: 0 | 1 | null;
@@ -55,6 +56,7 @@ export function CompareSlotModal({
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Search games..."
+            aria-label={`Search games for Contender ${selectingSlot === 0 ? "A" : "B"}`}
           />
         </div>
       </div>
@@ -85,7 +87,7 @@ export function CompareSlotModal({
               </span>
             </span>
             <span className="picker-result-badge mono-num">
-              ★ {game.rating.toFixed(1)}
+              {formatRatingLabel(game.rating)}
             </span>
           </button>
         ))}

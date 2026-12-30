@@ -3,6 +3,7 @@ import { Check, Search, X } from "lucide-react";
 import { GameCover } from "../../components/GameCover";
 import { ModalShell, SegmentedPill } from "../../components/MotionPrimitives";
 import type { CustomShelf, Game } from "../../types/gamevault";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface ShelfAddModalProps {
   open: boolean;
@@ -60,6 +61,7 @@ export function ShelfAddModal({
                 value={query}
                 onChange={(event) => onQueryChange(event.target.value)}
                 placeholder="Search games to toggle..."
+                aria-label={`Search games to add to ${activeShelf.name}`}
               />
             </div>
 
@@ -67,6 +69,7 @@ export function ShelfAddModal({
               <button
                 type="button"
                 className={`segmented-btn ${source === "collection" ? "active" : ""}`}
+                aria-pressed={source === "collection"}
                 onClick={() => onSourceChange("collection")}
               >
                 {source === "collection" && <SegmentedPill layoutId="shelfSourcePill" />}
@@ -75,6 +78,7 @@ export function ShelfAddModal({
               <button
                 type="button"
                 className={`segmented-btn ${source === "catalog" ? "active" : ""}`}
+                aria-pressed={source === "catalog"}
                 onClick={() => onSourceChange("catalog")}
               >
                 {source === "catalog" && <SegmentedPill layoutId="shelfSourcePill" />}
@@ -105,7 +109,7 @@ export function ShelfAddModal({
                   <span className="picker-result-copy">
                     <strong>{game.title}</strong>
                     <span>
-                      {game.genre} · {game.releaseYear} · ★ {game.rating.toFixed(1)}
+                      {game.genre} · {game.releaseYear} · {formatRatingLabel(game.rating)}
                     </span>
                   </span>
                   <span className={`picker-result-badge ${isAdded ? "is-assigned" : ""}`}>

@@ -1,15 +1,13 @@
-// Six collection status KPI cards (clicking one filters the library).
+// Six collection status KPI cards (display only; the toolbar tabs filter).
 import { AnimatedCounter, StaggerGroup, StaggerItem } from "../../components/MotionPrimitives";
 import type { getCollectionAnalytics } from "../../utils/analytics";
 import type { CategoryFilter } from "./collectionFilters";
 
 interface CollectionStatsProps {
   analytics: ReturnType<typeof getCollectionAnalytics>;
-  category: CategoryFilter;
-  onSelectCategory: (category: CategoryFilter) => void;
 }
 
-export function CollectionStats({ analytics, category, onSelectCategory }: CollectionStatsProps) {
+export function CollectionStats({ analytics }: CollectionStatsProps) {
 const statCards: {
   key: CategoryFilter;
   label: string;
@@ -59,17 +57,13 @@ const statCards: {
     <StaggerGroup className="collection-stats-grid">
       {statCards.map((card) => (
         <StaggerItem key={card.key}>
-          <button
-            type="button"
-            className={`collection-stat full-width-btn ${card.tone} ${category === card.key ? "is-active" : ""}`}
-            onClick={() => onSelectCategory(card.key)}
-          >
+          <article className={`collection-stat ${card.tone}`}>
             <span>{card.label}</span>
             <strong>
               <AnimatedCounter value={card.value} />
             </strong>
             <small>{card.note}</small>
-          </button>
+          </article>
         </StaggerItem>
       ))}
     </StaggerGroup>

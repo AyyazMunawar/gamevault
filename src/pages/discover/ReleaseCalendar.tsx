@@ -1,11 +1,12 @@
 // Release calendar (Phase F): catalog games dated this year or later.
 // The catalog only knows release YEARS, so this is a year list, not a
 // dated calendar — games dated this year may already be out.
-import { Bell, BellRing } from "lucide-react";
+import { Pin, PinOff } from "lucide-react";
 import { useMemo, useState } from "react";
 import { GameCover } from "../../components/GameCover";
 import { useVault } from "../../context/VaultContext";
 import { followedFirst, upcomingReleases } from "../../utils/releases";
+import { formatRatingLabel } from "../../utils/analytics";
 
 export function ReleaseCalendar() {
   const { allGames, catalogReady, followingIds, toggleFollowing, openGameDetails } =
@@ -27,13 +28,13 @@ export function ReleaseCalendar() {
           <h2 id="release-calendar-title">Coming in {currentYear} and beyond</h2>
         </div>
         <span className="section-meta">
-          {followedCount} followed · year-only dates from the catalog snapshot
+          {followedCount} pinned · year-only dates from the catalog snapshot
         </span>
       </div>
       <p className="phasef-note">
         Honest limit: the catalog knows release <strong>years</strong> only, not
-        months or days — so {currentYear} games below may already be out. Follow
-        the ones you care about and they stay pinned to the top.
+        months or days — so {currentYear} games below may already be out. Pin
+        the ones you care about and they stay at the top (no notifications).
       </p>
       <div className="detail-actions phasef-actions">
         <button
@@ -42,7 +43,7 @@ export function ReleaseCalendar() {
           onClick={() => setFollowedOnly((v) => !v)}
           aria-pressed={followedOnly}
         >
-          {followedOnly ? "Showing followed only" : "Show followed only"}
+          {followedOnly ? "Showing pinned only" : "Show pinned only"}
         </button>
       </div>
       {!catalogReady ? (
@@ -50,7 +51,7 @@ export function ReleaseCalendar() {
       ) : visible.length === 0 ? (
         <p className="empty-small">
           {followedOnly
-            ? "No followed releases yet — tap Follow on any game below or on its details page."
+            ? "No pinned releases yet — tap Pin on any game below or on its details page."
             : `No catalog games dated ${currentYear} or later.`}
         </p>
       ) : (
@@ -74,8 +75,8 @@ export function ReleaseCalendar() {
                 />
                 <span className="phasef-release-title">{game.title}</span>
                 <span className="phasef-release-meta">
-                  {game.releaseYear} · {game.genre} · ★ {game.rating.toFixed(1)}
-                  {followed ? " · Following" : ""}
+                  {game.releaseYear} · {game.genre} · {formatRatingLabel(game.rating)}
+                  {followed ? " · Pinned" : ""}
                 </span>
               </button>
               <button
@@ -84,8 +85,8 @@ export function ReleaseCalendar() {
                 onClick={() => toggleFollowing(game.id)}
                 aria-pressed={followed}
               >
-                {followed ? <BellRing size={14} /> : <Bell size={14} />}
-                {followed ? "Following" : "Follow"}
+                {followed ? <PinOff size={14} /> : <Pin size={14} />}
+                {followed ? "Pinned" : "Pin"}
               </button>
             </article>
           ))}

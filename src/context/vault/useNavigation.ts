@@ -49,6 +49,7 @@ export function useNavigation() {
   selectedGameIdRef.current = selectedGameId;
   const [draftJournalGameId, setDraftJournalGameId] = useState<string | null>(null);
   const [discoverTab, setDiscoverTab] = useState<"picker" | "compare" | "releases">("picker");
+  const [exploreWishlistOnly, setExploreWishlistOnly] = useState(false);
   const [comparePair, setComparePair] = useState<[string, string]>(DEFAULT_COMPARE_PAIR);
   const [wrappedOpen, setWrappedOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -216,6 +217,8 @@ export function useNavigation() {
     clearDraftJournalGameId,
     discoverTab,
     setDiscoverTab,
+    exploreWishlistOnly,
+    setExploreWishlistOnly,
     comparePair,
     setComparePair,
     wrappedOpen,

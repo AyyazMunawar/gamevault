@@ -12,6 +12,11 @@ import type {
 } from "../../types/gamevault";
 import { applyBulkEdit, type BulkAction } from "../../utils/bulkEdit";
 import {
+  isCustomGame,
+  removeCustomGame,
+  renameCustomGame,
+} from "../../utils/customGames";
+import {
   mergePastedGames,
   type PasteImportStats,
 } from "../../utils/pasteImport";
@@ -64,6 +69,10 @@ export function useCollection({
               ? prev.status[gameId]
               : "backlog",
         },
+        // A fresh add starts at 0 progress / 0 hours; only a record
+        // the user actually saved earlier (remove + re-add) is kept.
+        progress: { ...prev.progress, [gameId]: prev.progress[gameId] ?? 0 },
+        hours: { ...prev.hours, [gameId]: prev.hours[gameId] ?? 0 },
       }));
       showToast(`${target.title} added to your collection.`);
     },
@@ -211,7 +220,8 @@ export function useCollection({
         cover: input.cover?.trim() || "",
         releaseYear: Number(input.releaseYear) || new Date().getFullYear(),
         genre: input.genre.trim() || "Action",
-        rating: 4.5,
+        // No catalog score exists for a manual entry; 0 = not rated.
+        rating: 0,
         status: input.status,
         progress: input.status === "completed" ? 100 : 0,
         hoursPlayed: Math.max(0, Number(input.hoursPlayed) || 0),
@@ -423,6 +433,31 @@ export function useCollection({
     [setVaultData, showToast]
   );
 
+  const deleteCustomGame = useCallback(
+    (gameId: string): boolean => {
+      if (!isCustomGame(vaultData, gameId)) return false;
+      const target = gamesById.get(gameId);
+      setVaultData((prev) => removeCustomGame(prev, gameId));
+      showToast(
+        target ? `${target.title} deleted from your library.` : "Game deleted."
+      );
+      return true;
+    },
+    [vaultData, gamesById, setVaultData, showToast]
+  );
+
+  const renameCustomGameById = useCallback(
+    (gameId: string, title: string): boolean => {
+      const clean = title.trim();
+      if (!clean || !gameId.startsWith("custom-")) return false;
+      if (!isCustomGame(vaultData, gameId)) return false;
+      setVaultData((prev) => renameCustomGame(prev, gameId, clean));
+      showToast(`Renamed to ${clean}.`);
+      return true;
+    },
+    [vaultData, setVaultData, showToast]
+  );
+
   return {
     addToCollection,
     removeFromCollection,
@@ -436,6 +471,8 @@ export function useCollection({
     setOwnedPlatform,
     setGameTags,
     addCustomGame,
+    deleteCustomGame,
+    renameCustomGame: renameCustomGameById,
     registerSteamGame,
     importSteamLibrary,
     importPastedGames,

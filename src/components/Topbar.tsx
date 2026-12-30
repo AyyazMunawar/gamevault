@@ -40,21 +40,21 @@ const THEME_OPTIONS: {
   {
     id: "playstation",
     label: "PlayStation OLED",
-    shortLabel: "PS5",
+    shortLabel: "PlayStation OLED",
     subtitle: "Midnight obsidian, cobalt glow & adaptive art",
     swatchClass: "swatch-playstation",
   },
   {
     id: "dark",
     label: "Charcoal Studio",
-    shortLabel: "Dark",
+    shortLabel: "Charcoal Studio",
     subtitle: "Quiet dark matte with editorial lime",
     swatchClass: "swatch-dark",
   },
   {
     id: "light",
     label: "Warm Paper",
-    shortLabel: "Light",
+    shortLabel: "Warm Paper",
     subtitle: "Daylight archival canvas",
     swatchClass: "swatch-light",
   },
@@ -81,6 +81,18 @@ export function Topbar() {
   } = useVault();
 
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 760px)").matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 760px)");
+    const onChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  const sidebarVisible = isMobile ? sidebarOpen : !sidebarCollapsed;
   const themeMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -121,8 +133,8 @@ export function Topbar() {
           className="menu-toggle icon-button"
           onClick={toggleSidebar}
           aria-label="Toggle navigation sidebar"
-          aria-expanded={sidebarOpen || !sidebarCollapsed}
-          title={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+          aria-expanded={sidebarVisible}
+          title={sidebarVisible ? "Hide sidebar" : "Show sidebar"}
         >
           <Menu size={18} />
         </button>
@@ -159,19 +171,29 @@ export function Topbar() {
           </div>
         ) : (
           <div className="breadcrumb" aria-label="Breadcrumb">
-            <button type="button" onClick={() => navigate("overview")}>
+            <button
+              type="button"
+              className="breadcrumb-root"
+              onClick={() => navigate("overview")}
+            >
               Overview
             </button>
-            <span>/</span>
+            <span className="breadcrumb-sep" aria-hidden="true">/</span>
             {page === "details" && previousPage !== "overview" && (
               <>
-                <button type="button" onClick={() => navigate(previousPage)}>
+                <button
+                  type="button"
+                  className="breadcrumb-middle"
+                  onClick={() => navigate(previousPage)}
+                >
                   {PAGE_LABELS[previousPage]}
                 </button>
-                <span>/</span>
+                <span className="breadcrumb-middle-sep" aria-hidden="true">/</span>
               </>
             )}
-            <strong>{currentGame ? currentGame.title : PAGE_LABELS[page]}</strong>
+            <strong aria-current="page">
+              {currentGame ? currentGame.title : PAGE_LABELS[page]}
+            </strong>
           </div>
         )}
       </div>

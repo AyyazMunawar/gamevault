@@ -10,6 +10,7 @@ import { useVault } from "../context/VaultContext";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import { formatBytes } from "../utils/analytics";
 import {
+  GAMEVAULT_MIN_SCHEMA_VERSION,
   GAMEVAULT_SCHEMA_VERSION,
   validateGameVaultBackup,
 } from "../utils/storage";
@@ -65,7 +66,7 @@ export function DataPage() {
       favorites: vaultData.favorites.length,
       journal: vaultData.journalEntries.length,
       reviews: vaultData.journalEntries.filter((e) => e.entryType === "review").length,
-      preferences: Object.keys(vaultData.preferences).length,
+      wishlist: (vaultData.wantToBuy ?? []).length,
     }),
     [vaultData]
   );
@@ -163,7 +164,7 @@ export function DataPage() {
         </div>
 
         <span className="section-meta">
-          Local storage active · {formatBytes(estimatedBytes)}
+          Local storage active
         </span>
       </div>
 
@@ -209,18 +210,11 @@ export function DataPage() {
           </StaggerItem>
           <StaggerItem>
             <article className="storage-stat">
-              <span>Preferences</span>
+              <span>Wishlist</span>
               <strong>
-                <AnimatedCounter value={counts.preferences} />
+                <AnimatedCounter value={counts.wishlist} />
               </strong>
-              <small>
-                Theme:{" "}
-                {theme === "playstation"
-                  ? "PlayStation OLED"
-                  : theme === "dark"
-                    ? "Charcoal Dark"
-                    : "Warm Paper"}
-              </small>
+              <small>Games you want to buy</small>
             </article>
           </StaggerItem>
         </StaggerGroup>
@@ -294,7 +288,10 @@ export function DataPage() {
 
       <footer className="page-footer">
         <span>GameVault · Data portability &amp; preferences</span>
-        <span>Compatible with Schema v1 JSON backups</span>
+        <span>
+          Schema v{GAMEVAULT_SCHEMA_VERSION} backups · imports v
+          {GAMEVAULT_MIN_SCHEMA_VERSION}–v{GAMEVAULT_SCHEMA_VERSION}
+        </span>
       </footer>
 
       {/* Animated Import Preview Modal */}

@@ -448,12 +448,12 @@ export async function exportWrappedCardPng(
   ctx.fillText("GAMEVAULT WRAPPED", innerX + 64, y + 24);
   ctx.fillStyle = textMuted;
   ctx.font = "500 15px 'DM Sans', sans-serif";
-  ctx.fillText(`${summary.ownerName} · ${summary.year} Edition`, innerX + 64, y + 45);
+  ctx.fillText(`${summary.ownerName} · All-time edition`, innerX + 64, y + 45);
 
   ctx.textAlign = "right";
   ctx.fillStyle = accentColor;
   ctx.font = "700 20px 'JetBrains Mono', monospace";
-  ctx.fillText(String(summary.year), innerX + innerW, y + 32);
+  ctx.fillText("ALL TIME", innerX + innerW, y + 32);
   ctx.textAlign = "left";
 
   y += 96;
@@ -605,5 +605,5 @@ export async function exportWrappedCardPng(
   ctx.fillText("gamevault.app", innerX + innerW, footerY);
   ctx.textAlign = "left";
 
-  return triggerCanvasDownload(canvas, `GameVault-Wrapped-${summary.year}.png`);
+  return triggerCanvasDownload(canvas, "GameVault-Wrapped-AllTime.png");
 }

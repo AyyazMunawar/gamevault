@@ -7,6 +7,7 @@ import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game, GameMilestone } from "../../types/gamevault";
 import { displayDeveloper } from "../../utils/catalogDisplay";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface CurrentlyPlayingProps {
   currentlyPlaying: Game[];
@@ -58,6 +59,7 @@ export function CurrentlyPlaying({
                 onClick={() => onOpenGame(game.id)}
                 role="button"
                 tabIndex={0}
+                aria-label={`Open ${game.title} details`}
                 onKeyDown={(event) => onCardKeyDown(event, game.id)}
               >
                 <GameCover
@@ -82,6 +84,7 @@ export function CurrentlyPlaying({
                     <h3
                       role="button"
                       tabIndex={0}
+                      aria-label={`Open ${game.title} details`}
                       onClick={() => onOpenGame(game.id)}
                       onKeyDown={(event) => onCardKeyDown(event, game.id)}
                     >
@@ -89,7 +92,7 @@ export function CurrentlyPlaying({
                     </h3>
                   </div>
                   <span className="playing-rating">
-                    <span>★</span> {game.rating.toFixed(1)}
+                    {formatRatingLabel(game.rating)}
                   </span>
                 </div>
 

@@ -19,6 +19,7 @@ import { ManageGameModal } from "./collection/ManageGameModal";
 export function CollectionPage() {
   const {
     vaultData,
+    allGames,
     collectionGames,
     favoriteIds,
     notesByGame,
@@ -122,7 +123,13 @@ export function CollectionPage() {
       shelfFilter !== "all" ? shelves.find((s) => s.id === shelfFilter) || null : null;
     const shelfSet = activeShelfObj ? new Set(activeShelfObj.gameIds) : null;
 
-    const list = collectionGames.filter((game) => {
+    // Favorites view shows every favorited game, including catalog
+    // games hearted from Explore that were never added to the
+    // collection; other views stay collection-only.
+    const source = favoritesOnly
+      ? allGames.filter((game) => favoriteIds.has(game.id))
+      : collectionGames;
+    const list = source.filter((game) => {
       const matchesCat = category === "all" || game.status === category;
       const matchesQ = !q || game.title.toLowerCase().includes(q);
       const matchesGenre = genre === "all" || game.genre === genre;
@@ -165,7 +172,7 @@ export function CollectionPage() {
           );
       }
     });
-  }, [collectionGames, vaultData.collectionIds, category, query, genre, shelfFilter, shelves, minRating, tagFilter, platformFilter, tagsByGame, ownedPlatform, favoritesOnly, favoriteIds, sort]);
+  }, [allGames, collectionGames, vaultData.collectionIds, category, query, genre, shelfFilter, shelves, minRating, tagFilter, platformFilter, tagsByGame, ownedPlatform, favoritesOnly, favoriteIds, sort]);
 
   const toggleSelectMode = () => {
     setSelectMode((prev) => !prev);
@@ -235,7 +242,7 @@ export function CollectionPage() {
         </button>
       </div>
       {/* 6 Status KPI Cards */}
-      <CollectionStats analytics={analytics} category={category} onSelectCategory={setCategory} />
+      <CollectionStats analytics={analytics} />
 
       {/* Browse Collection */}
       <section className="section-block" aria-labelledby="browse-collection-title">
@@ -375,7 +382,7 @@ export function CollectionPage() {
 
       <footer className="page-footer">
         <span>GameVault · Your collection, your story.</span>
-        <span>Synced locally</span>
+        <span>Saved on this device</span>
       </footer>
 
       {/* Animated Manage Game Modal */}

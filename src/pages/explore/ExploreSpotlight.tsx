@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
-import { formatReviewLabel } from "../../utils/analytics";
+import { formatReviewLabel, formatRatingLabel } from "../../utils/analytics";
 import { IMAGE_SIZES } from "../../utils/gameImages";
 
 interface ExploreSpotlightProps {
@@ -33,6 +33,12 @@ export function ExploreSpotlight({
       aria-label="Featured game spotlight"
       onMouseEnter={() => onPauseChange(true)}
       onMouseLeave={() => onPauseChange(false)}
+      onFocus={() => onPauseChange(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          onPauseChange(false);
+        }
+      }}
     >
       <AnimatePresence mode="wait">
         <motion.div
@@ -71,8 +77,8 @@ export function ExploreSpotlight({
             transition={{ duration: 0.3, ease: PREMIUM_EASE }}
           >
             <p className="explore-spotlight-kicker">
-              Featured spotlight · {spotlightGame.genre} · {spotlightGame.releaseYear} · ★{" "}
-              {spotlightGame.rating.toFixed(1)}
+              Featured spotlight · {spotlightGame.genre} · {spotlightGame.releaseYear} ·{" "}
+              {formatRatingLabel(spotlightGame.rating)}
               {spotlightGame.reviewCount
                 ? ` (${formatReviewLabel(spotlightGame.reviewCount)})`
                 : ""}

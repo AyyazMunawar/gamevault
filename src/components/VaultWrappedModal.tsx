@@ -16,53 +16,12 @@ import {
   getJournalAnalytics,
 } from "../utils/analytics";
 import { exportWrappedCardPng, type WrappedSummaryData } from "../utils/canvasExport";
+import {
+  deriveArchetype,
+  WRAPPED_NO_GENRE,
+} from "../utils/wrappedArchetype";
 import { GameCover } from "./GameCover";
 import { ModalShell, PREMIUM_EASE } from "./MotionPrimitives";
-
-function deriveArchetype(
-  analytics: ReturnType<typeof getCollectionAnalytics>,
-  journalCount: number
-): { title: string; tagline: string } {
-  const completionRate = analytics.total
-    ? Math.round((analytics.completed / analytics.total) * 100)
-    : 0;
-  const topGenre = analytics.favoriteGenres[0]?.[0] || "Adventure";
-
-  if (analytics.completed >= 5 && completionRate >= 55) {
-    return {
-      title: "The Completionist",
-      tagline: `You finish what you start — ${completionRate}% of your vault is cleared, led by ${topGenre} journeys.`,
-    };
-  }
-  if (analytics.totalHours >= 250) {
-    return {
-      title: "The Deep Diver",
-      tagline: `With ${analytics.totalHours.toLocaleString("en-US")} hours logged, you commit fully to unforgettable worlds.`,
-    };
-  }
-  if (journalCount >= 4) {
-    return {
-      title: "The Archivist",
-      tagline: `You treat games as stories worth remembering — ${journalCount} journal reflections recorded in your vault.`,
-    };
-  }
-  if (analytics.favoriteGenres.length >= 5) {
-    return {
-      title: "The Genre Explorer",
-      tagline: `Curious across ${analytics.favoriteGenres.length} distinct genres, with ${topGenre} leading your rotation.`,
-    };
-  }
-  if (analytics.backlog > analytics.completed) {
-    return {
-      title: "The Curator",
-      tagline: `Always building the ultimate queue — ${analytics.backlog} hand-picked worlds waiting for the right evening.`,
-    };
-  }
-  return {
-    title: "The Story Seeker",
-    tagline: `A focused library built around high-craft ${topGenre} adventures and memorable campaigns.`,
-  };
-}
 
 const SLIDE_LABELS = ["Archetype", "Top Played", "Genre DNA", "Share Card"];
 
@@ -122,7 +81,7 @@ export function VaultWrappedModal() {
       completedGames: analytics.completed,
       completionRate,
       totalHours: analytics.totalHours,
-      topGenre: analytics.favoriteGenres[0]?.[0] || "Action",
+      topGenre: analytics.favoriteGenres[0]?.[0] || WRAPPED_NO_GENRE,
       topGenres: analytics.favoriteGenres.slice(0, 4),
       topGames: analytics.mostPlayed.slice(0, 5),
       averageRating: analytics.averageRating,
@@ -163,9 +122,9 @@ export function VaultWrappedModal() {
       .map((g, i) => `${i + 1}. ${g.title} (${g.hoursPlayed}h)`)
       .join("\n");
     const text = [
-      `GameVault Wrapped ${summary.year} — ${summary.ownerName}`,
+      `GameVault Wrapped (all time) — ${summary.ownerName}`,
       `Archetype: ${summary.archetypeTitle}`,
-      `Playtime: ${summary.totalHours}h across ${summary.totalGames} games (${summary.completionRate}% completed)`,
+      `All-time playtime: ${summary.totalHours}h across ${summary.totalGames} games (${summary.completionRate}% completed)`,
       `Top Genre: ${summary.topGenre} | Yearly Goal: ${summary.goalCompleted}/${summary.goalTarget}`,
       summary.personalRatedCount > 0
         ? `Your average rating: ★ ${summary.averagePersonalRating}/5 (${summary.personalRatedCount} rated)`
@@ -212,7 +171,7 @@ export function VaultWrappedModal() {
           <div className="wrapped-brand-meta">
             <Trophy size={15} aria-hidden="true" />
             <span id="wrappedModalTitle">
-              GameVault Wrapped · {summary.year}
+              GameVault Wrapped · All time
             </span>
           </div>
 
@@ -239,7 +198,7 @@ export function VaultWrappedModal() {
               exit={{ opacity: 0, x: -18 }}
               transition={{ duration: 0.22, ease: PREMIUM_EASE }}
             >
-              <p className="wrapped-kicker">Your gamer archetype</p>
+              <p className="wrapped-kicker">Your gamer archetype · all time</p>
               <h2 className="wrapped-hero-title">{summary.archetypeTitle}</h2>
               <p className="wrapped-hero-copy">{summary.archetypeTagline}</p>
 
@@ -249,12 +208,12 @@ export function VaultWrappedModal() {
                   <strong className="tabular-nums">
                     {summary.totalHours.toLocaleString("en-US")}h
                   </strong>
-                  <small>Logged in vault</small>
+                  <small>Logged all time</small>
                 </div>
                 <div className="wrapped-kpi">
                   <span>Collected</span>
                   <strong className="tabular-nums">{summary.totalGames}</strong>
-                  <small>{summary.completedGames} finished</small>
+                  <small>{summary.completedGames} finished all time</small>
                 </div>
                 <div className="wrapped-kpi">
                   <span>Completion rate</span>
@@ -281,7 +240,7 @@ export function VaultWrappedModal() {
               exit={{ opacity: 0, x: -18 }}
               transition={{ duration: 0.22, ease: PREMIUM_EASE }}
             >
-              <p className="wrapped-kicker">Hall of fame</p>
+              <p className="wrapped-kicker">Hall of fame · all time</p>
               <h2 className="wrapped-slide-title">Your Most Played Worlds</h2>
 
               {summary.topGames.length > 0 ? (
@@ -339,7 +298,7 @@ export function VaultWrappedModal() {
               exit={{ opacity: 0, x: -18 }}
               transition={{ duration: 0.22, ease: PREMIUM_EASE }}
             >
-              <p className="wrapped-kicker">Taste profile</p>
+              <p className="wrapped-kicker">Taste profile · all time</p>
               <h2 className="wrapped-slide-title">Genre DNA &amp; Critique</h2>
 
               <div className="wrapped-genre-list">
@@ -376,7 +335,11 @@ export function VaultWrappedModal() {
                 </div>
                 <div>
                   <span>Catalog rating avg</span>
-                  <strong className="mono-num">★ {summary.averageRating} / 5.0</strong>
+                  <strong className="mono-num">
+                    {summary.averageRating === "0.0"
+                      ? "No rated games"
+                      : `★ ${summary.averageRating} / 5.0`}
+                  </strong>
                 </div>
                 <div>
                   <span>Journal reviews</span>
@@ -403,7 +366,7 @@ export function VaultWrappedModal() {
               <div className="wrapped-poster-preview">
                 <div className="poster-head">
                   <div>
-                    <span className="poster-eyebrow">GAMEVAULT WRAPPED {summary.year}</span>
+                    <span className="poster-eyebrow">GAMEVAULT WRAPPED · ALL TIME</span>
                     <h3>{summary.archetypeTitle}</h3>
                   </div>
                   <span className="poster-owner">{summary.ownerName}</span>

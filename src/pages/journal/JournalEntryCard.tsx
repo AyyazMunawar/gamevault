@@ -20,6 +20,8 @@ export function JournalEntryCard({ entry, game, onOpen, onEdit, onDelete }: Jour
       layout
       className="journal-entry-card"
       tabIndex={0}
+      role="button"
+      aria-label={`Open journal entry ${entry.title}`}
       whileHover={{ y: -2 }}
       transition={{ duration: 0.16, ease: PREMIUM_EASE }}
       onClick={() => onOpen(entry.id)}
@@ -77,6 +79,7 @@ export function JournalEntryCard({ entry, game, onOpen, onEdit, onDelete }: Jour
             event.stopPropagation();
             onEdit(entry);
           }}
+          onKeyDown={(event) => event.stopPropagation()}
         >
           Edit
         </button>
@@ -87,6 +90,7 @@ export function JournalEntryCard({ entry, game, onOpen, onEdit, onDelete }: Jour
             event.stopPropagation();
             onDelete(entry.id);
           }}
+          onKeyDown={(event) => event.stopPropagation()}
         >
           Delete
         </button>

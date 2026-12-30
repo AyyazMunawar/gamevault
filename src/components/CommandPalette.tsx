@@ -18,7 +18,8 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import { GameCover } from "./GameCover";
 import { matchesSearch } from "../utils/search";
-import { displayDeveloper } from "../utils/catalogDisplay";
+import { comparePopularity, displayDeveloper } from "../utils/catalogDisplay";
+import { formatRatingLabel } from "../utils/analytics";
 import { ModalShell } from "./MotionPrimitives";
 
 interface PaletteItem {
@@ -63,9 +64,12 @@ export function CommandPalette() {
   const { items, gameGroup, navGroup, actionGroup, indexById } = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
 
+    // No query: "Popular in catalog" really is the most-reviewed
+    // games first, not whatever order the catalog chunk arrived in.
+    const pool = q ? allGames : [...allGames].sort(comparePopularity);
     const matchedGames = [];
     const limit = q ? 12 : 6;
-    for (const game of allGames) {
+    for (const game of pool) {
       if (!q || matchesSearch(searchIndex.get(game.id) || "", q)) {
         matchedGames.push(game);
         if (matchedGames.length >= limit) break;
@@ -79,7 +83,7 @@ export function CommandPalette() {
       sublabel: [game.genre, game.releaseYear, displayDeveloper(game.developer)]
         .filter(Boolean)
         .join(" · "),
-      meta: `★ ${game.rating.toFixed(1)}`,
+      meta: formatRatingLabel(game.rating),
       cover: game.cover,
       fallbackCover: game.headerImage,
       genre: game.genre,
@@ -208,9 +212,9 @@ export function CommandPalette() {
         group: "actions",
         label:
           theme === "playstation"
-            ? "Switch to Charcoal Dark theme"
+            ? "Switch to Charcoal Studio theme"
             : theme === "dark"
-              ? "Switch to Warm Paper light theme"
+              ? "Switch to Warm Paper theme"
               : "Switch to PlayStation OLED theme",
         sublabel: "Cycle GameVault appearance theme",
         icon: theme === "dark" ? Sun : Moon,
@@ -384,7 +388,7 @@ export function CommandPalette() {
       </div>
 
       <div className="command-footer">
-        <span>↑↓ Navigate · Enter Open · Esc Close</span>
+        <span className="command-keyboard-hints">↑↓ Navigate · Enter Open · Esc Close</span>
         <span className="mono-num">GameVault</span>
       </div>
     </ModalShell>

@@ -168,10 +168,6 @@ export function DiscoverToolsPage() {
     setComparePair([pool[idxA].id, pool[idxB].id]);
   };
 
-  const handleSwapCompare = () => {
-    setComparePair(([a, b]) => [b, a]);
-  };
-
   const milestonesSummary = (gameId: string) => {
     const list = milestonesByGame[gameId] || [];
     if (list.length === 0) return "None set";
@@ -293,7 +289,6 @@ export function DiscoverToolsPage() {
           gameA={gameA}
           gameB={gameB}
           milestonesSummary={milestonesSummary}
-          onSwap={handleSwapCompare}
           onRandomMatchup={handleRandomMatchup}
           onChangeSlot={(slot) => {
             setSlotSearch("");

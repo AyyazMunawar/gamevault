@@ -4,6 +4,7 @@ import {
   displayDeveloper,
   displayPublisher,
 } from "../../utils/catalogDisplay";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface GameInfoSectionProps {
   game: Game;
@@ -53,7 +54,9 @@ export function GameInfoSection({ game }: GameInfoSectionProps) {
           </div>
           <div className="info-cell">
             <span>Community rating</span>
-            <strong className="mono-num">★ {game.rating.toFixed(1)} / 5.0</strong>
+            <strong className="mono-num">
+              {game.rating > 0 ? `${formatRatingLabel(game.rating)} / 5.0` : "Not rated"}
+            </strong>
           </div>
         </div>
       </section>

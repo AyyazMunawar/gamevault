@@ -6,7 +6,7 @@ import type React from "react";
 import { GameCover } from "../../components/GameCover";
 import { FavoriteHeart, PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
-import { PAGE_STEP } from "./exploreFilters";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface ExploreGridProps {
   genre: string;
@@ -21,10 +21,7 @@ interface ExploreGridProps {
   onCardKeyDown: (event: React.KeyboardEvent, gameId: string) => void;
   onToggleFavorite: (gameId: string) => void;
   onToggleCollection: (gameId: string) => void;
-  onQuickView: (gameId: string) => void;
   onLoadMore: () => void;
-  onLoadMore100: () => void;
-  onBackToTop: () => void;
   onClearFilters: () => void;
 }
 
@@ -40,10 +37,7 @@ export function ExploreGrid({
   onCardKeyDown,
   onToggleFavorite,
   onToggleCollection,
-  onQuickView,
   onLoadMore,
-  onLoadMore100,
-  onBackToTop,
   onClearFilters,
 }: ExploreGridProps) {
   return (
@@ -85,6 +79,8 @@ export function ExploreGrid({
                   key={game.id}
                   className="explore-card"
                   tabIndex={0}
+                  role="button"
+                  aria-label={`Open ${game.title} details`}
                   whileHover={{ y: -4 }}
                   transition={{ duration: 0.18, ease: PREMIUM_EASE }}
                   onClick={() => onOpenGame(game.id)}
@@ -113,20 +109,11 @@ export function ExploreGrid({
                           : `Add ${game.title} to favorites`
                       }
                       aria-pressed={isFavorite}
+                      onKeyDown={(event) => event.stopPropagation()}
                     >
                       <FavoriteHeart active={isFavorite} size={15} />
                     </motion.button>
 
-                    <button
-                      type="button"
-                      className="quick-view-trigger"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onQuickView(game.id);
-                      }}
-                    >
-                      Quick view ↗
-                    </button>
                   </div>
 
                   <div className="explore-card-info">
@@ -137,9 +124,7 @@ export function ExploreGrid({
                         <span aria-hidden="true">·</span>
                         <span>{game.genre}</span>
                         <span aria-hidden="true">·</span>
-                        <strong>
-                          <span className="star">★</span> {game.rating.toFixed(1)}
-                        </strong>
+                        <strong>{formatRatingLabel(game.rating)}</strong>
                       </div>
                     </div>
 
@@ -157,6 +142,8 @@ export function ExploreGrid({
                           : `Add ${game.title} to collection`
                       }
                       title={game.inCollection ? "In your collection" : "Add to collection"}
+                      aria-pressed={game.inCollection}
+                      onKeyDown={(event) => event.stopPropagation()}
                     >
                       {game.inCollection ? <Check size={15} /> : <Plus size={15} />}
                     </motion.button>
@@ -181,17 +168,7 @@ export function ExploreGrid({
               <div className="catalog-pagination-actions">
                 {filteredCount > visibleCount && (
                   <button type="button" className="outline-button" onClick={onLoadMore}>
-                    Load 24 more <ArrowDown size={15} />
-                  </button>
-                )}
-                {filteredCount - visibleCount > PAGE_STEP && (
-                  <button type="button" className="text-button" onClick={onLoadMore100}>
-                    +100 titles
-                  </button>
-                )}
-                {visibleCount > PAGE_STEP && (
-                  <button type="button" className="text-button" onClick={onBackToTop}>
-                    Back to top ↑
+                    Load more <ArrowDown size={15} />
                   </button>
                 )}
               </div>

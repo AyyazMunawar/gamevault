@@ -16,8 +16,8 @@ export function ThemeStudio({ theme, onSetTheme }: ThemeStudioProps) {
           <p className="section-kicker">Appearance</p>
           <h2 id="appearance-title">Theme Studio</h2>
           <p>
-            Switch between PlayStation 5 Midnight OLED with adaptive game backdrops, quiet
-            charcoal dark, or warm gallery light mode.
+            Switch between PlayStation OLED with adaptive game backdrops, Charcoal
+            Studio, or Warm Paper.
           </p>
         </div>
       </div>

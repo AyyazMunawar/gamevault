@@ -9,6 +9,7 @@ import {
 } from "../components/MotionPrimitives";
 import { useVault } from "../context/VaultContext";
 import {
+  countFinishedInYear,
   formatShortStatus,
   getCollectionAnalytics,
   getJournalAnalytics,
@@ -21,6 +22,7 @@ export function StatisticsPage() {
     collectionGames,
     journalEntries,
     yearlyGoal,
+    finishedAt,
     estimatedHours,
     setYearlyGoalTarget,
     setWrappedOpen,
@@ -32,9 +34,15 @@ export function StatisticsPage() {
     () => getCollectionAnalytics(collectionGames),
     [collectionGames]
   );
+  // Same numerator as Overview: games finished in the goal year,
+  // not all-time completions.
+  const finishedThisYear = useMemo(
+    () => countFinishedInYear(finishedAt, yearlyGoal.year),
+    [finishedAt, yearlyGoal.year]
+  );
   const goalPct = Math.min(
     100,
-    Math.round((analytics.completed / Math.max(1, yearlyGoal.target)) * 100)
+    Math.round((finishedThisYear / Math.max(1, yearlyGoal.target)) * 100)
   );
   const journalStats = useMemo(
     () => getJournalAnalytics(journalEntries, gamesById),
@@ -63,8 +71,6 @@ export function StatisticsPage() {
         <div>
           <p className="eyebrow">
             <span>Library insights</span>
-            <span aria-hidden="true">·</span>
-            <span>Live calculations</span>
           </p>
           <h1 id="stats-page-title" className="page-title">
             Collection <em>Statistics.</em>
@@ -100,7 +106,7 @@ export function StatisticsPage() {
             <Target size={14} aria-hidden="true" /> {yearlyGoal.year} Gaming Challenge
           </span>
           <strong className="tabular-nums">
-            {analytics.completed} of {yearlyGoal.target} games completed ({goalPct}%)
+            {finishedThisYear} / {yearlyGoal.target} finished ({goalPct}%)
           </strong>
         </div>
 
@@ -158,8 +164,14 @@ export function StatisticsPage() {
         <StaggerItem>
           <article className="analytics-kpi">
             <span>Library rating average</span>
-            <strong>★ {analytics.averageRating}</strong>
-            <small>Catalog score average</small>
+            <strong>
+              {analytics.ratedCount > 0 ? `★ ${analytics.averageRating}` : "Not rated"}
+            </strong>
+            <small>
+              {analytics.ratedCount > 0
+                ? `Catalog score average (${analytics.ratedCount} rated)`
+                : "No catalog scores in your library yet"}
+            </small>
           </article>
         </StaggerItem>
         <StaggerItem>
@@ -388,7 +400,6 @@ export function StatisticsPage() {
 
       <footer className="page-footer">
         <span>GameVault · Library statistics</span>
-        <span>Updated in real time</span>
       </footer>
     </section>
   );

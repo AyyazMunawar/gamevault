@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { GameCover } from "../../components/GameCover";
 import { FavoriteHeart, PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
-import { formatReviewLabel } from "../../utils/analytics";
+import { formatRatingLabel, formatReviewLabel } from "../../utils/analytics";
 import { displayDeveloper } from "../../utils/catalogDisplay";
 import { IMAGE_SIZES } from "../../utils/gameImages";
 
@@ -48,7 +48,7 @@ export function DetailHero({
       <div className="detail-hero-content">
         <p className="detail-hero-eyebrow">
           {game.genre} · {game.releaseYear} ·{" "}
-          {formatReviewLabel(game.reviewCount, "Curated pick")}
+          {formatReviewLabel(game.reviewCount, "No review data")}
         </p>
         <h1 id="detail-title">{game.title}</h1>
         <p className="detail-hero-description">{game.description}</p>
@@ -61,7 +61,9 @@ export function DetailHero({
             </>
           )}
           <span aria-hidden="true">·</span>
-          <span className="hero-rating">★ {game.rating.toFixed(1)} rating</span>
+          <span className="hero-rating">
+            {game.rating > 0 ? `${formatRatingLabel(game.rating)} rating` : "Not rated"}
+          </span>
         </div>
 
         <div className="detail-actions">

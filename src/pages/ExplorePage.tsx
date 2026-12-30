@@ -15,7 +15,6 @@ import {
   type DecadeFilter,
   type SortKey,
 } from "./explore/exploreFilters";
-import { QuickViewModal } from "./explore/QuickViewModal";
 import { matchesSearch } from "../utils/search";
 import {
   buildSteamGame,
@@ -24,6 +23,7 @@ import {
   type SteamSearchItem,
 } from "../utils/steamSearch";
 import { GameCover } from "../components/GameCover";
+import { comparePopularity } from "../utils/catalogDisplay";
 
 export function ExplorePage() {
   const {
@@ -37,6 +37,8 @@ export function ExplorePage() {
     toggleCollection,
     toggleFavorite,
     registerSteamGame,
+    exploreWishlistOnly: wishlistOnly,
+    setExploreWishlistOnly: setWishlistOnly,
     wantToBuyIds,
     lastSeenPrices,
   } = useVault();
@@ -50,8 +52,6 @@ export function ExplorePage() {
   const [visibleCount, setVisibleCount] = useState(PAGE_STEP);
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [spotlightPaused, setSpotlightPaused] = useState(false);
-  const [quickViewGameId, setQuickViewGameId] = useState<string | null>(null);
-  const [wishlistOnly, setWishlistOnly] = useState(false);
 
   const featuredGames = useMemo(
     () =>
@@ -59,14 +59,16 @@ export function ExplorePage() {
     [gamesById]
   );
 
-  // Subtle auto-rotate spotlight every 7s; pause when hovered or Quick View is open
+  // Subtle auto-rotate spotlight every 7s; pause on hover/focus and
+  // never auto-rotate for reduced-motion users.
   useEffect(() => {
-    if (featuredGames.length <= 1 || spotlightPaused || quickViewGameId) return;
+    if (featuredGames.length <= 1 || spotlightPaused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setSpotlightIndex((prev) => (prev + 1) % featuredGames.length);
     }, 7000);
     return () => window.clearInterval(timer);
-  }, [featuredGames.length, spotlightPaused, quickViewGameId]);
+  }, [featuredGames.length, spotlightPaused]);
 
 
   const filteredGames = useMemo(() => {
@@ -79,7 +81,8 @@ export function ExplorePage() {
       return matchesSearch(searchIndex.get(game.id) || "", q);
     });
 
-    if (sort === "popular") return list;
+    // "Most popular" = most Steam reviews first.
+    if (sort === "popular") return [...list].sort(comparePopularity);
 
     return [...list].sort((a, b) => {
       switch (sort) {
@@ -146,7 +149,6 @@ export function ExplorePage() {
     if (!collect) openGameDetails(game.id);
   };
   const spotlightGame = featuredGames[spotlightIndex] || featuredGames[0];
-  const activeQuickView = quickViewGameId ? gamesById.get(quickViewGameId) || null : null;
 
   const clearFilters = () => {
     setQuery("");
@@ -154,6 +156,7 @@ export function ExplorePage() {
     setDecade("all");
     setMinRating(0);
     setSort("popular");
+    setWishlistOnly(false);
     setVisibleCount(PAGE_STEP);
   };
 
@@ -162,11 +165,6 @@ export function ExplorePage() {
       event.preventDefault();
       openGameDetails(gameId);
     }
-  };
-
-  const handleOpenFullDetails = (gameId: string) => {
-    setQuickViewGameId(null);
-    openGameDetails(gameId);
   };
 
   return (
@@ -184,8 +182,7 @@ export function ExplorePage() {
             Find your next <em>favorite.</em>
           </h1>
           <p className="page-intro">
-            Browse over five thousand critically acclaimed PC &amp; console titles, filter by genre,
-            and curate your personal shelf.
+            Browse the PC catalog, filter by genre, and curate your personal shelf.
           </p>
         </div>
 
@@ -313,7 +310,7 @@ export function ExplorePage() {
           <button
             type="button"
             className={`outline-button ${wishlistOnly ? "is-favorite" : ""}`}
-            onClick={() => { setWishlistOnly((v) => !v); setVisibleCount(PAGE_STEP); }}
+            onClick={() => { setWishlistOnly(!wishlistOnly); setVisibleCount(PAGE_STEP); }}
             aria-pressed={wishlistOnly}
           >
             Wishlist only ({wantToBuyIds.size})
@@ -332,6 +329,7 @@ export function ExplorePage() {
                 key={option}
                 type="button"
                 className={`filter-tab ${isActive ? "active" : ""}`}
+                aria-pressed={isActive}
                 onClick={() => {
                   setGenre(option);
                   setVisibleCount(PAGE_STEP);
@@ -366,13 +364,7 @@ export function ExplorePage() {
         onCardKeyDown={handleCardKeyDown}
         onToggleFavorite={toggleFavorite}
         onToggleCollection={toggleCollection}
-        onQuickView={setQuickViewGameId}
         onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
-        onLoadMore100={() => setVisibleCount((prev) => prev + 100)}
-        onBackToTop={() => {
-          setVisibleCount(PAGE_STEP);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
         onClearFilters={clearFilters}
       />
 
@@ -434,15 +426,6 @@ export function ExplorePage() {
         <span>Find your next favorite</span>
       </footer>
 
-      {/* Animated Quick View Modal */}
-      <QuickViewModal
-        game={activeQuickView}
-        favoriteIds={favoriteIds}
-        onClose={() => setQuickViewGameId(null)}
-        onToggleFavorite={toggleFavorite}
-        onToggleCollection={toggleCollection}
-        onOpenFullDetails={handleOpenFullDetails}
-      />
     </section>
   );
 }

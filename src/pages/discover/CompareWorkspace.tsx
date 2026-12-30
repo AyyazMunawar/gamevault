@@ -1,16 +1,15 @@
 // Side-by-side compare tab: toolbar, contender hero cards, comparison matrix.
 // Compare pair state stays in DiscoverToolsPage / vault context.
-import { ArrowLeftRight, ArrowRight, Check, Dices, Plus, Scale } from "lucide-react";
+import { ArrowRight, Check, Dices, Plus, Scale } from "lucide-react";
 import { GameCover } from "../../components/GameCover";
 import type { Game } from "../../types/gamevault";
-import { formatReviewLabel, formatShortStatus } from "../../utils/analytics";
+import { formatReviewLabel, formatShortStatus, formatRatingLabel } from "../../utils/analytics";
 import { displayDeveloper } from "../../utils/catalogDisplay";
 
 interface CompareWorkspaceProps {
   gameA: Game | null;
   gameB: Game | null;
   milestonesSummary: (gameId: string) => string;
-  onSwap: () => void;
   onRandomMatchup: () => void;
   onChangeSlot: (slot: 0 | 1) => void;
   onOpenGame: (gameId: string) => void;
@@ -21,7 +20,6 @@ export function CompareWorkspace({
   gameA,
   gameB,
   milestonesSummary,
-  onSwap,
   onRandomMatchup,
   onChangeSlot,
   onOpenGame,
@@ -32,17 +30,10 @@ export function CompareWorkspace({
       <div className="compare-toolbar">
         <span className="tier-toolbar-copy">
           <Scale size={16} aria-hidden="true" />
-          Compare any two titles from your library or the 5,346-game catalog.
+          Compare any two titles from your library or the full catalog.
         </span>
 
         <div className="tier-toolbar-actions">
-          <button
-            type="button"
-            className="outline-button"
-            onClick={onSwap}
-          >
-            <ArrowLeftRight size={15} /> Swap sides
-          </button>
           <button
             type="button"
             className="outline-button"
@@ -76,6 +67,7 @@ export function CompareWorkspace({
                   className="compare-hero-art"
                   role="button"
                   tabIndex={0}
+                  aria-label={`Open ${game.title} details`}
                   onClick={() => onOpenGame(game.id)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
@@ -141,13 +133,13 @@ export function CompareWorkspace({
                   <td
                     className={`mono-num ${gameA.rating > gameB.rating ? "compare-edge" : ""}`}
                   >
-                    ★ {gameA.rating.toFixed(1)} / 5.0
+                    {gameA.rating > 0 ? `${formatRatingLabel(gameA.rating)} / 5.0` : "Not rated"}
                     {gameA.rating > gameB.rating && <span className="edge-tag">Higher</span>}
                   </td>
                   <td
                     className={`mono-num ${gameB.rating > gameA.rating ? "compare-edge" : ""}`}
                   >
-                    ★ {gameB.rating.toFixed(1)} / 5.0
+                    {gameB.rating > 0 ? `${formatRatingLabel(gameB.rating)} / 5.0` : "Not rated"}
                     {gameB.rating > gameA.rating && <span className="edge-tag">Higher</span>}
                   </td>
                 </tr>

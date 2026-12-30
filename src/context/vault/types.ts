@@ -67,6 +67,9 @@ export interface VaultContextValue {
   openJournalForGame: (gameId: string) => void;
   draftJournalGameId: string | null;
   clearDraftJournalGameId: () => void;
+  /** Explore "wishlist only" filter (settable from the price-drop banner). */
+  exploreWishlistOnly: boolean;
+  setExploreWishlistOnly: (only: boolean) => void;
   discoverTab: "picker" | "compare" | "releases";
   setDiscoverTab: (tab: "picker" | "compare" | "releases") => void;
   comparePair: [string, string];
@@ -151,6 +154,14 @@ export interface VaultContextValue {
   /** Replace a game's tags (sanitized; empty array clears). */
   setGameTags: (gameId: string, tags: string[]) => void;
   addCustomGame: (input: NewGameInput) => Game;
+  /**
+   * Delete a custom / Steam-registered game and all references to it
+   * (collection, favorites, tier list, shelves, journal, records).
+   * Returns false for catalog games, which cannot be deleted.
+   */
+  deleteCustomGame: (gameId: string) => boolean;
+  /** Rename a manually added (custom-) game; false when not allowed. */
+  renameCustomGame: (gameId: string, title: string) => boolean;
   /** Persist a game fetched from live Steam search; optionally collect it. */
   registerSteamGame: (game: Game, addToCollection?: boolean) => void;
   /**

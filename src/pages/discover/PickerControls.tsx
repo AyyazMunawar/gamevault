@@ -45,7 +45,8 @@ export function PickerControls({
               key={opt.key}
               type="button"
               className={`picker-choice-btn ${source === opt.key ? "active" : ""}`}
-                                  onClick={() => onSourceChange(opt.key)}
+              aria-pressed={source === opt.key}
+              onClick={() => onSourceChange(opt.key)}
             >
               {opt.label}
             </button>
@@ -61,7 +62,8 @@ export function PickerControls({
               key={opt.key}
               type="button"
               className={`picker-choice-btn ${mood === opt.key ? "active" : ""}`}
-                                  onClick={() => onMoodChange(opt.key)}
+              aria-pressed={mood === opt.key}
+              onClick={() => onMoodChange(opt.key)}
             >
               {opt.label}
             </button>
@@ -73,6 +75,7 @@ export function PickerControls({
         <label className="picker-inline-field">
           <span>Rating floor</span>
           <select
+            aria-label="Minimum rating"
             value={minRating}
                               onChange={(event) => onMinRatingChange(Number(event.target.value))}
           >
@@ -85,6 +88,7 @@ export function PickerControls({
         <label className="picker-inline-field">
           <span>Release era</span>
           <select
+            aria-label="Release era"
             value={era}
                               onChange={(event) => onEraChange(event.target.value as PickerEra)}
           >

@@ -28,6 +28,11 @@ export function formatReviewLabel(count?: number, fallback = ""): string {
   return `${formatCompactCount(count)} reviews`;
 }
 
+/** "★ 4.8" for a real catalog score, "Not rated" when rating is 0. */
+export function formatRatingLabel(rating: number): string {
+  return Number(rating) > 0 ? `★ ${Number(rating).toFixed(1)}` : "Not rated";
+}
+
 export function formatDisplayDate(isoDate: string): string {
   try {
     const parsed = new Date(`${isoDate}T12:00:00`);
@@ -76,6 +81,7 @@ export function getCollectionAnalytics(collectionGames: Game[]) {
   let totalHours = 0;
   let totalProgress = 0;
   let totalRating = 0;
+  let ratedCount = 0;
   let playing = 0;
   let completed = 0;
   let backlog = 0;
@@ -89,7 +95,12 @@ export function getCollectionAnalytics(collectionGames: Game[]) {
     const hrs = Number(game.hoursPlayed) || 0;
     totalHours += hrs;
     totalProgress += Number(game.progress) || 0;
-    totalRating += Number(game.rating) || 0;
+    // Rating 0 means "not rated" (custom / live-search games have no
+    // catalog score); it must not drag the catalog average down.
+    if (Number(game.rating) > 0) {
+      totalRating += Number(game.rating);
+      ratedCount++;
+    }
 
     if (game.status === "playing") playing++;
     else if (game.status === "completed") completed++;
@@ -103,7 +114,9 @@ export function getCollectionAnalytics(collectionGames: Game[]) {
 
   const count = collectionGames.length;
   const averageProgress = count ? Math.round(totalProgress / count) : 0;
-  const averageRating = count ? (totalRating / count).toFixed(1) : "0.0";
+  const averageRating = ratedCount
+    ? (totalRating / ratedCount).toFixed(1)
+    : "0.0";
 
   const favoriteGenres = Object.entries(genreCounts).sort((a, b) => b[1] - a[1]);
   const hoursByGenre = Object.entries(genreHours).sort((a, b) => b[1] - a[1]);
@@ -121,6 +134,7 @@ export function getCollectionAnalytics(collectionGames: Game[]) {
     totalHours,
     averageProgress,
     averageRating,
+    ratedCount,
     remaining: backlog + onHold + dropped,
     favoriteGenres,
     hoursByGenre,

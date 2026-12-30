@@ -63,7 +63,8 @@ export function buildSteamGame(item: SteamSearchItem, info?: SteamGameInfo): Gam
       `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`,
     releaseYear: info?.releaseYear || new Date().getFullYear(),
     genre: info?.genre || "Game",
-    rating: 4.5,
+    // Live search carries no review score; 0 = not rated.
+    rating: 0,
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,

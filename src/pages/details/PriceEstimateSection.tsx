@@ -1,6 +1,6 @@
 // Phase F details section: Steam price + wishlist, rough time
 // estimate with user override, follow (upcoming), and copy-link share.
-import { Bell, BellRing, Clock3, Link2, ShoppingCart, Tag } from "lucide-react";
+import { Clock3, Link2, Pin, PinOff, ShoppingCart, Tag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useVault } from "../../context/VaultContext";
 import type { Game } from "../../types/gamevault";
@@ -187,14 +187,22 @@ export function PriceEstimateSection({ game }: { game: Game }) {
             onClick={() => toggleFollowing(game.id)}
             aria-pressed={following}
           >
-            {following ? <BellRing size={15} /> : <Bell size={15} />}
-            {following ? "Following release" : `Follow ${game.releaseYear} release`}
+            {following ? <PinOff size={15} /> : <Pin size={15} />}
+            {following
+              ? "Pinned to release calendar"
+              : `Pin ${game.releaseYear} release`}
           </button>
         )}
         <button type="button" className="outline-button" onClick={() => void handleCopyLink()}>
           <Link2 size={15} /> Copy game link
         </button>
       </div>
+      {isUpcoming && (
+        <p className="phasef-note">
+          Pinning only sorts this game first in the release calendar — no
+          notifications are sent.
+        </p>
+      )}
     </section>
   );
 }

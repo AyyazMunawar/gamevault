@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { RelatedPick } from "../../utils/recommendations";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface RelatedGamesSectionProps {
   relatedGames: RelatedPick[];
@@ -17,7 +18,7 @@ export function RelatedGamesSection({
   if (relatedGames.length === 0) return null;
 
   return (
-    <section className="details-section">
+    <section className="details-section details-related-section">
       <div className="section-heading">
         <div>
           <p className="section-kicker">Keep exploring</p>
@@ -47,7 +48,7 @@ export function RelatedGamesSection({
                 {reason} · {related.releaseYear}
               </span>
               <h3>{related.title}</h3>
-              <strong>★ {related.rating.toFixed(1)}</strong>
+              <strong>{formatRatingLabel(related.rating)}</strong>
             </div>
           </motion.button>
         ))}

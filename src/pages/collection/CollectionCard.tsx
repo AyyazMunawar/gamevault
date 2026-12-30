@@ -5,7 +5,7 @@ import type React from "react";
 import { GameCover } from "../../components/GameCover";
 import { FavoriteHeart, PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
-import { formatShortStatus } from "../../utils/analytics";
+import { formatRatingLabel, formatShortStatus } from "../../utils/analytics";
 
 interface CollectionCardProps {
   game: Game;
@@ -46,10 +46,12 @@ export function CollectionCard({
       isSelected ? "is-selected" : ""
     }`}
     tabIndex={0}
-    role={selectMode ? "checkbox" : undefined}
+    role={selectMode ? "checkbox" : "button"}
     aria-checked={selectMode ? isSelected : undefined}
     aria-label={
-      selectMode ? `${isSelected ? "Deselect" : "Select"} ${game.title}` : undefined
+      selectMode
+        ? `${isSelected ? "Deselect" : "Select"} ${game.title}`
+        : `Open ${game.title} details`
     }
     whileHover={{ y: viewMode === "grid" ? -3 : -1 }}
     transition={{ duration: 0.18, ease: PREMIUM_EASE }}
@@ -97,6 +99,8 @@ export function CollectionCard({
             ? `Remove ${game.title} from favorites`
             : `Add ${game.title} to favorites`
         }
+        aria-pressed={isFavorite}
+        onKeyDown={(event) => event.stopPropagation()}
       >
         <FavoriteHeart active={isFavorite} size={14} />
       </motion.button>
@@ -110,7 +114,7 @@ export function CollectionCard({
           <span aria-hidden="true">·</span>
           <span>{game.genre}</span>
           <span aria-hidden="true">·</span>
-          <strong>★ {game.rating.toFixed(1)}</strong>
+          <strong>{formatRatingLabel(game.rating)}</strong>
           {estimatedRemainingHours !== null && estimatedRemainingHours > 0 && (
             <>
               <span aria-hidden="true">·</span>
@@ -137,6 +141,7 @@ export function CollectionCard({
           }}
           aria-label={`Manage ${game.title}`}
           title="Edit progress & notes"
+          onKeyDown={(event) => event.stopPropagation()}
         >
           <Pencil size={14} />
         </button>
@@ -167,6 +172,7 @@ export function CollectionCard({
           }}
           aria-label={`Manage ${game.title}`}
           title="Edit progress & notes"
+          onKeyDown={(event) => event.stopPropagation()}
         >
           <Pencil size={14} />
         </button>

@@ -3,6 +3,7 @@
 import { ArrowRight, BookmarkPlus, FolderPlus, Pencil, Trash2, X } from "lucide-react";
 import { GameCover } from "../../components/GameCover";
 import type { CustomShelf, Game } from "../../types/gamevault";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface ShelvesWorkspaceProps {
   shelves: CustomShelf[];
@@ -145,6 +146,7 @@ export function ShelvesWorkspace({
                       className="shelf-game-cover"
                       role="button"
                       tabIndex={0}
+                      aria-label={`Open ${game.title} details`}
                       onClick={() => onOpenGame(game.id)}
                       onKeyDown={(event) => {
                         if (event.key === "Enter" || event.key === " ") {
@@ -169,6 +171,7 @@ export function ShelvesWorkspace({
                         }}
                         aria-label={`Remove ${game.title} from ${activeShelf.name}`}
                         title="Remove from shelf"
+                        onKeyDown={(event) => event.stopPropagation()}
                       >
                         <X size={13} />
                       </button>
@@ -180,7 +183,7 @@ export function ShelvesWorkspace({
                         <span aria-hidden="true">·</span>
                         <span>{game.genre}</span>
                         <strong>
-                          <span className="star">★</span> {game.rating.toFixed(1)}
+                          {formatRatingLabel(game.rating)}
                         </strong>
                       </div>
                     </div>
@@ -190,7 +193,7 @@ export function ShelvesWorkspace({
             ) : (
               <div className="empty-panel">
                 <h3>This shelf is empty</h3>
-                <p>Add games from your personal collection or the full 5,346-game catalog.</p>
+                <p>Add games from your personal collection or the full catalog.</p>
                 <button
                   type="button"
                   className="outline-button"

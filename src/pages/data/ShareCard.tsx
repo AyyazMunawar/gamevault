@@ -1,10 +1,8 @@
 // Share card (Phase F) for Data & Settings: copy a library summary,
 // and opt in/out of a public profile snapshot at /u/<uid>.
 //
-// The public profile needs the Firestore rules snippet from the
-// README published in the Firebase console; until then publish
-// attempts fail with permission-denied and this card says exactly
-// that. Nothing is public by default.
+// Nothing is public by default; publishing is an explicit opt-in
+// and unpublishing removes the snapshot.
 import { Copy, Globe, Link2, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { useVault } from "../../context/VaultContext";
@@ -90,7 +88,7 @@ export function ShareCard() {
           <p className="phasef-note">
             {publicProfileEnabled
               ? "Public profile is on. Re-publish after big library changes to refresh it."
-              : "Public profile is off (default). Publishing needs the Firestore rules from the README; if they aren't published yet, you'll see an error here and nothing becomes public."}
+              : "Public profile is off (default). Publish to get a shareable link; unpublish any time to take it down."}
           </p>
         ) : (
           <p className="phasef-note">
@@ -133,6 +131,16 @@ export function ShareCard() {
                   >
                     <Link2 size={15} /> Copy profile link
                   </button>
+                  {profileUrl && (
+                    <a
+                      className="outline-button"
+                      href={profileUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <Globe size={15} /> View profile
+                    </a>
+                  )}
                   <button
                     type="button"
                     className="outline-button"

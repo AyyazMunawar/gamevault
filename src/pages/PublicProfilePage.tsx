@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import { fetchPublicProfile } from "../lib/publicProfile";
 import type { PublicProfileSnapshot } from "../utils/shareProfile";
+import { formatRatingLabel } from "../utils/analytics";
 
 type LoadState =
   | { kind: "loading" }
@@ -92,7 +93,7 @@ export function PublicProfilePage() {
             <article key={game.title} className="phasef-release-card">
               <span className="phasef-release-title">{game.title}</span>
               <span className="phasef-release-meta">
-                {game.genre} · {game.releaseYear} · ★ {game.rating.toFixed(1)} · {game.status}
+                {game.genre} · {game.releaseYear} · {formatRatingLabel(game.rating)} · {game.status}
               </span>
               {localId && (
                 <button

@@ -146,6 +146,7 @@ export function Sidebar() {
                 key={item.id}
                 type="button"
                 className={`nav-item ${isActive ? "active" : ""}`}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => navigate(item.id)}
               >
                 {isActive && (
@@ -177,6 +178,7 @@ export function Sidebar() {
           <button
             type="button"
             className={`nav-item ${activeNavId === "data" ? "active" : ""}`}
+            aria-current={activeNavId === "data" ? "page" : undefined}
             onClick={() => navigate("data")}
           >
             {activeNavId === "data" && (
@@ -205,13 +207,6 @@ export function Sidebar() {
               : `${playingCount} playing · ${completedCount} completed`}
           </p>
           <PWAInstallButton variant="sidebar" />
-          <button
-            type="button"
-            className="sidebar-footer-link"
-            onClick={() => navigate("data")}
-          >
-            Manage backups ↗
-          </button>
         </div>
       </aside>
 

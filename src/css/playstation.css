@@ -33,16 +33,6 @@
     0 10px 30px -12px rgba(0, 4, 18, 0.65);
 }
 
-[data-theme="playstation"] .nav-link.active {
-  background: linear-gradient(90deg, rgba(0, 112, 209, 0.26), rgba(0, 112, 209, 0.08));
-  color: #ffffff;
-  box-shadow: inset 0 0 0 1px rgba(71, 173, 255, 0.3);
-}
-
-[data-theme="playstation"] .nav-link.active svg {
-  color: #5cbcff;
-}
-
 /* PlayStation Primary Button — Crisp White Console CTA with Cobalt Focus Halo */
 [data-theme="playstation"] .primary-button {
   background: #f4f8ff;
@@ -70,8 +60,6 @@
 [data-theme="playstation"] .playing-feature,
 [data-theme="playstation"] .backlog-panel,
 [data-theme="playstation"] .goal-panel,
-[data-theme="playstation"] .goal-card,
-[data-theme="playstation"] .wrapped-promo-card,
 [data-theme="playstation"] .storage-stat,
 [data-theme="playstation"] .data-card,
 [data-theme="playstation"] .settings-row,
@@ -94,7 +82,6 @@
 /* Signature PS5 Dual-Ring Focus Halo on Game Covers & Cards */
 [data-theme="playstation"] .explore-cover,
 [data-theme="playstation"] .game-cover,
-[data-theme="playstation"] .recent-cover,
 [data-theme="playstation"] .collection-cover,
 [data-theme="playstation"] .featured-card {
   border: 1px solid rgba(170, 204, 255, 0.16);
@@ -105,8 +92,6 @@
 [data-theme="playstation"] .explore-card:focus-within .explore-cover,
 [data-theme="playstation"] .game-card:hover .game-cover,
 [data-theme="playstation"] .game-card:focus-visible .game-cover,
-[data-theme="playstation"] .recent-card:hover .recent-cover,
-[data-theme="playstation"] .recent-card:focus-visible .recent-cover,
 [data-theme="playstation"] .collection-card:hover .collection-cover,
 [data-theme="playstation"] .featured-card:hover,
 [data-theme="playstation"] .featured-card:focus-visible {
@@ -127,9 +112,7 @@
 }
 
 /* PS5 Progress Bars — Luminous Cobalt Shimmer */
-[data-theme="playstation"] .progress-track span,
-[data-theme="playstation"] .progress-bar-fill,
-[data-theme="playstation"] .goal-progress-fill {
+[data-theme="playstation"] .progress-track span {
   background: linear-gradient(90deg, #0070d1 0%, #47adff 100%);
   box-shadow: 0 0 14px rgba(71, 173, 255, 0.55);
 }
@@ -198,21 +181,6 @@
 [data-theme="playstation"] .detail-hero .outline-button:hover {
   border-color: rgba(255, 255, 255, 0.85);
   background: rgba(0, 112, 209, 0.35);
-}
-
-/* PlayStation Active Game Dock Strip on Overview */
-.ps-spotlight-caption {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.ps-spotlight-caption strong {
-  color: var(--text);
-  font-weight: 600;
 }
 
 /* ==========================================================================

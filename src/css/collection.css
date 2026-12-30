@@ -14,22 +14,8 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface-strong);
-  cursor: pointer;
   text-align: left;
   box-shadow: var(--shadow-sm), var(--inner-highlight);
-  transition: transform 0.18s var(--ease), border-color 0.16s ease, background 0.16s ease, box-shadow 0.2s var(--ease);
-}
-
-.collection-stat:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-card-hover), var(--inner-highlight);
-}
-
-.collection-stat.is-active {
-  border-color: var(--lime-dark);
-  background: var(--lime-wash);
-  box-shadow: var(--shadow-sm);
 }
 
 .collection-stat > span {

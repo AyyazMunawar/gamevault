@@ -127,10 +127,6 @@
   color: var(--lime);
 }
 
-.filter-tab-count {
-  opacity: 0.65;
-  font-variant-numeric: tabular-nums;
-}
 
 /* Catalog Grid */
 .explore-grid {
@@ -220,33 +216,6 @@
   background: rgba(20, 21, 18, 0.8);
 }
 
-.quick-view-trigger {
-  position: absolute;
-  z-index: 3;
-  bottom: 12px;
-  left: 12px;
-  padding: 7px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  color: #ffffff;
-  background: rgba(20, 21, 18, 0.8);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(4px);
-  transition: opacity 0.18s ease, transform 0.18s var(--ease);
-}
-
-.explore-card:hover .quick-view-trigger,
-.explore-card:focus-within .quick-view-trigger {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-}
-
 .explore-card-info {
   display: flex;
   align-items: flex-start;
@@ -312,101 +281,6 @@
   color: var(--lime);
 }
 
-/* Quick View Modal */
-.quick-view-card {
-  width: min(780px, 100%);
-  padding: 0;
-  overflow: hidden;
-}
-
-.quick-view-layout {
-  display: grid;
-  grid-template-columns: 40% 1fr;
-  min-height: 410px;
-}
-
-.quick-view-art {
-  position: relative;
-  background: #1b1d1a;
-  min-height: 360px;
-  overflow: hidden;
-}
-
-.quick-view-art > img,
-.quick-view-art > .cover-fallback,
-.quick-view-art > .cover-framed {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: center;
-}
-
-.quick-view-details {
-  position: relative;
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-}
-
-.quick-view-close {
-  position: absolute;
-  z-index: 4;
-  top: 14px;
-  right: 14px;
-}
-
-.quick-view-details h2 {
-  margin: 6px 0 12px;
-  padding-right: 40px;
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
-}
-
-.quick-view-description {
-  margin: 0 0 22px;
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.7;
-}
-
-.quick-view-meta {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 20px;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.quick-view-meta-item {
-  display: grid;
-  gap: 3px;
-}
-
-.quick-view-meta-item span {
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.quick-view-meta-item strong {
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.quick-view-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 22px;
-}
-
 @media (max-width: 1060px) {
   .explore-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -431,18 +305,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .quick-view-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .quick-view-art {
-    min-height: 0;
-    aspect-ratio: 16 / 10;
-  }
-
-  .quick-view-details {
-    padding: 22px;
-  }
 }
 
 /* Live Steam search fallback results */

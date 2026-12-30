@@ -271,7 +271,8 @@ export function TierListPage() {
           <div className="tier-toolbar">
             <div className="tier-toolbar-copy">
               <Layers size={16} aria-hidden="true" />
-              <span>Drag covers between tiers or click any cover to assign a rank.</span>
+              <span className="tier-copy-pointer">Drag covers between tiers or click any cover to assign a rank.</span>
+              <span className="tier-copy-touch">Tap a cover to assign its rank, or use the S–D buttons below.</span>
             </div>
 
             <div className="tier-toolbar-actions">
@@ -340,7 +341,8 @@ export function TierListPage() {
               <button
                 type="button"
                 className="primary-button"
-                disabled={exportingPng}
+                disabled={exportingPng || totalRankedCount === 0}
+                title={totalRankedCount === 0 ? "Rank at least one game before exporting" : undefined}
                 onClick={() => {
                   void handleExportTierPng();
                 }}
@@ -454,7 +456,7 @@ export function TierListPage() {
         }}
       />
 
-      {/* Add from 5,346 Catalog into Tier List Modal */}
+      {/* Add from catalog into Tier List Modal */}
       <CatalogTierModal
         open={catalogModalOpen}
         query={catalogQuery}

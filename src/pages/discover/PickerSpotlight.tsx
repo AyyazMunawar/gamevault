@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
-import { formatReviewLabel, formatShortStatus } from "../../utils/analytics";
+import { formatReviewLabel, formatShortStatus, formatRatingLabel } from "../../utils/analytics";
 import { displayDeveloper } from "../../utils/catalogDisplay";
 import { IMAGE_SIZES } from "../../utils/gameImages";
 import type { PickerSource } from "./pickerOptions";
@@ -53,6 +53,7 @@ export function PickerSpotlight({
               className="picker-spotlight-art"
               role="button"
               tabIndex={0}
+              aria-label={`Open ${spotlightGame.title} details`}
               onClick={() => onOpenGame(spotlightGame.id)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -74,8 +75,8 @@ export function PickerSpotlight({
             <div className="picker-spotlight-body">
               <p className="picker-match-kicker">
                 {spotlightReason ?? "Recommended next"} · {spotlightGame.genre} ·{" "}
-                <span className="tabular-nums">{spotlightGame.releaseYear}</span> · ★{" "}
-                {spotlightGame.rating.toFixed(1)}
+                <span className="tabular-nums">{spotlightGame.releaseYear}</span> ·{" "}
+                {formatRatingLabel(spotlightGame.rating)}
               </p>
               <h2>{spotlightGame.title}</h2>
               <p className="picker-spotlight-desc">{spotlightGame.description}</p>
@@ -141,6 +142,7 @@ export function PickerSpotlight({
                     className="runner-up-art"
                     role="button"
                     tabIndex={0}
+                    aria-label={`Promote ${game.title} as your pick`}
                     onClick={() => onPromotePick(game.id)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
@@ -164,7 +166,7 @@ export function PickerSpotlight({
                       <span aria-hidden="true">·</span>
                       <span>{game.genre}</span>
                       <strong>
-                        <span className="star">★</span> {game.rating.toFixed(1)}
+                        {formatRatingLabel(game.rating)}
                       </strong>
                     </div>
                     <div className="runner-up-actions">
@@ -195,7 +197,7 @@ export function PickerSpotlight({
         <h3>No games match those filters</h3>
         <p>
           {source === "backlog"
-            ? "Your backlog has no titles matching this mood/era — try switching to the full 5,346-game catalog."
+            ? "Your backlog has no titles matching this mood/era — try switching to the full catalog."
             : "Try broadening your mood, era, or minimum rating."}
         </p>
         <button

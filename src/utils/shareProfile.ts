@@ -69,10 +69,13 @@ export function buildPublicProfileSnapshot(
   const totalHours = Math.round(
     collectionGames.reduce((sum, g) => sum + (Number(g.hoursPlayed) || 0), 0)
   );
-  const averageRating = collectionGames.length
+  // Exclude unrated games (rating 0: custom / live-search) so they
+  // do not drag the catalog average down.
+  const ratedGames = collectionGames.filter((g) => Number(g.rating) > 0);
+  const averageRating = ratedGames.length
     ? (
-        collectionGames.reduce((sum, g) => sum + (Number(g.rating) || 0), 0) /
-        collectionGames.length
+        ratedGames.reduce((sum, g) => sum + Number(g.rating), 0) /
+        ratedGames.length
       ).toFixed(1)
     : "0.0";
   const topGames = [...collectionGames]

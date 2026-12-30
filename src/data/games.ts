@@ -81,14 +81,14 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     genre: "Action",
     rating: 4.9,
     reviewCount: 642000,
-    status: "playing",
-    progress: 64,
-    hoursPlayed: 82,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
     dateAdded: "",
     developer: "Rockstar Games",
     description:
       "Arthur Morgan and the Van der Linde gang are outlaws on the run across a vast and living American frontier.",
-    inCollection: true,
+    inCollection: false,
   },
   {
     id: "bioshock-infinite",
@@ -98,14 +98,14 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     genre: "Shooter",
     rating: 4.8,
     reviewCount: 148000,
-    status: "completed",
-    progress: 100,
-    hoursPlayed: 22,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
     dateAdded: "",
     developer: "Irrational Games",
     description:
       "Booker DeWitt enters the floating city of Columbia to rescue a mysterious woman from its impossible rulers.",
-    inCollection: true,
+    inCollection: false,
   },
   {
     id: "the-witcher-3",
@@ -115,14 +115,14 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     genre: "RPG",
     rating: 4.9,
     reviewCount: 785000,
-    status: "backlog",
-    progress: 28,
-    hoursPlayed: 18,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
     dateAdded: "",
     developer: "CD PROJEKT RED",
     description:
       "Become Geralt of Rivia, a professional monster hunter, and search a war-torn world for a child of prophecy.",
-    inCollection: true,
+    inCollection: false,
   },
   {
     id: "grand-theft-auto-v",
@@ -132,14 +132,14 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     genre: "Action",
     rating: 4.7,
     reviewCount: 1820000,
-    status: "completed",
-    progress: 100,
-    hoursPlayed: 45,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
     dateAdded: "",
     developer: "Rockstar Games",
     description:
       "Explore Los Santos through the intersecting stories of three very different criminals.",
-    inCollection: true,
+    inCollection: false,
   },
   {
     id: "batman-arkham-city",
@@ -149,14 +149,14 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     genre: "Action",
     rating: 4.8,
     reviewCount: 74000,
-    status: "completed",
-    progress: 100,
-    hoursPlayed: 31,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
     dateAdded: "",
     developer: "Rocksteady Studios",
     description:
       "Step into the shadows of Arkham City and become Batman in the definitive Gotham adventure.",
-    inCollection: true,
+    inCollection: false,
   },
   {
     id: "far-cry-3",
@@ -166,14 +166,14 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     genre: "Action",
     rating: 4.6,
     reviewCount: 112000,
-    status: "backlog",
-    progress: 36,
-    hoursPlayed: 8,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
     dateAdded: "",
     developer: "Ubisoft Montreal",
     description:
       "Survive a lawless tropical island where every choice shapes your fight for freedom.",
-    inCollection: true,
+    inCollection: false,
   },
   {
     id: "elden-ring",
@@ -183,14 +183,14 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     genre: "RPG",
     rating: 4.9,
     reviewCount: 765000,
-    status: "playing",
-    progress: 38,
-    hoursPlayed: 40,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
     dateAdded: "",
     developer: "FromSoftware",
     description:
       "Enter the Lands Between and seek the Elden Ring in a sprawling dark-fantasy world.",
-    inCollection: true,
+    inCollection: false,
   },
   {
     id: "hades",
@@ -200,14 +200,14 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     genre: "Action",
     rating: 4.9,
     reviewCount: 274000,
-    status: "backlog",
-    progress: 12,
-    hoursPlayed: 5,
+    status: "catalog",
+    progress: 0,
+    hoursPlayed: 0,
     dateAdded: "",
     developer: "Supergiant Games",
     description:
       "Defy the god of the dead as you hack and slash your way out of the Underworld.",
-    inCollection: true,
+    inCollection: false,
   },
   {
     id: "hollow-knight",
@@ -594,7 +594,7 @@ export function buildCatalogDescription(row: {
           : "";
   const article = /^[aeiou]/i.test(row.g) || row.g === "RPG" ? "an" : "a";
   const base = `${row.t} is ${article} ${row.g} game released in ${row.y} for PC.${studio}`;
-  if (!row.c) return base;
+  if (!row.c || !row.r) return base;
   return `${base} Rated ★ ${row.r.toFixed(1)} across ${formatCompactCount(
     row.c
   )} player reviews on Steam.`;

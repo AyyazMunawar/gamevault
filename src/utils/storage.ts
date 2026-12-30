@@ -481,7 +481,22 @@ function sanitizeCustomGame(item: Record<string, unknown>, defaultDescription: s
         ? releaseYear
         : new Date().getFullYear(),
     genre: String(item.genre || "Action"),
-    rating: Math.min(5, Math.max(0, Number(item.rating) || 4.5)),
+    // Rating 0 = not rated. Older builds invented 4.5 for custom /
+    // live-search games (which never have review data), so that exact
+    // value on those ids is migrated back to 0; a 4.5 with real
+    // review counts (a registered catalog game) is kept.
+    rating: (() => {
+      const raw = Math.min(5, Math.max(0, Number(item.rating) || 0));
+      const id = String(item.id);
+      const hasReviews =
+        Number.isFinite(Number(item.reviewCount)) &&
+        Number(item.reviewCount) > 0;
+      return raw === 4.5 &&
+        !hasReviews &&
+        (id.startsWith("custom-") || id.startsWith("steam-"))
+        ? 0
+        : raw;
+    })(),
     status: VALID_STATUSES.has(item.status as GameStatus)
       ? (item.status as GameStatus)
       : "backlog",

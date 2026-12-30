@@ -6,6 +6,7 @@ import type React from "react";
 import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface RecentGamesProps {
   recentGames: Game[];
@@ -75,6 +76,8 @@ export function RecentGames({
               key={game.id}
               className="game-card"
               tabIndex={0}
+              role="button"
+              aria-label={`Open ${game.title} details`}
               whileHover={{ y: -3 }}
               transition={{ duration: 0.18, ease: PREMIUM_EASE }}
               onMouseEnter={() => onSpotlightGame(game.id)}
@@ -98,7 +101,7 @@ export function RecentGames({
                   <span aria-hidden="true">·</span>
                   <span>{game.genre}</span>
                   <strong>
-                    <span className="star">★</span> {game.rating.toFixed(1)}
+                    {formatRatingLabel(game.rating)}
                   </strong>
                 </div>
               </div>

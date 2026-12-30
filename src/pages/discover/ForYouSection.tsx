@@ -5,6 +5,7 @@
 import { Check, Plus } from "lucide-react";
 import { GameCover } from "../../components/GameCover";
 import type { ForYouResult } from "../../utils/recommendations";
+import { formatRatingLabel } from "../../utils/analytics";
 
 interface ForYouSectionProps {
   result: ForYouResult;
@@ -73,7 +74,7 @@ export function ForYouSection({
                 <span aria-hidden="true">·</span>
                 <span>{game.genre}</span>
                 <strong>
-                  <span className="star">★</span> {game.rating.toFixed(1)}
+                  {formatRatingLabel(game.rating)}
                 </strong>
               </div>
               <p className="for-you-reason">{reasons[0]}</p>

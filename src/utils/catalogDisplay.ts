@@ -93,3 +93,19 @@ export function compareRecentlyAdded(
   if (diff === 0) diff = a.title.localeCompare(b.title);
   return newestFirst ? diff : -diff;
 }
+
+/**
+ * "Most popular" ordering: Steam review count descending (the only
+ * popularity signal the catalog snapshot carries), then rating, then
+ * title for a stable order. Games with no review data sort last.
+ */
+export function comparePopularity(
+  a: { title: string; rating: number; reviewCount?: number },
+  b: { title: string; rating: number; reviewCount?: number }
+): number {
+  return (
+    (b.reviewCount || 0) - (a.reviewCount || 0) ||
+    b.rating - a.rating ||
+    a.title.localeCompare(b.title)
+  );
+}
