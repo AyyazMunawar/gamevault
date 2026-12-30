@@ -4,6 +4,11 @@ import React, { useEffect, useRef, useState } from "react";
 export const PREMIUM_EASE = [0.16, 1, 0.3, 1] as const;
 
 let activeModalCount = 0;
+// Stack of open modal ids so only the topmost modal traps Tab/Escape
+// when dialogs are stacked (e.g. command palette over a page modal).
+const modalStack: symbol[] = [];
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function PageTransition({
   pageKey,
@@ -75,7 +80,7 @@ export function AnimatedCounter({
       : Math.round(display).toLocaleString("en-US");
 
   return (
-    <span className="tabular-nums">
+    <span className="animated-counter tabular-nums">
       {prefix}
       {formatted}
       {suffix}
@@ -148,24 +153,72 @@ export function ModalShell({
   cardClassName?: string;
   children: React.ReactNode;
 }) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     if (!open) return;
 
+    const modalId = Symbol("modal");
+    modalStack.push(modalId);
     activeModalCount += 1;
     if (activeModalCount === 1) {
       document.body.style.overflow = "hidden";
     }
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
+    // Move focus into the dialog: first focusable control, else card.
+    const focusTimer = window.setTimeout(() => {
+      const card = cardRef.current;
+      if (!card) return;
+      const first = card.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (first ?? card).focus({ preventScroll: true });
+    }, 0);
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (modalStack[modalStack.length - 1] !== modalId) return;
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const card = cardRef.current;
+      if (!card) return;
+      const focusable = Array.from(
+        card.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+      ).filter((el) => el.getClientRects().length > 0);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        card.focus({ preventScroll: true });
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !card.contains(active))) {
+        event.preventDefault();
+        last.focus({ preventScroll: true });
+      } else if (!event.shiftKey && (active === last || !card.contains(active))) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
+      }
     };
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
+      window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKeyDown);
+      const stackIndex = modalStack.indexOf(modalId);
+      if (stackIndex >= 0) modalStack.splice(stackIndex, 1);
       activeModalCount = Math.max(0, activeModalCount - 1);
       if (activeModalCount === 0) {
         document.body.style.overflow = "";
+      }
+      // Return focus to the control that opened the dialog.
+      if (previouslyFocused?.isConnected) {
+        previouslyFocused.focus({ preventScroll: true });
       }
     };
   }, [open, onClose]);
@@ -188,6 +241,8 @@ export function ModalShell({
           }}
         >
           <motion.div
+            ref={cardRef}
+            tabIndex={-1}
             className={cardClassName}
             initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}

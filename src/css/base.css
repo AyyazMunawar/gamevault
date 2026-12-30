@@ -301,20 +301,11 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-.storage-bar {
-  height: 6px;
-  border-radius: 99px;
-  background: var(--line);
-  margin: 10px 0 8px;
-  overflow: hidden;
-}
-
-.storage-bar span {
-  display: block;
-  height: 100%;
-  background: var(--lime);
-  border-radius: inherit;
-  transition: width 0.35s var(--ease);
+.sidebar-library-summary {
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .sidebar-footer p {
@@ -798,28 +789,103 @@ a {
 }
 
 /* Resilient Cover Artwork, Framed Fallbacks & Placeholders */
+/* Parent cover slots group .cover-fallback with <img> rules that set
+   display:block, which collapsed genre/initials/title into one inline
+   run ("Action H Hades"). The fallback is a stacked poster, so its
+   flex layout must win over those grouped img rules. */
 .cover-fallback {
   width: 100%;
   height: 100%;
-  padding: 18px;
-  display: flex;
+  box-sizing: border-box;
+  padding: 14px;
+  display: flex !important;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+  text-align: left;
   background: linear-gradient(145deg, #2b2e28 0%, #1c1e1a 100%);
   color: #f3f3ec;
 }
 
 .cover-fallback-genre {
-  font-size: 11px;
-  font-weight: 600;
+  flex: none;
+  overflow: hidden;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--lime);
 }
 
 .cover-fallback-title {
+  flex: none;
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.25;
+}
+
+/* Cards that already print the title next to/below the cover (tier
+   tiles overlay it) must not repeat it inside the fallback. */
+.tier-tile-trigger .cover-fallback-title,
+.related-card .cover-fallback-title,
+.explore-cover .cover-fallback-title,
+.collection-cover .cover-fallback-title,
+.game-cover .cover-fallback-title,
+.featured-card .cover-fallback-title,
+.unranked-cover-btn .cover-fallback-title,
+.journal-cover .cover-fallback-title,
+.shelf-game-cover .cover-fallback-title {
+  display: none;
+}
+
+/* Tiny thumbs: initials only, centered; genre/title would be illegible. */
+.command-thumb .cover-fallback,
+.played-stat-thumb .cover-fallback,
+.picker-result-thumb .cover-fallback,
+.review-thumb .cover-fallback,
+.steam-result-open .cover-fallback,
+.wrapped-top-cover .cover-fallback {
+  padding: 4px;
+  justify-content: center;
+}
+
+.command-thumb .cover-fallback-genre,
+.command-thumb .cover-fallback-title,
+.played-stat-thumb .cover-fallback-genre,
+.played-stat-thumb .cover-fallback-title,
+.picker-result-thumb .cover-fallback-genre,
+.picker-result-thumb .cover-fallback-title,
+.review-thumb .cover-fallback-genre,
+.review-thumb .cover-fallback-title,
+.steam-result-open .cover-fallback-genre,
+.steam-result-open .cover-fallback-title,
+.wrapped-top-cover .cover-fallback-genre,
+.wrapped-top-cover .cover-fallback-title {
+  display: none;
+}
+
+.command-thumb .cover-fallback-initials,
+.played-stat-thumb .cover-fallback-initials,
+.picker-result-thumb .cover-fallback-initials,
+.review-thumb .cover-fallback-initials,
+.steam-result-open .cover-fallback-initials,
+.wrapped-top-cover .cover-fallback-initials {
+  font-size: 14px;
+}
+
+/* AnimatedCounter inherits its value size from the wrapping <strong>;
+   label span rules must never shrink it (see > span selectors). */
+.animated-counter {
+  font: inherit;
+  color: inherit;
 }
 
 /* Studio-framed landscape artwork inside a vertical 2:3 cover slot */
@@ -1263,11 +1329,15 @@ a {
 }
 
 .cover-fallback-initials {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
   font-family: var(--font-display);
-  font-size: clamp(28px, 4vw, 44px);
+  font-size: clamp(26px, 4vw, 44px);
   font-weight: 800;
   letter-spacing: 0.04em;
-  color: rgba(243, 243, 236, 0.28);
+  color: rgba(243, 243, 236, 0.32);
   line-height: 1;
 }
 

@@ -42,13 +42,13 @@ textarea {
   }
 
   .icon-button {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
   }
 
   .icon-button.theme-trigger-btn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     gap: 0;
   }
@@ -543,5 +543,25 @@ textarea {
 
   .screenshots-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Touch targets: keep interactive controls at least 44px tall/wide. */
+@media (max-width: 760px) {
+  .quick-rank-btn {
+    height: 44px;
+    font-size: 12.5px;
+  }
+
+  .subtle-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .segmented-btn,
+  .outline-button,
+  .primary-button,
+  .text-button {
+    min-height: 44px;
   }
 }

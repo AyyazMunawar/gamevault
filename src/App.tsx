@@ -1,4 +1,4 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { MotionConfig } from "motion/react";
 import { AddGameModal } from "./components/AddGameModal";
 import { CommandPalette } from "./components/CommandPalette";
@@ -10,6 +10,7 @@ import { Sidebar } from "./components/Sidebar";
 import { Toast } from "./components/Toast";
 import { Topbar } from "./components/Topbar";
 import { VaultProvider, useVault } from "./context/VaultContext";
+import { titleForPage } from "./context/vault/routes";
 import { OverviewPage } from "./pages/OverviewPage";
 
 // Non-landing pages load on demand so first paint ships less JavaScript.
@@ -42,7 +43,15 @@ const VaultWrappedModal = lazy(() =>
 );
 
 function GameVaultShell() {
-  const { page, selectedGameId, sidebarCollapsed } = useVault();
+  const { page, selectedGameId, sidebarCollapsed, gamesById } = useVault();
+
+  useEffect(() => {
+    const gameTitle =
+      page === "details" && selectedGameId
+        ? gamesById.get(selectedGameId)?.title
+        : null;
+    document.title = titleForPage(page, gameTitle);
+  }, [page, selectedGameId, gamesById]);
   const pageKey = page === "details" ? `details-${selectedGameId || "none"}` : page;
 
   return (

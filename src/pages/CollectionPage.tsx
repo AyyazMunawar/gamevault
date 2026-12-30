@@ -154,7 +154,7 @@ export function CollectionPage() {
         <div className="section-heading">
           <div>
             <p className="section-kicker">Your library</p>
-            <h2 id="browse-collection-title">Browse collection</h2>
+            <h2 id="browse-collection-title">Browse My Collection</h2>
           </div>
           <span className="section-meta">
             {filteredGames.length} {filteredGames.length === 1 ? "game" : "games"}

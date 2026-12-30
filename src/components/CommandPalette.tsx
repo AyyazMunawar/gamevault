@@ -123,7 +123,7 @@ export function CommandPalette() {
       {
         id: "nav-tierlist",
         group: "navigation",
-        label: "Tier List & Custom Shelves",
+        label: "Tier List & Shelves",
         sublabel: "Drag-and-drop S–D rankings, PNG export, and custom shelves",
         icon: Layers,
         onSelect: () => {

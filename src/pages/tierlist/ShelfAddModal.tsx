@@ -69,7 +69,7 @@ export function ShelfAddModal({
                 className={`segmented-btn ${source === "collection" ? "active" : ""}`}
                 onClick={() => onSourceChange("collection")}
               >
-                Collection
+                My Collection
               </button>
               <button
                 type="button"

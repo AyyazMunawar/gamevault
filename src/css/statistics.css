@@ -26,7 +26,7 @@
   box-shadow: var(--shadow-sm), var(--inner-highlight);
 }
 
-.analytics-kpi span {
+.analytics-kpi > span {
   display: block;
   color: var(--muted);
   font-size: 12px;

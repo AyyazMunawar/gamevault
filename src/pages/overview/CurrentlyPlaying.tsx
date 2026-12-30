@@ -36,7 +36,7 @@ export function CurrentlyPlaying({
           <h2 id="playing-title">Currently Playing</h2>
         </div>
         <button type="button" className="text-button" onClick={onViewCollection}>
-          View collection <ArrowRight size={15} />
+          View My Collection <ArrowRight size={15} />
         </button>
       </div>
 
@@ -144,7 +144,7 @@ export function CurrentlyPlaying({
           <h3>No active sessions</h3>
           <p>Mark a game from your collection as Currently Playing to track it here.</p>
           <button type="button" className="outline-button" onClick={onViewCollection}>
-            Browse collection <ArrowRight size={15} />
+            View My Collection <ArrowRight size={15} />
           </button>
         </div>
       )}

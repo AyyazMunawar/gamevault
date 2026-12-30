@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseRoute, pathForPage } from "../src/context/vault/routes";
+import { parseRoute, pathForPage, titleForPage } from "../src/context/vault/routes";
 import type { ActivePage } from "../src/types/gamevault";
 
 describe("pathForPage / parseRoute round trips", () => {
@@ -65,5 +65,21 @@ describe("pathForPage / parseRoute round trips", () => {
   it("trailing slashes are tolerated", () => {
     expect(parseRoute("/explore/", "").page).toBe("explore");
     expect(parseRoute("/", "").page).toBe("overview");
+  });
+});
+
+describe("titleForPage", () => {
+  it("gives every static page a GameVault title", () => {
+    expect(titleForPage("overview")).toBe("GameVault — Your Gaming Universe");
+    expect(titleForPage("explore")).toBe("Explore Games · GameVault");
+    expect(titleForPage("collection")).toBe("My Collection · GameVault");
+    expect(titleForPage("tierlist")).toBe("Tier List & Shelves · GameVault");
+    expect(titleForPage("data")).toBe("Data & Settings · GameVault");
+  });
+
+  it("uses the game title on details, with a fallback", () => {
+    expect(titleForPage("details", "Hades")).toBe("Hades · GameVault");
+    expect(titleForPage("details")).toBe("Game Details · GameVault");
+    expect(titleForPage("details", null)).toBe("Game Details · GameVault");
   });
 });

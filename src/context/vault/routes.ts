@@ -84,6 +84,25 @@ export function parseRoute(pathname: string, search: string): RouteState {
   return { page: "overview", gameId: null, collectionFilter: "all", unknown: true };
 }
 
+const PAGE_TITLES: Record<Exclude<ActivePage, "details">, string> = {
+  overview: "GameVault — Your Gaming Universe",
+  explore: "Explore Games · GameVault",
+  collection: "My Collection · GameVault",
+  tierlist: "Tier List & Shelves · GameVault",
+  discover: "Play Next & Compare · GameVault",
+  journal: "Gaming Journal · GameVault",
+  statistics: "Statistics · GameVault",
+  data: "Data & Settings · GameVault",
+};
+
+/** Browser tab title for a page; game details use the game's title. */
+export function titleForPage(page: ActivePage, gameTitle?: string | null): string {
+  if (page === "details") {
+    return gameTitle ? `${gameTitle} · GameVault` : "Game Details · GameVault";
+  }
+  return PAGE_TITLES[page];
+}
+
 export function currentRoute(): RouteState {
   if (typeof window === "undefined") {
     return { page: "overview", gameId: null, collectionFilter: "all", unknown: false };

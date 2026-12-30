@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import type { ActivePage } from "../types/gamevault";
 import { PWAInstallButton } from "./PWAInstallButton";
@@ -29,6 +30,7 @@ export function Sidebar() {
     navigate,
     sidebarOpen,
     setSidebarOpen,
+    sidebarCollapsed,
     setWrappedOpen,
     collectionGames,
     journalEntries,
@@ -70,11 +72,44 @@ export function Sidebar() {
     { id: "statistics", label: "Statistics", icon: BarChart3 },
   ];
 
-  const storagePercent = Math.min(100, Math.round((collectionGames.length / 50) * 100));
+  const playingCount = collectionGames.filter(
+    (game) => game.status === "playing"
+  ).length;
+  const completedCount = collectionGames.filter(
+    (game) => game.status === "completed"
+  ).length;
+
+  // A translated-off-canvas sidebar must not stay keyboard/screen-reader
+  // reachable: inert + aria-hidden whenever it is visually hidden
+  // (mobile drawer closed, or desktop rail collapsed).
+  const [isMobile, setIsMobile] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 760px)").matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 760px)");
+    const onChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  const sidebarHidden = isMobile ? !sidebarOpen : sidebarCollapsed;
+  const sidebarRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = sidebarRef.current as
+      | (HTMLElement & { inert: boolean })
+      | null;
+    if (el) el.inert = sidebarHidden;
+  }, [sidebarHidden]);
 
   return (
     <>
-      <aside className={`sidebar ${sidebarOpen ? "open" : ""}`} aria-label="Primary sidebar">
+      <aside
+        ref={sidebarRef}
+        className={`sidebar ${sidebarOpen ? "open" : ""}`}
+        aria-label="Primary sidebar"
+        aria-hidden={sidebarHidden || undefined}
+      >
         <div className="brand-header">
           <button
             type="button"
@@ -158,25 +193,16 @@ export function Sidebar() {
 
         <div className="sidebar-footer">
           <div className="storage-head">
-            <span>Library capacity</span>
-            <strong>{storagePercent}%</strong>
+            <span>Your library</span>
+            <strong>
+              {collectionGames.length}{" "}
+              {collectionGames.length === 1 ? "game" : "games"}
+            </strong>
           </div>
-          <div
-            className="storage-bar"
-            role="progressbar"
-            aria-valuenow={storagePercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <motion.span
-              initial={false}
-              animate={{ width: `${storagePercent}%` }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            />
-          </div>
-          <p>
-            {collectionGames.length} {collectionGames.length === 1 ? "game" : "games"} in your
-            collection
+          <p className="sidebar-library-summary">
+            {collectionGames.length === 0
+              ? "Explore the catalog to add your first game."
+              : `${playingCount} playing · ${completedCount} completed`}
           </p>
           <PWAInstallButton variant="sidebar" />
           <button

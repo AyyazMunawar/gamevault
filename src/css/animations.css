@@ -337,27 +337,40 @@
 
 .spotlight-switcher {
   display: flex;
-  gap: 8px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
+/* 44px touch target; the visible 4px bar is the ::after. */
 .spotlight-dot {
-  width: 34px;
-  height: 4px;
+  position: relative;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
+  background: transparent;
+}
+
+.spotlight-dot::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 50%;
+  height: 4px;
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-50%);
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.spotlight-dot:hover {
+.spotlight-dot:hover::after {
   background: rgba(255, 255, 255, 0.55);
 }
 
-.spotlight-dot.active {
+.spotlight-dot.active::after {
   background: var(--lime);
-  transform: scaleY(1.25);
+  transform: translateY(-50%) scaleY(1.25);
 }
 
 /* Explore Pagination Bar */

@@ -199,7 +199,7 @@ export function TierListPage() {
           <p className="eyebrow">
             <span>Curate &amp; rank</span>
             <span aria-hidden="true">·</span>
-            <span>{totalRankedCount} ranked · {shelves.length} shelves</span>
+            <span>{totalRankedCount} ranked · {shelves.length} {shelves.length === 1 ? "shelf" : "shelves"}</span>
           </p>
           <h1 id="tierlist-title" className="page-title">
             Tier List &amp; <em>Shelves.</em>
@@ -380,7 +380,7 @@ export function TierListPage() {
       )}
 
       <footer className="page-footer">
-        <span>GameVault · Tier Lists &amp; Custom Shelves</span>
+        <span>GameVault · Tier List &amp; Shelves</span>
         <span>Saved locally &amp; included in JSON backups</span>
       </footer>
 

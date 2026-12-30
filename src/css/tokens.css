@@ -8,25 +8,25 @@
   --surface: #fbfbf8;
   --surface-strong: #ffffff;
   --text: #1c1d1b;
-  --muted: #6d7068;
+  --muted: #5f6259;
   --muted-strong: #4d5048;
   --line: #e3e4dd;
   --line-strong: #cfd2c7;
 
   /* Brand Accent (10% budget) */
   --lime: #b7d44b;
-  --lime-dark: #6f8618;
+  --lime-dark: #576b10;
   --lime-ink: #323c0e;
   --lime-wash: #edf3ce;
 
   /* Semantic Status Accents */
-  --amber: #b47028;
+  --amber: #96590f;
   --amber-wash: #f6ebd9;
-  --teal: #347787;
+  --teal: #27616f;
   --teal-wash: #e1eff2;
   --violet: #6d588e;
   --violet-wash: #ece7f4;
-  --crimson: #b2524f;
+  --crimson: #9c403d;
   --crimson-wash: #f7e6e5;
 
   /* Typography */
