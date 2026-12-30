@@ -4,21 +4,15 @@
 
 A personal gaming library web app: browse a 5,300+ game Steam catalog, build your collection, track progress and hours, rank games in tier lists, keep a gaming journal, and see statistics — offline-ready as an installable PWA, with optional Google sign-in and cloud sync across devices.
 
-<!--
-Screenshots live in docs/screenshots/ (overview.jpg, explore.jpg,
-collection.jpg, tierlist.jpg, details.jpg). Once those files are in the
-repository, uncomment this block to show them:
-
 ## Screenshots
 
 | Overview | Explore |
 | --- | --- |
-| ![Overview](docs/screenshots/overview.jpg) | ![Explore](docs/screenshots/explore.jpg) |
+| ![Overview](https://gamevault-liard.vercel.app/screenshots/overview.jpg) | ![Explore](https://gamevault-liard.vercel.app/screenshots/explore.jpg) |
 | **Collection** | **Tier list** |
-| ![Collection](docs/screenshots/collection.jpg) | ![Tier list](docs/screenshots/tierlist.jpg) |
+| ![Collection](https://gamevault-liard.vercel.app/screenshots/collection.jpg) | ![Tier list](https://gamevault-liard.vercel.app/screenshots/tierlist.jpg) |
 
-![Game details](docs/screenshots/details.jpg)
--->
+![Game details](https://gamevault-liard.vercel.app/screenshots/details.jpg)
 
 ## Features
 

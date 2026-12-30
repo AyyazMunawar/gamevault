@@ -23,8 +23,8 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "lint": "tsc --noEmit",
     "preview": "vite preview",
-    "predev": "node scripts/ensure-icons.mjs",
-    "prebuild": "node scripts/ensure-icons.mjs",
+    "predev": "node scripts/ensure-icons.mjs && node scripts/ensure-screenshots.mjs",
+    "prebuild": "node scripts/ensure-icons.mjs && node scripts/ensure-screenshots.mjs",
     "test": "vitest run"
   },
   "type": "module",
