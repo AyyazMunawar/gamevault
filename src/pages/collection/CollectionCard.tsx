@@ -1,0 +1,133 @@
+// One collection game card (grid and list layouts share this markup).
+import { Heart, Pencil } from "lucide-react";
+import { motion } from "motion/react";
+import type React from "react";
+import { GameCover } from "../../components/GameCover";
+import { PREMIUM_EASE } from "../../components/MotionPrimitives";
+import type { Game } from "../../types/gamevault";
+import { formatShortStatus } from "../../utils/analytics";
+
+interface CollectionCardProps {
+  game: Game;
+  isFavorite: boolean;
+  viewMode: "grid" | "list";
+  onOpen: (gameId: string) => void;
+  onKeyDown: (event: React.KeyboardEvent, gameId: string) => void;
+  onToggleFavorite: (gameId: string) => void;
+  onManage: (game: Game) => void;
+}
+
+export function CollectionCard({
+  game,
+  isFavorite,
+  viewMode,
+  onOpen,
+  onKeyDown,
+  onToggleFavorite,
+  onManage,
+}: CollectionCardProps) {
+  return (
+  <motion.article
+    
+    layout
+    className="collection-card"
+    tabIndex={0}
+    whileHover={{ y: viewMode === "grid" ? -3 : -1 }}
+    transition={{ duration: 0.18, ease: PREMIUM_EASE }}
+    onClick={() => onOpen(game.id)}
+    onKeyDown={(event) => onKeyDown(event, game.id)}
+  >
+    <div className="collection-cover">
+      <GameCover
+        src={game.cover}
+        fallbackSrc={game.headerImage}
+        alt={`${game.title} artwork`}
+        title={game.title}
+        genre={game.genre}
+      />
+      <span className="collection-status-label">
+        {formatShortStatus(game.status)}
+      </span>
+      <motion.button
+        type="button"
+        whileTap={{ scale: 0.85 }}
+        className={`favorite-button ${isFavorite ? "is-favorite" : ""}`}
+        onClick={(event) => {
+          event.stopPropagation();
+          onToggleFavorite(game.id);
+        }}
+        aria-label={
+          isFavorite
+            ? `Remove ${game.title} from favorites`
+            : `Add ${game.title} to favorites`
+        }
+      >
+        <Heart size={14} fill={isFavorite ? "currentColor" : "none"} />
+      </motion.button>
+    </div>
+
+    <div className="collection-info">
+      <div className="collection-info-text">
+        <h3>{game.title}</h3>
+        <div className="collection-meta">
+          <span>{game.releaseYear}</span>
+          <span aria-hidden="true">·</span>
+          <span>{game.genre}</span>
+          <span aria-hidden="true">·</span>
+          <strong>★ {game.rating.toFixed(1)}</strong>
+        </div>
+        {viewMode === "grid" && (
+          <div className="collection-progress">
+            <span style={{ width: `${game.progress || 0}%` }} />
+          </div>
+        )}
+      </div>
+
+      {viewMode === "grid" && (
+        <button
+          type="button"
+          className="subtle-icon-btn"
+          onClick={(event) => {
+            event.stopPropagation();
+            onManage(game);
+          }}
+          aria-label={`Manage ${game.title}`}
+          title="Edit progress & notes"
+        >
+          <Pencil size={14} />
+        </button>
+      )}
+    </div>
+
+    {viewMode === "list" && (
+      <>
+        <div className="list-detail">
+          <span>Status</span>
+          <strong>{formatShortStatus(game.status)}</strong>
+        </div>
+        <div className="list-detail list-detail-secondary">
+          <span>Progress</span>
+          <strong>
+            {game.progress || 0}% · {game.hoursPlayed || 0}h
+          </strong>
+          <div className="collection-progress">
+            <span style={{ width: `${game.progress || 0}%` }} />
+          </div>
+        </div>
+        <button
+          type="button"
+          className="subtle-icon-btn"
+          onClick={(event) => {
+            event.stopPropagation();
+            onManage(game);
+          }}
+          aria-label={`Manage ${game.title}`}
+          title="Edit progress & notes"
+        >
+          <Pencil size={14} />
+        </button>
+      </>
+    )}
+  </motion.article>
+  );
+}

@@ -1,0 +1,126 @@
+// "Add games to shelf" picker modal (collection or full catalog scope).
+import { Check, Search, X } from "lucide-react";
+import { GameCover } from "../../components/GameCover";
+import { ModalShell } from "../../components/MotionPrimitives";
+import type { CustomShelf, Game } from "../../types/gamevault";
+
+interface ShelfAddModalProps {
+  open: boolean;
+  activeShelf: CustomShelf | null;
+  query: string;
+  onQueryChange: (value: string) => void;
+  source: "collection" | "catalog";
+  onSourceChange: (source: "collection" | "catalog") => void;
+  matches: Game[];
+  onToggleGame: (shelfId: string, gameId: string) => void;
+  onClose: () => void;
+}
+
+export function ShelfAddModal({
+  open,
+  activeShelf,
+  query,
+  onQueryChange,
+  source,
+  onSourceChange,
+  matches,
+  onToggleGame,
+  onClose,
+}: ShelfAddModalProps) {
+  return (
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      labelledBy="shelfAddTitle"
+      cardClassName="modal-card modal-card-wide"
+    >
+      {activeShelf && (
+        <>
+          <div className="modal-heading">
+            <div>
+              <p className="section-kicker">Curate shelf</p>
+              <h2 id="shelfAddTitle">Add games to &ldquo;{activeShelf.name}&rdquo;</h2>
+            </div>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={onClose}
+              aria-label="Close shelf picker"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className="tier-picker-controls">
+            <div className="tier-picker-search">
+              <Search size={15} className="search-icon" aria-hidden="true" />
+              <input
+                type="search"
+                autoFocus
+                value={query}
+                onChange={(event) => onQueryChange(event.target.value)}
+                placeholder="Search games to toggle..."
+              />
+            </div>
+
+            <div className="segmented-control" role="group" aria-label="Search scope">
+              <button
+                type="button"
+                className={`segmented-btn ${source === "collection" ? "active" : ""}`}
+                onClick={() => onSourceChange("collection")}
+              >
+                Collection
+              </button>
+              <button
+                type="button"
+                className={`segmented-btn ${source === "catalog" ? "active" : ""}`}
+                onClick={() => onSourceChange("catalog")}
+              >
+                All 5,346
+              </button>
+            </div>
+          </div>
+
+          <div className="picker-results-list">
+            {matches.map((game) => {
+              const isAdded = activeShelf.gameIds.includes(game.id);
+              return (
+                <button
+                  key={game.id}
+                  type="button"
+                  className="picker-result-row"
+                  onClick={() => onToggleGame(activeShelf.id, game.id)}
+                >
+                  <span className="picker-result-thumb">
+                    <GameCover
+                      src={game.cover}
+                      fallbackSrc={game.headerImage}
+                      alt={game.title}
+                      title={game.title}
+                      genre={game.genre}
+                    />
+                  </span>
+                  <span className="picker-result-copy">
+                    <strong>{game.title}</strong>
+                    <span>
+                      {game.genre} · {game.releaseYear} · ★ {game.rating.toFixed(1)}
+                    </span>
+                  </span>
+                  <span className={`picker-result-badge ${isAdded ? "is-assigned" : ""}`}>
+                    {isAdded ? (
+                      <>
+                        <Check size={12} /> In shelf
+                      </>
+                    ) : (
+                      "Add"
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </ModalShell>
+  );
+}

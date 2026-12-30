@@ -1,0 +1,122 @@
+// Shared types for the vault context: the public useVault() value shape
+// (unchanged from the original monolithic VaultContext) plus the small
+// helper types the internal hooks use to receive shared state explicitly.
+import type { Dispatch, SetStateAction } from "react";
+import type {
+  ActivePage,
+  CustomShelf,
+  Game,
+  GameMilestone,
+  GameStatus,
+  GameVaultBackupSnapshot,
+  GameVaultDataPayload,
+  JournalEntry,
+  NewGameInput,
+  ThemeMode,
+  TierListState,
+  TierRank,
+  YearlyGoal,
+} from "../../types/gamevault";
+
+export interface ToastState {
+  message: string;
+  isError: boolean;
+  visible: boolean;
+}
+
+/** Setter for the single persisted vault payload owned by VaultProvider. */
+export type SetVaultData = Dispatch<SetStateAction<GameVaultDataPayload>>;
+
+/** Signature of the toast helper shared by the action hooks. */
+export type ShowToast = (message: string, isError?: boolean) => void;
+
+export interface VaultContextValue {
+  page: ActivePage;
+  selectedGameId: string | null;
+  previousPage: ActivePage;
+  collectionFilter: "all" | Exclude<GameStatus, "catalog">;
+  setCollectionFilter: (filter: "all" | Exclude<GameStatus, "catalog">) => void;
+  navigate: (nextPage: ActivePage, gameId?: string) => void;
+  openCollectionWithFilter: (filter: "all" | Exclude<GameStatus, "catalog">) => void;
+  openGameDetails: (gameId: string) => void;
+  openJournalForGame: (gameId: string) => void;
+  draftJournalGameId: string | null;
+  clearDraftJournalGameId: () => void;
+  discoverTab: "picker" | "compare";
+  setDiscoverTab: (tab: "picker" | "compare") => void;
+  comparePair: [string, string];
+  setComparePair: Dispatch<SetStateAction<[string, string]>>;
+  openCompareWithGame: (gameId: string) => void;
+  wrappedOpen: boolean;
+  setWrappedOpen: (open: boolean) => void;
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (collapsed: boolean) => void;
+  toggleSidebar: () => void;
+  addGameOpen: boolean;
+  setAddGameOpen: (open: boolean) => void;
+  commandOpen: boolean;
+  setCommandOpen: (open: boolean) => void;
+  overviewSearch: string;
+  setOverviewSearch: (q: string) => void;
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
+  toggleTheme: () => void;
+  vaultData: GameVaultDataPayload;
+  /** True once the full catalog chunk has loaded and merged in. */
+  catalogReady: boolean;
+  /** Resolve with catalog games, loading the chunk first if needed. */
+  ensureCatalogLoaded: () => Promise<Game[]>;
+  allGames: Game[];
+  gamesById: Map<string, Game>;
+  searchIndex: Map<string, string>;
+  collectionGames: Game[];
+  favoriteIds: Set<string>;
+  notesByGame: Record<string, string>;
+  journalEntries: JournalEntry[];
+  tierList: TierListState;
+  shelves: CustomShelf[];
+  milestonesByGame: Record<string, GameMilestone[]>;
+  yearlyGoal: YearlyGoal;
+  safetyBackup: GameVaultBackupSnapshot | null;
+  toast: ToastState;
+  showToast: (message: string, isError?: boolean) => void;
+  addToCollection: (gameId: string) => void;
+  removeFromCollection: (gameId: string) => void;
+  toggleCollection: (gameId: string) => void;
+  toggleFavorite: (gameId: string) => void;
+  updateGameRecord: (
+    gameId: string,
+    patch: {
+      status?: Exclude<GameStatus, "catalog">;
+      progress?: number;
+      hoursPlayed?: number;
+      notes?: string;
+    },
+    silent?: boolean
+  ) => void;
+  logSessionProgress: (gameId: string) => void;
+  addCustomGame: (input: NewGameInput) => Game;
+  saveJournalEntry: (entry: Omit<JournalEntry, "id">, existingId?: string | null) => void;
+  deleteJournalEntry: (entryId: string) => void;
+  assignGameToTier: (
+    gameId: string,
+    targetTier: TierRank | "unranked",
+    targetIndex?: number
+  ) => void;
+  resetTierList: () => void;
+  createShelf: (name: string, description: string) => CustomShelf;
+  updateShelf: (shelfId: string, patch: { name?: string; description?: string }) => void;
+  deleteShelf: (shelfId: string) => void;
+  toggleGameInShelf: (shelfId: string, gameId: string) => void;
+  addGameMilestone: (gameId: string, label: string) => void;
+  toggleGameMilestone: (gameId: string, milestoneId: string) => void;
+  deleteGameMilestone: (gameId: string, milestoneId: string) => void;
+  applyDefaultMilestones: (gameId: string) => void;
+  syncProgressFromMilestones: (gameId: string) => void;
+  setYearlyGoalTarget: (target: number) => void;
+  getSnapshot: () => GameVaultBackupSnapshot;
+  importBackupData: (incoming: GameVaultDataPayload, mode: "merge" | "replace") => void;
+  restoreSafetyBackup: () => void;
+}

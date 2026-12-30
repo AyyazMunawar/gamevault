@@ -1,38 +1,14 @@
-import {
-  ArrowRight,
-  Heart,
-  LayoutGrid,
-  List,
-  Pencil,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowRight, Plus } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
-import { GameCover } from "../components/GameCover";
-import {
-  AnimatedCounter,
-  ModalShell,
-  PREMIUM_EASE,
-  StaggerGroup,
-  StaggerItem,
-} from "../components/MotionPrimitives";
 import { useVault } from "../context/VaultContext";
 import type { Game, GameStatus } from "../types/gamevault";
-import { formatShortStatus, getCollectionAnalytics } from "../utils/analytics";
-
-type CategoryFilter = "all" | Exclude<GameStatus, "catalog">;
-type SortKey = "recent" | "az" | "za" | "rating" | "release";
-
-const STATUS_TABS: { key: CategoryFilter; label: string }[] = [
-  { key: "all", label: "All Games" },
-  { key: "playing", label: "Currently Playing" },
-  { key: "completed", label: "Completed" },
-  { key: "backlog", label: "Want to Play" },
-  { key: "on-hold", label: "On Hold" },
-  { key: "dropped", label: "Dropped" },
-];
+import { getCollectionAnalytics } from "../utils/analytics";
+import { CollectionCard } from "./collection/CollectionCard";
+import type { SortKey } from "./collection/collectionFilters";
+import { CollectionStats } from "./collection/CollectionStats";
+import { CollectionSummary } from "./collection/CollectionSummary";
+import { CollectionToolbar } from "./collection/CollectionToolbar";
+import { ManageGameModal } from "./collection/ManageGameModal";
 
 export function CollectionPage() {
   const {
@@ -144,51 +120,6 @@ export function CollectionPage() {
     }
   };
 
-  const statCards: {
-    key: CategoryFilter;
-    label: string;
-    value: number;
-    note: string;
-    tone: string;
-  }[] = [
-    { key: "all", label: "Total Games", value: analytics.total, note: "In your library", tone: "" },
-    {
-      key: "playing",
-      label: "Currently Playing",
-      value: analytics.playing,
-      note: "Active sessions",
-      tone: "playing",
-    },
-    {
-      key: "completed",
-      label: "Completed",
-      value: analytics.completed,
-      note: "Finished games",
-      tone: "completed",
-    },
-    {
-      key: "backlog",
-      label: "Want to Play",
-      value: analytics.backlog,
-      note: "Waiting for you",
-      tone: "backlog",
-    },
-    {
-      key: "on-hold",
-      label: "On Hold",
-      value: analytics.onHold,
-      note: "Paused for later",
-      tone: "hold",
-    },
-    {
-      key: "dropped",
-      label: "Dropped",
-      value: analytics.dropped,
-      note: "Not continuing",
-      tone: "dropped",
-    },
-  ];
-
   return (
     <section className="page-content" aria-labelledby="collection-title">
       <div className="page-header-row">
@@ -215,25 +146,8 @@ export function CollectionPage() {
           <Plus size={16} className="accent-icon" /> Explore games
         </button>
       </div>
-
       {/* 6 Status KPI Cards */}
-      <StaggerGroup className="collection-stats-grid">
-        {statCards.map((card) => (
-          <StaggerItem key={card.key}>
-            <button
-              type="button"
-              className={`collection-stat full-width-btn ${card.tone} ${category === card.key ? "is-active" : ""}`}
-              onClick={() => setCategory(card.key)}
-            >
-              <span>{card.label}</span>
-              <strong>
-                <AnimatedCounter value={card.value} />
-              </strong>
-              <small>{card.note}</small>
-            </button>
-          </StaggerItem>
-        ))}
-      </StaggerGroup>
+      <CollectionStats analytics={analytics} category={category} onSelectCategory={setCategory} />
 
       {/* Browse Collection */}
       <section className="section-block" aria-labelledby="browse-collection-title">
@@ -247,235 +161,39 @@ export function CollectionPage() {
           </span>
         </div>
 
-        <div className="filter-tab-bar" role="tablist" aria-label="Filter by status">
-          {STATUS_TABS.map((tab) => {
-            const isActive = category === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`filter-tab ${isActive ? "active" : ""}`}
-                onClick={() => setCategory(tab.key)}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="collectionStatusPill"
-                    className="filter-tab-pill"
-                    transition={{ type: "spring", stiffness: 450, damping: 34 }}
-                  />
-                )}
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="collection-toolbar">
-          <div className="collection-search">
-            <Search className="search-icon" size={16} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search your collection..."
-              aria-label="Search your collection"
-            />
-            {query && (
-              <button
-                type="button"
-                className="clear-input-btn"
-                onClick={() => setQuery("")}
-                aria-label="Clear collection search"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          <div className="collection-filters">
-            <select
-              value={genre}
-              onChange={(event) => setGenre(event.target.value)}
-              aria-label="Filter by genre"
-            >
-              <option value="all">All genres</option>
-              {availableGenres.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-
-            {shelves.length > 0 && (
-              <select
-                value={shelfFilter}
-                onChange={(event) => setShelfFilter(event.target.value)}
-                aria-label="Filter by custom shelf"
-              >
-                <option value="all">All shelves</option>
-                {shelves.map((shelf) => (
-                  <option key={shelf.id} value={shelf.id}>
-                    {shelf.name}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            <select
-              value={minRating}
-              onChange={(event) => setMinRating(Number(event.target.value))}
-              aria-label="Filter by rating"
-            >
-              <option value={0}>Any rating</option>
-              <option value={4}>4.0+ rating</option>
-              <option value={4.5}>4.5+ rating</option>
-              <option value={4.8}>4.8+ rating</option>
-            </select>
-
-            <select
-              value={sort}
-              onChange={(event) => setSort(event.target.value as SortKey)}
-              aria-label="Sort collection"
-            >
-              <option value="recent">Recently added</option>
-              <option value="az">Alphabetical A–Z</option>
-              <option value="za">Alphabetical Z–A</option>
-              <option value="rating">Highest rated</option>
-              <option value="release">Newest release</option>
-            </select>
-
-            <div className="view-toggle" role="group" aria-label="Display mode">
-              <button
-                type="button"
-                className={`view-button ${viewMode === "grid" ? "active" : ""}`}
-                onClick={() => setViewMode("grid")}
-                aria-label="Grid view"
-              >
-                <LayoutGrid size={15} />
-              </button>
-              <button
-                type="button"
-                className={`view-button ${viewMode === "list" ? "active" : ""}`}
-                onClick={() => setViewMode("list")}
-                aria-label="List view"
-              >
-                <List size={15} />
-              </button>
-            </div>
-          </div>
-        </div>
+        <CollectionToolbar
+          category={category}
+          onCategoryChange={setCategory}
+          query={query}
+          onQueryChange={setQuery}
+          genre={genre}
+          onGenreChange={setGenre}
+          availableGenres={availableGenres}
+          shelves={shelves}
+          shelfFilter={shelfFilter}
+          onShelfFilterChange={setShelfFilter}
+          minRating={minRating}
+          onMinRatingChange={setMinRating}
+          sort={sort}
+          onSortChange={setSort}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+        />
 
         {filteredGames.length > 0 ? (
           <div className={`collection-grid ${viewMode === "list" ? "collection-list" : ""}`}>
-            {filteredGames.map((game) => {
-              const isFavorite = favoriteIds.has(game.id);
-              return (
-                <motion.article
-                  key={game.id}
-                  layout
-                  className="collection-card"
-                  tabIndex={0}
-                  whileHover={{ y: viewMode === "grid" ? -3 : -1 }}
-                  transition={{ duration: 0.18, ease: PREMIUM_EASE }}
-                  onClick={() => openGameDetails(game.id)}
-                  onKeyDown={(event) => handleCardKeyDown(event, game.id)}
-                >
-                  <div className="collection-cover">
-                    <GameCover
-                      src={game.cover}
-                      fallbackSrc={game.headerImage}
-                      alt={`${game.title} artwork`}
-                      title={game.title}
-                      genre={game.genre}
-                    />
-                    <span className="collection-status-label">
-                      {formatShortStatus(game.status)}
-                    </span>
-                    <motion.button
-                      type="button"
-                      whileTap={{ scale: 0.85 }}
-                      className={`favorite-button ${isFavorite ? "is-favorite" : ""}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        toggleFavorite(game.id);
-                      }}
-                      aria-label={
-                        isFavorite
-                          ? `Remove ${game.title} from favorites`
-                          : `Add ${game.title} to favorites`
-                      }
-                    >
-                      <Heart size={14} fill={isFavorite ? "currentColor" : "none"} />
-                    </motion.button>
-                  </div>
-
-                  <div className="collection-info">
-                    <div className="collection-info-text">
-                      <h3>{game.title}</h3>
-                      <div className="collection-meta">
-                        <span>{game.releaseYear}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{game.genre}</span>
-                        <span aria-hidden="true">·</span>
-                        <strong>★ {game.rating.toFixed(1)}</strong>
-                      </div>
-                      {viewMode === "grid" && (
-                        <div className="collection-progress">
-                          <span style={{ width: `${game.progress || 0}%` }} />
-                        </div>
-                      )}
-                    </div>
-
-                    {viewMode === "grid" && (
-                      <button
-                        type="button"
-                        className="subtle-icon-btn"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          openManage(game);
-                        }}
-                        aria-label={`Manage ${game.title}`}
-                        title="Edit progress & notes"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                    )}
-                  </div>
-
-                  {viewMode === "list" && (
-                    <>
-                      <div className="list-detail">
-                        <span>Status</span>
-                        <strong>{formatShortStatus(game.status)}</strong>
-                      </div>
-                      <div className="list-detail list-detail-secondary">
-                        <span>Progress</span>
-                        <strong>
-                          {game.progress || 0}% · {game.hoursPlayed || 0}h
-                        </strong>
-                        <div className="collection-progress">
-                          <span style={{ width: `${game.progress || 0}%` }} />
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        className="subtle-icon-btn"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          openManage(game);
-                        }}
-                        aria-label={`Manage ${game.title}`}
-                        title="Edit progress & notes"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                    </>
-                  )}
-                </motion.article>
-              );
-            })}
+            {filteredGames.map((game) => (
+              <CollectionCard
+                key={game.id}
+                game={game}
+                isFavorite={favoriteIds.has(game.id)}
+                viewMode={viewMode}
+                onOpen={openGameDetails}
+                onKeyDown={handleCardKeyDown}
+                onToggleFavorite={toggleFavorite}
+                onManage={openManage}
+              />
+            ))}
           </div>
         ) : (
           <div className="empty-panel">
@@ -517,98 +235,16 @@ export function CollectionPage() {
       </section>
 
       {/* Collection Statistics Summary */}
-      <section className="collection-summary-section" aria-labelledby="collection-stats-title">
-        <div className="section-heading">
-          <div>
-            <p className="section-kicker">A little perspective</p>
-            <h2 id="collection-stats-title">Collection snapshot</h2>
-          </div>
-          <button
-            type="button"
-            className="text-button"
-            onClick={() => navigate("statistics")}
-          >
-            Full statistics <ArrowRight size={15} />
-          </button>
-        </div>
-
-        <div className="statistics-layout">
-          <div className="stat-breakdown">
-            <div className="breakdown-item">
-              <span>Total hours</span>
-              <strong>
-                <AnimatedCounter value={analytics.totalHours} suffix="h" />
-              </strong>
-              <small>Across your library</small>
-            </div>
-            <div className="breakdown-item">
-              <span>Completion</span>
-              <strong>
-                <AnimatedCounter value={analytics.averageProgress} suffix="%" />
-              </strong>
-              <small>Average progress</small>
-            </div>
-            <div className="breakdown-item">
-              <span>Remaining</span>
-              <strong>
-                <AnimatedCounter value={analytics.remaining} />
-              </strong>
-              <small>Games to revisit</small>
-            </div>
-          </div>
-
-          <div className="favorite-genres">
-            <p className="mini-label">Favorite genres</p>
-            {analytics.favoriteGenres.length > 0 ? (
-              analytics.favoriteGenres.slice(0, 3).map(([itemGenre, count]) => (
-                <button
-                  key={itemGenre}
-                  type="button"
-                  className="genre-stat genre-stat-btn"
-                  onClick={() => {
-                    setCategory("all");
-                    setGenre(itemGenre);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
-                >
-                  <span>{itemGenre}</span>
-                  <b>{count}</b>
-                </button>
-              ))
-            ) : (
-              <p className="empty-small">No genre data yet.</p>
-            )}
-          </div>
-
-          <div className="most-played">
-            <p className="mini-label">Most played</p>
-            {analytics.mostPlayed.length > 0 ? (
-              analytics.mostPlayed.slice(0, 3).map((game) => (
-                <button
-                  key={game.id}
-                  type="button"
-                  className="played-stat"
-                  onClick={() => openGameDetails(game.id)}
-                >
-                  <span className="played-stat-thumb">
-                    <GameCover
-                      src={game.cover}
-                      fallbackSrc={game.headerImage}
-                      alt={`${game.title} artwork`}
-                      title={game.title}
-                      genre={game.genre}
-                    />
-                  </span>
-                  <span>{game.title}</span>
-                  <strong>{game.hoursPlayed}h</strong>
-                </button>
-              ))
-            ) : (
-              <p className="empty-small">No play history yet.</p>
-            )}
-          </div>
-        </div>
-      </section>
+      <CollectionSummary
+        analytics={analytics}
+        onNavigateStatistics={() => navigate("statistics")}
+        onGenreClick={(itemGenre) => {
+          setCategory("all");
+          setGenre(itemGenre);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onOpenGame={openGameDetails}
+      />
 
       <footer className="page-footer">
         <span>GameVault · Your collection, your story.</span>
@@ -616,117 +252,31 @@ export function CollectionPage() {
       </footer>
 
       {/* Animated Manage Game Modal */}
-      <ModalShell
-        open={Boolean(managedGame)}
+      <ManageGameModal
+        game={managedGame}
+        status={editStatus}
+        onStatusChange={(nextStatus) => {
+          setEditStatus(nextStatus);
+          if (nextStatus === "completed") setEditProgress(100);
+        }}
+        progress={editProgress}
+        onProgressChange={(val) => {
+          setEditProgress(val);
+          if (val === 100 && editStatus !== "completed") {
+            setEditStatus("completed");
+          }
+        }}
+        hours={editHours}
+        onHoursChange={setEditHours}
+        notes={editNotes}
+        onNotesChange={setEditNotes}
         onClose={() => setManagedGame(null)}
-        labelledBy="manageGameTitle"
-      >
-        {managedGame && (
-          <>
-            <div className="modal-heading">
-              <div>
-                <p className="section-kicker">Collection update</p>
-                <h2 id="manageGameTitle">{managedGame.title}</h2>
-              </div>
-              <button
-                type="button"
-                className="icon-button"
-                onClick={() => setManagedGame(null)}
-                aria-label="Close game management"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveManage}>
-              <label className="form-field">
-                Status
-                <select
-                  value={editStatus}
-                  onChange={(event) => {
-                    const nextStatus = event.target.value as Exclude<GameStatus, "catalog">;
-                    setEditStatus(nextStatus);
-                    if (nextStatus === "completed") setEditProgress(100);
-                  }}
-                >
-                  <option value="playing">Currently playing</option>
-                  <option value="completed">Completed</option>
-                  <option value="backlog">Want to play</option>
-                  <option value="on-hold">On hold</option>
-                  <option value="dropped">Dropped</option>
-                </select>
-              </label>
-
-              <label className="form-field">
-                <div className="form-field-header">
-                  <span>Completion</span>
-                  <output className="mono-num">{editProgress}%</output>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={editProgress}
-                  onChange={(event) => {
-                    const val = Number(event.target.value);
-                    setEditProgress(val);
-                    if (val === 100 && editStatus !== "completed") {
-                      setEditStatus("completed");
-                    }
-                  }}
-                />
-              </label>
-
-              <label className="form-field">
-                Hours played
-                <input
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={editHours}
-                  onChange={(event) => setEditHours(event.target.value)}
-                />
-              </label>
-
-              <label className="form-field">
-                Personal notes
-                <textarea
-                  rows={5}
-                  value={editNotes}
-                  onChange={(event) => setEditNotes(event.target.value)}
-                  placeholder="Leave a note for your future self..."
-                />
-              </label>
-
-              <div className="modal-actions modal-actions-split">
-                <button
-                  type="button"
-                  className="danger-button"
-                  onClick={() => {
-                    removeFromCollection(managedGame.id);
-                    setManagedGame(null);
-                  }}
-                >
-                  Remove game
-                </button>
-                <div className="modal-actions-group">
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={() => setManagedGame(null)}
-                  >
-                    Cancel
-                  </button>
-                  <button type="submit" className="primary-button">
-                    Save changes <ArrowRight size={15} className="accent-icon" />
-                  </button>
-                </div>
-              </div>
-            </form>
-          </>
-        )}
-      </ModalShell>
+        onSubmit={handleSaveManage}
+        onRemove={(gameId) => {
+          removeFromCollection(gameId);
+          setManagedGame(null);
+        }}
+      />
     </section>
   );
 }

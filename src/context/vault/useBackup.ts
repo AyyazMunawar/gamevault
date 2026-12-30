@@ -1,0 +1,60 @@
+// Backup import/export: snapshot the current payload, import incoming
+// data by merging or replacing (replace first stores a safety backup of
+// the current data), and restore that safety backup.
+import { useCallback, useState } from "react";
+import type {
+  GameVaultBackupSnapshot,
+  GameVaultDataPayload,
+} from "../../types/gamevault";
+import {
+  GAMEVAULT_SCHEMA_VERSION,
+  getReplaceSafetyBackup,
+  mergeVaultData,
+  saveReplaceSafetyBackup,
+} from "../../utils/storage";
+import type { SetVaultData, ShowToast } from "./types";
+
+interface UseBackupOptions {
+  vaultData: GameVaultDataPayload;
+  setVaultData: SetVaultData;
+  showToast: ShowToast;
+}
+
+export function useBackup({ vaultData, setVaultData, showToast }: UseBackupOptions) {
+  const [safetyBackup, setSafetyBackup] = useState<GameVaultBackupSnapshot | null>(() =>
+    getReplaceSafetyBackup()
+  );
+
+  const getSnapshot = useCallback((): GameVaultBackupSnapshot => {
+    return {
+      schemaVersion: GAMEVAULT_SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      app: "GameVault",
+      data: vaultData,
+    };
+  }, [vaultData]);
+
+  const importBackupData = useCallback(
+    (incoming: GameVaultDataPayload, mode: "merge" | "replace") => {
+      if (mode === "replace") {
+        const backup = getSnapshot();
+        saveReplaceSafetyBackup(backup);
+        setSafetyBackup(backup);
+        setVaultData(incoming);
+        showToast("Data replaced. A safety backup was created first.");
+      } else {
+        setVaultData((prev) => mergeVaultData(prev, incoming));
+        showToast("Backup merged. Existing records were preserved on conflict.");
+      }
+    },
+    [getSnapshot, showToast, setVaultData]
+  );
+
+  const restoreSafetyBackup = useCallback(() => {
+    if (!safetyBackup) return;
+    setVaultData(safetyBackup.data);
+    showToast("Restored data from your last safety backup.");
+  }, [safetyBackup, showToast, setVaultData]);
+
+  return { safetyBackup, getSnapshot, importBackupData, restoreSafetyBackup };
+}
