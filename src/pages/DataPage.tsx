@@ -13,6 +13,7 @@ import {
   GAMEVAULT_SCHEMA_VERSION,
   validateGameVaultBackup,
 } from "../utils/storage";
+import { AccountCard } from "./data/AccountCard";
 import { BackupCards } from "./data/BackupCards";
 import {
   ImportPreviewModal,
@@ -219,6 +220,9 @@ export function DataPage() {
           </StaggerItem>
         </StaggerGroup>
       </section>
+
+      {/* Account & Cloud Sync */}
+      <AccountCard />
 
       {/* Export / Import Backup Cards */}
       <BackupCards

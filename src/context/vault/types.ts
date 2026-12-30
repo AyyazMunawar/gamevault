@@ -2,6 +2,7 @@
 // (unchanged from the original monolithic VaultContext) plus the small
 // helper types the internal hooks use to receive shared state explicitly.
 import type { Dispatch, SetStateAction } from "react";
+import type { CloudSyncStatus, CloudUser } from "../../lib/firebase";
 import type {
   ActivePage,
   CustomShelf,
@@ -119,4 +120,11 @@ export interface VaultContextValue {
   getSnapshot: () => GameVaultBackupSnapshot;
   importBackupData: (incoming: GameVaultDataPayload, mode: "merge" | "replace") => void;
   restoreSafetyBackup: () => void;
+  /** Signed-in Google user, or null when using local-only mode. */
+  cloudUser: CloudUser | null;
+  cloudStatus: CloudSyncStatus;
+  /** Epoch ms of the last successful cloud sync, if any. */
+  lastSyncedAt: number | null;
+  signInWithGoogle: () => Promise<void>;
+  signOutCloud: () => Promise<void>;
 }

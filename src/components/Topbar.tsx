@@ -1,4 +1,17 @@
-import { Check, ChevronDown, Gamepad2, Menu, Moon, Search, Sun, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Cloud,
+  CloudOff,
+  Gamepad2,
+  LoaderCircle,
+  LogIn,
+  Menu,
+  Moon,
+  Search,
+  Sun,
+  X,
+} from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useVault } from "../context/VaultContext";
@@ -62,6 +75,9 @@ export function Topbar() {
     setTheme,
     overviewSearch,
     setOverviewSearch,
+    cloudUser,
+    cloudStatus,
+    signInWithGoogle,
   } = useVault();
 
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
@@ -241,21 +257,70 @@ export function Topbar() {
           </AnimatePresence>
         </div>
 
-        <button
-          type="button"
-          className="profile"
-          onClick={() => navigate("data")}
-          title="Data & Settings"
-          aria-label="Open profile and settings"
-        >
-          <div className="avatar" aria-hidden="true">
-            AM
-          </div>
-          <div className="profile-copy">
-            <strong>Ayyaz Munawar</strong>
-            <span>Collector</span>
-          </div>
-        </button>
+        {cloudUser ? (
+          <button
+            type="button"
+            className="profile"
+            onClick={() => navigate("data")}
+            title="Account & cloud sync"
+            aria-label="Open account and cloud sync settings"
+          >
+            {cloudUser.photoURL ? (
+              <img
+                className="avatar avatar-photo"
+                src={cloudUser.photoURL}
+                alt=""
+                width={34}
+                height={34}
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="avatar" aria-hidden="true">
+                {(cloudUser.displayName || cloudUser.email || "G")
+                  .charAt(0)
+                  .toUpperCase()}
+              </div>
+            )}
+            <div className="profile-copy">
+              <strong>{cloudUser.displayName || "Google user"}</strong>
+              <span className="profile-sync-status">
+                {cloudStatus === "syncing" || cloudStatus === "loading" ? (
+                  <>
+                    <LoaderCircle size={11} className="account-spinner" aria-hidden="true" />
+                    Syncing…
+                  </>
+                ) : cloudStatus === "offline" ? (
+                  <>
+                    <CloudOff size={11} aria-hidden="true" /> Offline
+                  </>
+                ) : cloudStatus === "error" ? (
+                  <>
+                    <CloudOff size={11} aria-hidden="true" /> Sync problem
+                  </>
+                ) : (
+                  <>
+                    <Cloud size={11} aria-hidden="true" /> Synced
+                  </>
+                )}
+              </span>
+            </div>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="outline-button topbar-signin"
+            onClick={() => void signInWithGoogle()}
+            disabled={cloudStatus === "loading"}
+            title="Sign in with Google to sync your library"
+          >
+            {cloudStatus === "loading" ? (
+              <LoaderCircle size={15} className="account-spinner" aria-hidden="true" />
+            ) : (
+              <LogIn size={15} aria-hidden="true" />
+            )}
+            <span className="topbar-signin-label">Sign in</span>
+          </button>
+        )}
       </div>
     </header>
   );

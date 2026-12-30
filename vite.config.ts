@@ -54,11 +54,29 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          // Firebase SDK is lazy-loaded on sign-in; don't precache it
+          // for signed-out visitors. It is runtime-cached below after
+          // first use so signed-in offline launches still work.
+          globIgnores: ['**/firebase-sdk-*.js'],
           // SPA routes (/explore, /game/<id>, ...) serve the app shell
           // offline; real files (assets, manifest, sw.js) are excluded.
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/assets\//, /\/[^/?]+\.[^/]+$/],
           runtimeCaching: [
+            {
+              urlPattern: /\/assets\/firebase-sdk-[^/]+\.js$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'gamevault-firebase-sdk',
+                expiration: {
+                  maxEntries: 4,
+                  maxAgeSeconds: 60 * 60 * 24 * 90,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
@@ -130,6 +148,23 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          // Keep the whole Firebase SDK in one predictably named lazy
+          // chunk so the PWA config above can exclude it from precache.
+          manualChunks(id: string) {
+            if (
+              id.includes('node_modules/firebase/') ||
+              id.includes('node_modules/@firebase/')
+            ) {
+              return 'firebase-sdk';
+            }
+            return undefined;
+          },
+        },
       },
     },
     server: {

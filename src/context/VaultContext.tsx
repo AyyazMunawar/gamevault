@@ -9,6 +9,7 @@ import { loadVaultSnapshot, persistVaultData } from "../utils/storage";
 import type { VaultContextValue } from "./vault/types";
 import { useBackup } from "./vault/useBackup";
 import { useCatalog } from "./vault/useCatalog";
+import { useCloudSync } from "./vault/useCloudSync";
 import { useCollection } from "./vault/useCollection";
 import { useJournal } from "./vault/useJournal";
 import { useMilestones } from "./vault/useMilestones";
@@ -120,6 +121,15 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
     showToast,
   });
 
+  const { cloudUser, cloudStatus, lastSyncedAt, signInWithGoogle, signOutCloud } =
+    useCloudSync({
+      vaultData,
+      setVaultData,
+      showToast,
+      allGames,
+      ensureCatalogLoaded,
+    });
+
   const value = useMemo<VaultContextValue>(
     () => ({
       page,
@@ -195,6 +205,11 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       getSnapshot,
       importBackupData,
       restoreSafetyBackup,
+      cloudUser,
+      cloudStatus,
+      lastSyncedAt,
+      signInWithGoogle,
+      signOutCloud,
     }),
     [
       page,
@@ -255,6 +270,11 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
       getSnapshot,
       importBackupData,
       restoreSafetyBackup,
+      cloudUser,
+      cloudStatus,
+      lastSyncedAt,
+      signInWithGoogle,
+      signOutCloud,
     ]
   );
 
