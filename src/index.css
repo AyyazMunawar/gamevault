@@ -1,6 +1,5 @@
-@import "tailwindcss";
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *, [data-theme="playstation"], [data-theme="playstation"] *));
-
+/* GameVault uses custom CSS only (design tokens in css/tokens.css).
+   Tailwind was removed in Phase 7: no utility classes were in use. */
 @import "./css/tokens.css";
 @import "./css/base.css";
 @import "./css/overview.css";
