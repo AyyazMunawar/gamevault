@@ -448,9 +448,11 @@ function sanitizeCustomGame(item: Record<string, unknown>, defaultDescription: s
       : "backlog",
     progress,
     hoursPlayed,
-    dateAdded: String(item.dateAdded || new Date().toISOString().slice(0, 10)),
-    developer: String(item.developer || "Independent Studio"),
-    publisher: String(item.publisher || item.developer || "Independent Studio"),
+    // Empty = unknown (e.g. a live-search game not yet collected);
+    // never invent an added date or a studio name on reload/import.
+    dateAdded: sanitizeIsoDate(item.dateAdded) ?? "",
+    developer: String(item.developer || ""),
+    publisher: String(item.publisher || item.developer || ""),
     platforms: Array.isArray(item.platforms)
       ? item.platforms.filter((p): p is string => typeof p === "string" && p.trim().length > 0)
       : ["PC"],

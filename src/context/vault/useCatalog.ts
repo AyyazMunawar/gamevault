@@ -8,6 +8,10 @@ import { CURATED_GAMES_LIST, loadCatalogGames } from "../../data/games";
 import type { Game, GameStatus, GameVaultDataPayload } from "../../types/gamevault";
 import type { ShowToast } from "./types";
 import { searchAliasesForTitle } from "../../utils/search";
+import {
+  displayDeveloper,
+  displayPublisher,
+} from "../../utils/catalogDisplay";
 
 interface UseCatalogOptions {
   vaultData: GameVaultDataPayload;
@@ -135,7 +139,14 @@ export function useCatalog({ vaultData, showToast }: UseCatalogOptions) {
     for (const game of source) {
       map.set(
         game.id,
-        `${game.title} ${searchAliasesForTitle(game.title)} ${game.developer} ${game.publisher} ${game.genre} ${game.releaseYear}`.toLowerCase()
+        // Placeholder studios are excluded so searching one does not
+        // match thousands of unrelated catalog games; real developer
+        // and publisher names stay searchable.
+        `${game.title} ${searchAliasesForTitle(game.title)} ${
+          displayDeveloper(game.developer) ?? ""
+        } ${displayPublisher(game.publisher) ?? ""} ${game.genre} ${
+          game.releaseYear
+        }`.toLowerCase()
       );
     }
     return map;

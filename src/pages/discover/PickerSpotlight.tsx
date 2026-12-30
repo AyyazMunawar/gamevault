@@ -6,10 +6,14 @@ import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { formatReviewLabel, formatShortStatus } from "../../utils/analytics";
+import { displayDeveloper } from "../../utils/catalogDisplay";
+import { IMAGE_SIZES } from "../../utils/gameImages";
 import type { PickerSource } from "./pickerOptions";
 
 interface PickerSpotlightProps {
   spotlightGame: Game | null;
+  /** Taste-based "why this pick" line, when there is taste data. */
+  spotlightReason?: string | null;
   runnerUps: Game[];
   rollSeed: number;
   source: PickerSource;
@@ -22,6 +26,7 @@ interface PickerSpotlightProps {
 
 export function PickerSpotlight({
   spotlightGame,
+  spotlightReason,
   runnerUps,
   rollSeed,
   source,
@@ -62,12 +67,13 @@ export function PickerSpotlight({
                 alt={spotlightGame.title}
                 title={spotlightGame.title}
                 genre={spotlightGame.genre}
+                sizes={IMAGE_SIZES.hero}
               />
             </div>
 
             <div className="picker-spotlight-body">
               <p className="picker-match-kicker">
-                Recommended next · {spotlightGame.genre} ·{" "}
+                {spotlightReason ?? "Recommended next"} · {spotlightGame.genre} ·{" "}
                 <span className="tabular-nums">{spotlightGame.releaseYear}</span> · ★{" "}
                 {spotlightGame.rating.toFixed(1)}
               </p>
@@ -75,8 +81,12 @@ export function PickerSpotlight({
               <p className="picker-spotlight-desc">{spotlightGame.description}</p>
 
               <div className="picker-spotlight-meta">
-                <span>Developer: {spotlightGame.developer}</span>
-                <span aria-hidden="true">·</span>
+                {displayDeveloper(spotlightGame.developer) && (
+                  <>
+                    <span>Developer: {displayDeveloper(spotlightGame.developer)}</span>
+                    <span aria-hidden="true">·</span>
+                  </>
+                )}
                 <span>
                   {formatReviewLabel(spotlightGame.reviewCount, "Curated selection")}
                 </span>

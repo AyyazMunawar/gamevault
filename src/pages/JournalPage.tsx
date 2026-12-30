@@ -20,6 +20,8 @@ export function JournalPage() {
     gamesById,
     collectionGames,
     journalEntries,
+    startedAt,
+    finishedAt,
     draftJournalGameId,
     clearDraftJournalGameId,
     openGameDetails,
@@ -149,23 +151,29 @@ export function JournalPage() {
       gameId: entry.gameId,
     }));
 
+    // Only real dates belong on the timeline: the started/finished
+    // maps (or a custom game's real added date). Catalog games have
+    // no added date, so undated milestones are omitted, not faked.
     const milestoneItems = collectionGames
       .filter((g) => g.status === "completed" || g.status === "playing")
       .map((g) => ({
         id: `milestone-${g.id}`,
-        date: g.dateAdded,
+        date:
+          (g.status === "completed" ? finishedAt[g.id] : startedAt[g.id]) ||
+          (g.id.startsWith("custom-") ? g.dateAdded : ""),
         title: g.status === "completed" ? `${g.title} completed` : `${g.title} in progress`,
         detail: g.status === "completed" ? "Collection milestone" : "Active playthrough",
         entryId: null as string | null,
         gameId: g.id,
-      }));
+      }))
+      .filter((item) => item.date);
 
     return [...entryItems, ...milestoneItems].sort((a, b) =>
       timelineOldestFirst
         ? a.date.localeCompare(b.date)
         : b.date.localeCompare(a.date)
     );
-  }, [journalEntries, collectionGames, gamesById, timelineOldestFirst]);
+  }, [journalEntries, collectionGames, gamesById, startedAt, finishedAt, timelineOldestFirst]);
 
   const handleSaveEntry = (event: React.FormEvent) => {
     event.preventDefault();

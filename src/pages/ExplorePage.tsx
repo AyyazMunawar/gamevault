@@ -11,6 +11,7 @@ import {
   MIN_RATING_OPTIONS,
   PAGE_STEP,
   matchesExploreFilters,
+  visibleWindow,
   type DecadeFilter,
   type SortKey,
 } from "./explore/exploreFilters";
@@ -96,7 +97,10 @@ export function ExplorePage() {
     });
   }, [allGames, searchIndex, deferredQuery, genre, decade, minRating, sort]);
 
-  const visibleGames = filteredGames.slice(0, visibleCount);
+  // DOM cap: at most MAX_RENDERED_CARDS cards render at once;
+  // load-more slides the window forward through the filtered list.
+  const windowed = visibleWindow(filteredGames, visibleCount);
+  const visibleGames = windowed.games;
 
   // Live Steam search fallback: when the built-in catalog has few/no
   // matches, ask Steam directly so missing games still show up.
@@ -296,7 +300,8 @@ export function ExplorePage() {
             <h2 id="genre-filter-title">Filter catalog</h2>
           </div>
           <span className="section-meta">
-            Showing {visibleGames.length.toLocaleString("en-US")} games
+            Showing {windowed.end.toLocaleString("en-US")} of{" "}
+            {filteredGames.length.toLocaleString("en-US")} games
           </span>
         </div>
 
@@ -336,6 +341,7 @@ export function ExplorePage() {
         visibleGames={visibleGames}
         filteredCount={filteredGames.length}
         visibleCount={visibleCount}
+        windowStart={windowed.start}
         favoriteIds={favoriteIds}
         onOpenGame={openGameDetails}
         onCardKeyDown={handleCardKeyDown}
@@ -344,7 +350,10 @@ export function ExplorePage() {
         onQuickView={setQuickViewGameId}
         onLoadMore={() => setVisibleCount((prev) => prev + PAGE_STEP)}
         onLoadMore100={() => setVisibleCount((prev) => prev + 100)}
-        onBackToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        onBackToTop={() => {
+          setVisibleCount(PAGE_STEP);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
         onClearFilters={clearFilters}
       />
 

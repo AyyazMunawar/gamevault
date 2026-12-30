@@ -8,6 +8,10 @@ import { useVault } from "../context/VaultContext";
 import { FEATURED_GAME_IDS } from "../data/games";
 import type { Game } from "../types/gamevault";
 import { countFinishedInYear, getDashboardStats } from "../utils/analytics";
+import {
+  collectionOrderIndex,
+  compareRecentlyAdded,
+} from "../utils/catalogDisplay";
 import { BacklogPanel } from "./overview/BacklogPanel";
 import { CurrentlyPlaying } from "./overview/CurrentlyPlaying";
 import { OverviewStats } from "./overview/OverviewStats";
@@ -16,6 +20,7 @@ import { YearlyGoalPanel } from "./overview/YearlyGoalPanel";
 
 export function OverviewPage() {
   const {
+    vaultData,
     gamesById,
     searchIndex,
     collectionGames,
@@ -64,13 +69,14 @@ export function OverviewPage() {
         ? collectionGames.filter((game) => game.status === "backlog")
         : collectionGames;
 
-    const sorted = [...source].sort((a, b) => {
-      const diff = new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime();
-      return sortAsc ? -diff : diff;
-    });
+    // Real insertion order, not catalog-fabricated dateAdded values.
+    const order = collectionOrderIndex(vaultData.collectionIds);
+    const sorted = [...source].sort((a, b) =>
+      compareRecentlyAdded(a, b, order, !sortAsc)
+    );
 
     return query || recentMode === "backlog" ? sorted : sorted.slice(0, 6);
-  }, [collectionGames, searchIndex, overviewSearch, recentMode, sortAsc]);
+  }, [collectionGames, vaultData.collectionIds, searchIndex, overviewSearch, recentMode, sortAsc]);
 
   const featuredGames = useMemo(() => {
     const picks: Game[] = [];

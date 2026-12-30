@@ -14,6 +14,8 @@ interface ExploreGridProps {
   visibleGames: Game[];
   filteredCount: number;
   visibleCount: number;
+  /** Index of the first rendered card in the filtered list. */
+  windowStart: number;
   favoriteIds: Set<string>;
   onOpenGame: (gameId: string) => void;
   onCardKeyDown: (event: React.KeyboardEvent, gameId: string) => void;
@@ -32,6 +34,7 @@ export function ExploreGrid({
   visibleGames,
   filteredCount,
   visibleCount,
+  windowStart,
   favoriteIds,
   onOpenGame,
   onCardKeyDown,
@@ -163,15 +166,24 @@ export function ExploreGrid({
             })}
           </div>
 
-          {filteredCount > visibleCount && (
+          {(filteredCount > visibleCount || windowStart > 0) && (
             <div className="catalog-pagination">
               <span className="section-meta">
-                Displaying {visibleGames.length.toLocaleString("en-US")} games
+                {windowStart > 0
+                  ? `Showing ${(windowStart + 1).toLocaleString("en-US")}–${Math.min(
+                      visibleCount,
+                      filteredCount
+                    ).toLocaleString("en-US")} of ${filteredCount.toLocaleString(
+                      "en-US"
+                    )} games`
+                  : `Displaying ${visibleGames.length.toLocaleString("en-US")} games`}
               </span>
               <div className="catalog-pagination-actions">
-                <button type="button" className="outline-button" onClick={onLoadMore}>
-                  Load 24 more <ArrowDown size={15} />
-                </button>
+                {filteredCount > visibleCount && (
+                  <button type="button" className="outline-button" onClick={onLoadMore}>
+                    Load 24 more <ArrowDown size={15} />
+                  </button>
+                )}
                 {filteredCount - visibleCount > PAGE_STEP && (
                   <button type="button" className="text-button" onClick={onLoadMore100}>
                     +100 titles

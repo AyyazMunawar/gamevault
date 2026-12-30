@@ -5,6 +5,8 @@ import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { formatReviewLabel } from "../../utils/analytics";
+import { displayDeveloper } from "../../utils/catalogDisplay";
+import { IMAGE_SIZES } from "../../utils/gameImages";
 
 interface DetailHeroProps {
   game: Game;
@@ -40,6 +42,7 @@ export function DetailHero({
         genre={game.genre}
         className="detail-hero-bg"
         loading="eager"
+        sizes={IMAGE_SIZES.hero}
       />
 
       <div className="detail-hero-content">
@@ -51,8 +54,12 @@ export function DetailHero({
         <p className="detail-hero-description">{game.description}</p>
         <div className="detail-hero-meta">
           <span>Released {game.releaseYear}</span>
-          <span aria-hidden="true">·</span>
-          <span>Developed by {game.developer}</span>
+          {displayDeveloper(game.developer) && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Developed by {displayDeveloper(game.developer)}</span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span className="hero-rating">★ {game.rating.toFixed(1)} rating</span>
         </div>

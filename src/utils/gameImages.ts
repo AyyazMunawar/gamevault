@@ -92,6 +92,42 @@ export function isPortraitArtwork(url: string): boolean {
   return PORTRAIT_FILES.some((file) => url.includes(file));
 }
 
+/**
+ * `sizes` presets for GameCover. Cards render a few hundred CSS px
+ * wide, so the browser picks the 600w variant (even on retina);
+ * heroes span the viewport and get the 1200w variant.
+ */
+export const IMAGE_SIZES = {
+  card: "(max-width: 640px) 50vw, 320px",
+  hero: "100vw",
+} as const;
+
+/**
+ * Responsive srcSet for Steam portrait covers: library_600x900.jpg is
+ * 600x900, library_600x900_2x.jpg is 1200x1800. Returns undefined for
+ * anything else (wide artwork, real screenshots, custom covers) so
+ * those keep loading exactly as before — screenshots in particular
+ * must pass through untouched.
+ */
+export function steamCoverSrcSet(
+  src: string | undefined | null
+): string | undefined {
+  if (!src || !isPortraitArtwork(src)) return undefined;
+  const appId = extractSteamAppId(src);
+  if (!appId) return undefined;
+  return [
+    `${STEAM_CDN}/${appId}/library_600x900.jpg 600w`,
+    `${STEAM_CDN}/${appId}/library_600x900_2x.jpg 1200w`,
+  ].join(", ");
+}
+
+/** The 600x900 variant URL for a portrait cover, else the URL itself. */
+export function steamCoverSmallUrl(src: string): string {
+  const appId = extractSteamAppId(src);
+  if (!appId || !isPortraitArtwork(src)) return src;
+  return `${STEAM_CDN}/${appId}/library_600x900.jpg`;
+}
+
 /** Parse the /api/screenshots response (or raw Steam shape) defensively. */
 export function parseScreenshotsResponse(data: unknown): GameScreenshot[] {
   if (!data || typeof data !== "object") return [];

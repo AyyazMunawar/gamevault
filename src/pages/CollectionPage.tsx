@@ -3,6 +3,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import type { Game, GameStatus } from "../types/gamevault";
 import { getCollectionAnalytics } from "../utils/analytics";
+import {
+  collectionOrderIndex,
+  compareRecentlyAdded,
+} from "../utils/catalogDisplay";
 import { BulkActionBar } from "./collection/BulkActionBar";
 import { CollectionCard } from "./collection/CollectionCard";
 import type { SortKey } from "./collection/collectionFilters";
@@ -13,6 +17,7 @@ import { ManageGameModal } from "./collection/ManageGameModal";
 
 export function CollectionPage() {
   const {
+    vaultData,
     collectionGames,
     favoriteIds,
     notesByGame,
@@ -147,10 +152,16 @@ export function CollectionPage() {
         case "release":
           return b.releaseYear - a.releaseYear;
         default:
-          return new Date(b.dateAdded).getTime() - new Date(a.dateAdded).getTime();
+          // "Recently added" = real insertion order in the
+          // collection, not a catalog-fabricated dateAdded.
+          return compareRecentlyAdded(
+            a,
+            b,
+            collectionOrderIndex(vaultData.collectionIds)
+          );
       }
     });
-  }, [collectionGames, category, query, genre, shelfFilter, shelves, minRating, tagFilter, platformFilter, tagsByGame, ownedPlatform, favoritesOnly, favoriteIds, sort]);
+  }, [collectionGames, vaultData.collectionIds, category, query, genre, shelfFilter, shelves, minRating, tagFilter, platformFilter, tagsByGame, ownedPlatform, favoritesOnly, favoriteIds, sort]);
 
   const toggleSelectMode = () => {
     setSelectMode((prev) => !prev);

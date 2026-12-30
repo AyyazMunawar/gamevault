@@ -4,6 +4,7 @@ import { ArrowLeftRight, ArrowRight, Check, Dices, Plus, Scale } from "lucide-re
 import { GameCover } from "../../components/GameCover";
 import type { Game } from "../../types/gamevault";
 import { formatReviewLabel, formatShortStatus } from "../../utils/analytics";
+import { displayDeveloper } from "../../utils/catalogDisplay";
 
 interface CompareWorkspaceProps {
   gameA: Game | null;
@@ -181,8 +182,8 @@ export function CompareWorkspace({
                 </tr>
                 <tr>
                   <td>Developer</td>
-                  <td>{gameA.developer}</td>
-                  <td>{gameB.developer}</td>
+                  <td>{displayDeveloper(gameA.developer) ?? "—"}</td>
+                  <td>{displayDeveloper(gameB.developer) ?? "—"}</td>
                 </tr>
                 <tr>
                   <td>Platforms</td>

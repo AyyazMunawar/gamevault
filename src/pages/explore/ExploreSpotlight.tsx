@@ -6,6 +6,7 @@ import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { formatReviewLabel } from "../../utils/analytics";
+import { IMAGE_SIZES } from "../../utils/gameImages";
 
 interface ExploreSpotlightProps {
   spotlightGame: Game;
@@ -52,6 +53,7 @@ export function ExploreSpotlight({
             alt={`${spotlightGame.title} spotlight banner`}
             title={spotlightGame.title}
             genre={spotlightGame.genre}
+            sizes={IMAGE_SIZES.hero}
             className="explore-spotlight-bg"
             loading="eager"
           />

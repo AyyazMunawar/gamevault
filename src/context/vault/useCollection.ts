@@ -212,8 +212,8 @@ export function useCollection({
         progress: input.status === "completed" ? 100 : 0,
         hoursPlayed: Math.max(0, Number(input.hoursPlayed) || 0),
         dateAdded: new Date().toISOString().slice(0, 10),
-        developer: input.developer?.trim() || "Independent Studio",
-        publisher: input.developer?.trim() || "Independent Studio",
+        developer: input.developer?.trim() || "",
+        publisher: input.developer?.trim() || "",
         platforms: ["PC"],
         description:
           input.description?.trim() || "Added directly to your personal GameVault library.",

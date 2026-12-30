@@ -1,5 +1,9 @@
 import type { Game } from "../types/gamevault";
 import { formatCompactCount } from "../utils/analytics";
+import {
+  displayDeveloper,
+  displayPublisher,
+} from "../utils/catalogDisplay";
 
 export const FEATURED_GAME_IDS: string[] = [
   "elden-ring",
@@ -80,7 +84,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "playing",
     progress: 64,
     hoursPlayed: 82,
-    dateAdded: "2026-10-28",
+    dateAdded: "",
     developer: "Rockstar Games",
     description:
       "Arthur Morgan and the Van der Linde gang are outlaws on the run across a vast and living American frontier.",
@@ -97,7 +101,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "completed",
     progress: 100,
     hoursPlayed: 22,
-    dateAdded: "2026-11-07",
+    dateAdded: "",
     developer: "Irrational Games",
     description:
       "Booker DeWitt enters the floating city of Columbia to rescue a mysterious woman from its impossible rulers.",
@@ -114,7 +118,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "backlog",
     progress: 28,
     hoursPlayed: 18,
-    dateAdded: "2026-11-01",
+    dateAdded: "",
     developer: "CD PROJEKT RED",
     description:
       "Become Geralt of Rivia, a professional monster hunter, and search a war-torn world for a child of prophecy.",
@@ -131,7 +135,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "completed",
     progress: 100,
     hoursPlayed: 45,
-    dateAdded: "2026-10-19",
+    dateAdded: "",
     developer: "Rockstar Games",
     description:
       "Explore Los Santos through the intersecting stories of three very different criminals.",
@@ -148,7 +152,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "completed",
     progress: 100,
     hoursPlayed: 31,
-    dateAdded: "2026-10-14",
+    dateAdded: "",
     developer: "Rocksteady Studios",
     description:
       "Step into the shadows of Arkham City and become Batman in the definitive Gotham adventure.",
@@ -165,7 +169,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "backlog",
     progress: 36,
     hoursPlayed: 8,
-    dateAdded: "2026-11-10",
+    dateAdded: "",
     developer: "Ubisoft Montreal",
     description:
       "Survive a lawless tropical island where every choice shapes your fight for freedom.",
@@ -182,7 +186,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "playing",
     progress: 38,
     hoursPlayed: 40,
-    dateAdded: "2026-11-11",
+    dateAdded: "",
     developer: "FromSoftware",
     description:
       "Enter the Lands Between and seek the Elden Ring in a sprawling dark-fantasy world.",
@@ -199,7 +203,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "backlog",
     progress: 12,
     hoursPlayed: 5,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Supergiant Games",
     description:
       "Defy the god of the dead as you hack and slash your way out of the Underworld.",
@@ -216,7 +220,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Team Cherry",
     description:
       "Descend into a hauntingly beautiful kingdom of insects and heroes beneath the fading town of Dirtmouth.",
@@ -233,7 +237,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Valve",
     description:
       "Use a highly experimental portal device to solve puzzles in a darkly comic science facility.",
@@ -250,7 +254,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "CAPCOM",
     description:
       "Raccoon City is overrun. Navigate its ruined police station and survive a modern horror classic.",
@@ -267,7 +271,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Motive Studio",
     description:
       "Engineer Isaac Clarke fights through the abandoned USG Ishimura in a faithful sci-fi horror remake.",
@@ -284,7 +288,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "CD PROJEKT RED",
     description:
       "Become a cyberpunk mercenary in Night City, a metropolis obsessed with power, glamour, and body modification.",
@@ -301,7 +305,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Larian Studios",
     description:
       "Gather your party and return to the Forgotten Realms in a story-rich adventure shaped by every decision.",
@@ -318,7 +322,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "FromSoftware",
     description:
       "Carve a path through Sengoku-era Japan as a shinobi bound to protect a young lord.",
@@ -335,7 +339,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Santa Monica Studio",
     description:
       "Kratos and Atreus journey through a world of gods and monsters in a deeply personal Norse saga.",
@@ -352,7 +356,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Playground Games",
     description:
       "Race across the vibrant landscapes of Mexico in the ultimate open-world driving experience.",
@@ -369,7 +373,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Firaxis Games",
     description:
       "Build an empire to stand the test of time through exploration, diplomacy, and strategic conquest.",
@@ -386,7 +390,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "id Software",
     description:
       "Rip and tear through Hell's armies with relentless speed, precision, and an arsenal built for demons.",
@@ -403,7 +407,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Moon Studios",
     description:
       "A guardian spirit embarks on a heartfelt journey to restore light to a forest in decay.",
@@ -420,7 +424,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Maddy Makes Games",
     description:
       "Help Madeline reach the summit of Celeste Mountain in a precise and intimate platforming adventure.",
@@ -437,7 +441,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "BlueTwelve Studio",
     description:
       "Lost and alone, a stray cat unravels an ancient mystery in a decaying cybercity.",
@@ -454,7 +458,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Hazelight Studios",
     description:
       "A genre-bending co-op adventure built purely for two, where cooperation is the only way forward.",
@@ -471,7 +475,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Ubisoft Quebec",
     description:
       "Write your own legendary odyssey across an ancient Greece shaped by your choices.",
@@ -488,7 +492,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "CAPCOM",
     description:
       "Track and hunt colossal monsters in a living ecosystem where every encounter becomes a hunt.",
@@ -505,7 +509,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "CAPCOM",
     description:
       "Leon S. Kennedy heads into rural Europe to rescue the president's daughter in a reimagined survival horror classic.",
@@ -522,7 +526,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Codemasters",
     description:
       "Master authentic rally stages across the world with precision driving and high-stakes competition.",
@@ -539,7 +543,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Psyonix",
     description:
       "Football meets rocket-powered cars in a competitive sport that is easy to learn and hard to master.",
@@ -556,7 +560,7 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: "2026-11-12",
+    dateAdded: "",
     developer: "Relic Entertainment",
     description:
       "Build civilizations, command armies, and shape the medieval world across defining historical campaigns.",
@@ -564,25 +568,36 @@ const RAW_CURATED_GAMES: Omit<Game, "publisher" | "platforms" | "steamAppId" | "
   },
 ];
 
-function buildCatalogDescription(row: CompactCatalogRow): string {
-  const hasNamedStudio = row.d && row.d !== "Steam Partner Studio";
-  const studio = hasNamedStudio
-    ? row.d === row.p
-      ? `developed and published by ${row.d}`
-      : `developed by ${row.d} and published by ${row.p}`
-    : `released in ${row.y} on PC`;
-  const reviewTone =
-    row.r >= 4.7
-      ? "overwhelmingly acclaimed"
-      : row.r >= 4.3
-        ? "widely celebrated"
-        : "popular";
-  if (!row.c) {
-    return `${row.t} is a classic ${row.g.toLowerCase()} title ${studio}.`;
-  }
-  return `${row.t} is a ${reviewTone} ${row.g.toLowerCase()} title ${studio}, rated ★ ${row.r.toFixed(
-    1
-  )} across ${formatCompactCount(row.c)} player reviews on Steam.`;
+/**
+ * Factual catalog blurb built only from fields the snapshot actually
+ * knows. Placeholder studios are never named, and games with no
+ * review data make no rating/review claim at all.
+ */
+export function buildCatalogDescription(row: {
+  t: string;
+  g: string;
+  y: number;
+  r: number;
+  c: number;
+  d: string;
+  p: string;
+}): string {
+  const developer = displayDeveloper(row.d);
+  const publisher = displayPublisher(row.p);
+  const studio =
+    developer && publisher && developer !== publisher
+      ? ` Developed by ${developer} and published by ${publisher}.`
+      : developer
+        ? ` Developed by ${developer}.`
+        : publisher
+          ? ` Published by ${publisher}.`
+          : "";
+  const article = /^[aeiou]/i.test(row.g) || row.g === "RPG" ? "an" : "a";
+  const base = `${row.t} is ${article} ${row.g} game released in ${row.y} for PC.${studio}`;
+  if (!row.c) return base;
+  return `${base} Rated ★ ${row.r.toFixed(1)} across ${formatCompactCount(
+    row.c
+  )} player reviews on Steam.`;
 }
 
 const CURATED_GAMES: Game[] = RAW_CURATED_GAMES.map((game) => {
@@ -594,7 +609,9 @@ const CURATED_GAMES: Game[] = RAW_CURATED_GAMES.map((game) => {
       ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`
       : game.cover,
     publisher: PUBLISHERS_BY_ID[game.id] || game.developer,
-    platforms: ["PC", "PlayStation", "Xbox"],
+    // Steam catalog snapshot: PC is the only platform this data
+    // actually verifies, so it is the only one claimed.
+    platforms: ["PC"],
   };
 });
 
@@ -612,10 +629,12 @@ function mapCatalogRow(row: CompactCatalogRow): Game {
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: `${row.y}-06-15`,
+    // Not in the user's collection: no added date exists. Empty
+    // means unknown; "recently added" sorts use collection order.
+    dateAdded: "",
     developer: row.d,
     publisher: row.p,
-    platforms: ["PC", "Steam Deck"],
+    platforms: ["PC"],
     description: buildCatalogDescription(row),
     inCollection: false,
   };

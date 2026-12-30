@@ -4,6 +4,7 @@ import { AmbientBackdrop } from "../components/AmbientBackdrop";
 import { useVault } from "../context/VaultContext";
 import { getMediaForGame } from "../data/gameMedia";
 import { fetchGameScreenshots } from "../utils/gameImages";
+import { relatedGames as findRelatedGames } from "../utils/recommendations";
 import type { ScreenshotItem } from "../types/gamevault";
 import type { ActivePage, GameStatus } from "../types/gamevault";
 import { DetailHero } from "./details/DetailHero";
@@ -145,12 +146,12 @@ export function DetailsPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxIndex, screenshots.length]);
 
+  // Related by genre + same real developer + era + rating, so a
+  // FromSoftware action game can surface next to an RPG from the
+  // same studio instead of only same-genre titles.
   const relatedGames = useMemo(() => {
     if (!game) return [];
-    return allGames
-      .filter((candidate) => candidate.id !== game.id && candidate.genre === game.genre)
-      .sort((a, b) => b.rating - a.rating || (b.reviewCount || 0) - (a.reviewCount || 0))
-      .slice(0, 4);
+    return findRelatedGames(allGames, game, 4);
   }, [allGames, game]);
 
   if (!game) {
@@ -309,7 +310,6 @@ export function DetailsPage() {
           />
 
           <RelatedGamesSection
-            genre={game.genre}
             relatedGames={relatedGames}
             onOpenGame={openGameDetails}
           />

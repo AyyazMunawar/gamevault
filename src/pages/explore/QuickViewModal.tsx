@@ -5,6 +5,7 @@ import { GameCover } from "../../components/GameCover";
 import { ModalShell } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
 import { formatReviewLabel } from "../../utils/analytics";
+import { displayDeveloper } from "../../utils/catalogDisplay";
 
 interface QuickViewModalProps {
   game: Game | null;
@@ -74,10 +75,12 @@ export function QuickViewModal({
                     : ""}
                 </strong>
               </div>
-              <div className="quick-view-meta-item">
-                <span>Developer</span>
-                <strong>{activeQuickView.developer}</strong>
-              </div>
+              {displayDeveloper(activeQuickView.developer) && (
+                <div className="quick-view-meta-item">
+                  <span>Developer</span>
+                  <strong>{displayDeveloper(activeQuickView.developer)}</strong>
+                </div>
+              )}
             </div>
 
             <div className="quick-view-actions">

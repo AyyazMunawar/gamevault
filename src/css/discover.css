@@ -427,3 +427,81 @@
     justify-content: space-between;
   }
 }
+
+/* For You recommendations */
+.for-you {
+  margin-top: 28px;
+}
+
+.for-you-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.for-you-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-sm), var(--inner-highlight);
+}
+
+.for-you-art {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background: #1b1d19;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.for-you-art > img,
+.for-you-art > .cover-fallback,
+.for-you-art > .cover-framed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.32s var(--ease);
+}
+
+.for-you-card:hover .for-you-art > img {
+  transform: scale(1.04);
+}
+
+.for-you-copy {
+  padding: 12px 14px;
+  display: grid;
+  gap: 5px;
+}
+
+.for-you-copy h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.for-you-reason {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.for-you-copy .text-button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+}
+
+@media (max-width: 960px) {
+  .for-you-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

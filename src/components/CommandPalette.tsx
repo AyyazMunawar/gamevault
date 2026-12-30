@@ -18,6 +18,7 @@ import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import { GameCover } from "./GameCover";
 import { matchesSearch } from "../utils/search";
+import { displayDeveloper } from "../utils/catalogDisplay";
 import { ModalShell } from "./MotionPrimitives";
 
 interface PaletteItem {
@@ -75,7 +76,9 @@ export function CommandPalette() {
       id: `game-${game.id}`,
       group: "games",
       label: game.title,
-      sublabel: `${game.genre} · ${game.releaseYear} · ${game.developer}`,
+      sublabel: [game.genre, game.releaseYear, displayDeveloper(game.developer)]
+        .filter(Boolean)
+        .join(" · "),
       meta: `★ ${game.rating.toFixed(1)}`,
       cover: game.cover,
       fallbackCover: game.headerImage,

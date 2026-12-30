@@ -61,3 +61,34 @@ export function matchesExploreFilters(
     Number(game.rating) >= filters.minRating
   );
 }
+
+/**
+ * Hard cap on catalog cards in the DOM at once. Load-more advances a
+ * sliding window of at most this many cards instead of appending
+ * forever, so browsing thousands of games never builds a
+ * thousand-card DOM. Initial render is PAGE_STEP (24).
+ */
+export const MAX_RENDERED_CARDS = 120;
+
+export interface VisibleWindow<T> {
+  games: T[];
+  /** 0-based index of the first rendered game in the filtered list. */
+  start: number;
+  /** Exclusive end index (<= filtered length). */
+  end: number;
+}
+
+/**
+ * Window of `games` ending at `visibleCount` (the load-more cursor),
+ * at most `cap` long. Before the cap is reached this is simply the
+ * first `visibleCount` games.
+ */
+export function visibleWindow<T>(
+  games: readonly T[],
+  visibleCount: number,
+  cap: number = MAX_RENDERED_CARDS
+): VisibleWindow<T> {
+  const end = Math.max(0, Math.min(visibleCount, games.length));
+  const start = Math.max(0, end - cap);
+  return { games: games.slice(start, end), start, end };
+}

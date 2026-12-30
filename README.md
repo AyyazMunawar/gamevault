@@ -16,14 +16,14 @@ A personal gaming library web app: browse a Steam game catalog, build your colle
 
 ## Features
 
-- **Explore** the game catalog with search, genre/decade/minimum-rating filters, and sorting (catalog loads lazily in the background, so first paint stays fast)
+- **Explore** the game catalog with search, genre/decade/minimum-rating filters, and sorting (catalog loads lazily in the background, so first paint stays fast; the grid renders at most 120 cards at a time and cover art uses responsive `srcSet` so cards download the 600px variant, heroes the 1200px one). Catalog entries only claim what the snapshot knows: PC platform, no placeholder studio names, and no invented added dates — "recently added" follows your real collection order
 - **Collection** tracking: playing / completed / backlog / on-hold / dropped, progress, hours, notes, favorites, custom shelves, milestones, yearly goal, plus per-game 1–5 star rating, started/finished dates, owned platform, and tags (filterable in the collection)
 - **Steam library import** (Data & Settings): paste a public Steam profile URL/vanity/SteamID64 to import your whole library with playtime hours — no Steam login needed and re-imports keep your statuses and never lower hours. Note: Steam currently blocks anonymous library reads from datacenter IPs, so for reliable imports set a free `STEAM_API_KEY` env var on the server (steamcommunity.com/dev/apikey) — the endpoint uses the official GetOwnedGames API when present and falls back to the public XML feed otherwise
 - **Bulk edit** in Collection select mode: set status, favorite/unfavorite, add a tag, or remove many games at once, plus a favorites-only filter
 - **Tier lists** (S–D) with drag-and-drop and shareable canvas export
 - **Journal & reviews** per game
 - **Statistics** and a "Vault Wrapped" summary
-- **Discover tools**: random picker and game comparison
+- **Discover tools**: a "For you" row personalized from your favorites, personal ratings, completions, and hours (falls back to clearly-labelled popular picks until you have taste data), a taste-weighted Play Next picker, and game comparison. Details pages show related games scored by genre, developer, era, and rating
 - **URL routing**: every page and game has its own shareable link (`/collection`, `/game/elden-ring`, …)
 - Command palette, three themes (light, dark, PlayStation), mobile navigation
 - PWA: installable, offline caching of app shell and artwork

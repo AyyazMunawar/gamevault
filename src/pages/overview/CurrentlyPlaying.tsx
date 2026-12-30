@@ -6,6 +6,7 @@ import type React from "react";
 import { GameCover } from "../../components/GameCover";
 import { PREMIUM_EASE } from "../../components/MotionPrimitives";
 import type { Game, GameMilestone } from "../../types/gamevault";
+import { displayDeveloper } from "../../utils/catalogDisplay";
 
 interface CurrentlyPlayingProps {
   currentlyPlaying: Game[];
@@ -116,7 +117,9 @@ export function CurrentlyPlaying({
                 </div>
 
                 <div className="playing-footer">
-                  <span className="section-meta">{game.developer}</span>
+                  <span className="section-meta">
+                    {displayDeveloper(game.developer) ?? game.genre}
+                  </span>
                   <div className="playing-actions">
                     <button
                       type="button"

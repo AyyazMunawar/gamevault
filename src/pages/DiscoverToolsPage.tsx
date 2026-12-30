@@ -1,7 +1,15 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useVault } from "../context/VaultContext";
 import type { Game } from "../types/gamevault";
+import {
+  buildTasteProfile,
+  playNextReason,
+  recommendForYou,
+  scoreRecommendation,
+  weightedPickOrder,
+} from "../utils/recommendations";
 import { CompareSlotModal } from "./discover/CompareSlotModal";
+import { ForYouSection } from "./discover/ForYouSection";
 import { CompareWorkspace } from "./discover/CompareWorkspace";
 import { PickerControls } from "./discover/PickerControls";
 import { PickerSpotlight } from "./discover/PickerSpotlight";
@@ -19,6 +27,8 @@ export function DiscoverToolsPage() {
     gamesById,
     searchIndex,
     collectionGames,
+    favoriteIds,
+    personalRatings,
     milestonesByGame,
     discoverTab,
     setDiscoverTab,
@@ -43,6 +53,26 @@ export function DiscoverToolsPage() {
   const [selectingSlot, setSelectingSlot] = useState<0 | 1 | null>(null);
   const [slotSearch, setSlotSearch] = useState("");
   const deferredSlotSearch = useDeferredValue(slotSearch);
+
+  // Taste profile from the user's own library drives both the
+  // "For you" picks and the Play Next weighting.
+  const tasteProfile = useMemo(
+    () =>
+      buildTasteProfile(collectionGames, {
+        favoriteIds,
+        personalRatings,
+      }),
+    [collectionGames, favoriteIds, personalRatings]
+  );
+
+  const forYou = useMemo(
+    () =>
+      recommendForYou(allGames, collectionGames, {
+        favoriteIds,
+        personalRatings,
+      }),
+    [allGames, collectionGames, favoriteIds, personalRatings]
+  );
 
   const pickerPool = useMemo(() => {
     const moodDef = MOOD_OPTIONS.find((m) => m.key === mood);
@@ -70,39 +100,35 @@ export function DiscoverToolsPage() {
       return { spotlightGame: null as Game | null, runnerUps: [] as Game[] };
     }
 
-    // Deterministic seeded shuffle so rerolling gives fresh picks without flickering
-    const pool = [...pickerPool];
-    let seed = rollSeed * 2654435761;
-    const nextRand = () => {
-      seed = (seed ^ (seed >>> 15)) * 2246822519;
-      seed = (seed ^ (seed >>> 13)) * 3266489917;
-      return ((seed ^ (seed >>> 16)) >>> 0) / 4294967296;
-    };
-
-    // Prioritize top 40 highest-rated when catalog pool is huge so recommendations stay strong
+    // When the catalog pool is huge, keep the strongest candidates by
+    // recommendation score (taste affinity + rating + recency), then
+    // order them by taste-weighted sampling: rerolls vary, but games
+    // matching the user's genres surface more often than pure chance.
     const candidateSlice =
-      pool.length > 80
-        ? pool
-            .sort((a, b) => b.rating - a.rating || (b.reviewCount || 0) - (a.reviewCount || 0))
+      pickerPool.length > 80
+        ? [...pickerPool]
+            .sort(
+              (a, b) =>
+                scoreRecommendation(b, tasteProfile) -
+                  scoreRecommendation(a, tasteProfile) ||
+                (b.reviewCount || 0) - (a.reviewCount || 0)
+            )
             .slice(0, 80)
-        : pool;
+        : pickerPool;
 
-    for (let i = candidateSlice.length - 1; i > 0; i--) {
-      const j = Math.floor(nextRand() * (i + 1));
-      [candidateSlice[i], candidateSlice[j]] = [candidateSlice[j], candidateSlice[i]];
-    }
+    const ordered = weightedPickOrder(candidateSlice, tasteProfile, rollSeed);
 
     const pinned = pinnedPickId
-      ? candidateSlice.find((g) => g.id === pinnedPickId) || gamesById.get(pinnedPickId) || null
+      ? ordered.find((g) => g.id === pinnedPickId) || gamesById.get(pinnedPickId) || null
       : null;
 
     const spotlight = pinned && pickerPool.some((g) => g.id === pinned.id)
       ? pinned
-      : candidateSlice[0];
+      : ordered[0];
 
-    const runners = candidateSlice.filter((g) => g.id !== spotlight.id).slice(0, 3);
+    const runners = ordered.filter((g) => g.id !== spotlight.id).slice(0, 3);
     return { spotlightGame: spotlight, runnerUps: runners };
-  }, [pickerPool, rollSeed, pinnedPickId, gamesById]);
+  }, [pickerPool, tasteProfile, rollSeed, pinnedPickId, gamesById]);
 
   const handleShuffle = () => {
     setPinnedPickId(null);
@@ -189,6 +215,13 @@ export function DiscoverToolsPage() {
           </button>
         </div>
       </div>
+      {discoverTab === "picker" && (
+        <ForYouSection
+          result={forYou}
+          onOpenGame={openGameDetails}
+          onToggleCollection={toggleCollection}
+        />
+      )}
       {discoverTab === "picker" ? (
         <div className="picker-workspace">
           {/* Controls Panel */}
@@ -220,6 +253,9 @@ export function DiscoverToolsPage() {
           {/* Spotlight Result */}
           <PickerSpotlight
             spotlightGame={spotlightGame}
+            spotlightReason={
+              spotlightGame ? playNextReason(spotlightGame, tasteProfile) : null
+            }
             runnerUps={runnerUps}
             rollSeed={rollSeed}
             source={source}

@@ -67,10 +67,11 @@ export function buildSteamGame(item: SteamSearchItem, info?: SteamGameInfo): Gam
     status: "catalog",
     progress: 0,
     hoursPlayed: 0,
-    dateAdded: new Date().toISOString().slice(0, 10),
-    developer: info?.developer || "Steam",
-    publisher: info?.publisher || info?.developer || "Steam",
-    platforms: ["PC", "Steam Deck"],
+    // Unknown until the user actually adds it to their collection.
+    dateAdded: "",
+    developer: info?.developer || "",
+    publisher: info?.publisher || info?.developer || "",
+    platforms: ["PC"],
     description:
       info?.description ||
       `${item.name} on Steam. Added to GameVault from live Steam search.`,

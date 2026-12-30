@@ -1,5 +1,9 @@
 // "About the game" and "Game information" sections (moved from DetailsPage).
 import type { Game } from "../../types/gamevault";
+import {
+  displayDeveloper,
+  displayPublisher,
+} from "../../utils/catalogDisplay";
 
 interface GameInfoSectionProps {
   game: Game;
@@ -23,14 +27,18 @@ export function GameInfoSection({ game }: GameInfoSectionProps) {
         </div>
 
         <div className="info-grid">
-          <div className="info-cell">
-            <span>Developer</span>
-            <strong>{game.developer}</strong>
-          </div>
-          <div className="info-cell">
-            <span>Publisher</span>
-            <strong>{game.publisher || game.developer}</strong>
-          </div>
+          {displayDeveloper(game.developer) && (
+            <div className="info-cell">
+              <span>Developer</span>
+              <strong>{displayDeveloper(game.developer)}</strong>
+            </div>
+          )}
+          {displayPublisher(game.publisher) && (
+            <div className="info-cell">
+              <span>Publisher</span>
+              <strong>{displayPublisher(game.publisher)}</strong>
+            </div>
+          )}
           <div className="info-cell">
             <span>Release year</span>
             <strong className="tabular-nums">{game.releaseYear}</strong>

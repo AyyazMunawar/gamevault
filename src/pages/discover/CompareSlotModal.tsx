@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react";
 import { GameCover } from "../../components/GameCover";
 import { ModalShell } from "../../components/MotionPrimitives";
 import type { Game } from "../../types/gamevault";
+import { displayDeveloper } from "../../utils/catalogDisplay";
 
 interface CompareSlotModalProps {
   selectingSlot: 0 | 1 | null;
@@ -78,7 +79,9 @@ export function CompareSlotModal({
             <span className="picker-result-copy">
               <strong>{game.title}</strong>
               <span>
-                {game.genre} · {game.releaseYear} · {game.developer}
+                {[game.genre, game.releaseYear, displayDeveloper(game.developer)]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </span>
             <span className="picker-result-badge mono-num">
