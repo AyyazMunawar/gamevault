@@ -116,11 +116,36 @@ export function Sidebar() {
             className="brand-lockup"
             onClick={() => navigate("overview")}
           >
-            <div className="brand-mark" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
+            <svg
+              className="brand-mark"
+              viewBox="0 0 512 512"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <rect width="512" height="512" rx="112" fill="#0070d1" />
+              <rect
+                x="14"
+                y="14"
+                width="484"
+                height="484"
+                rx="100"
+                fill="none"
+                stroke="#47adff"
+                strokeOpacity="0.45"
+                strokeWidth="4"
+              />
+              <path
+                d="M392 196 a150 150 0 1 0 0 120 h-120 v-60 h190 v84 a210 210 0 1 1 -42-222 Z"
+                fill="#f4f8ff"
+              />
+              <path
+                d="M238 216 L300 256 L238 296 Z"
+                fill="#47adff"
+                stroke="#0070d1"
+                strokeWidth="6"
+                strokeLinejoin="round"
+              />
+            </svg>
             <span className="brand-name">
               GAME<span>VAULT</span>
             </span>

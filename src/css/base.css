@@ -157,34 +157,12 @@ a {
 }
 
 .brand-mark {
-  width: 24px;
-  height: 22px;
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  flex-shrink: 0;
-}
-
-.brand-mark span {
+  width: 36px;
+  height: 36px;
   display: block;
-  width: 5px;
-  background: var(--lime-dark);
-  border-radius: 2px 2px 0 0;
-  transform: skewX(-22deg);
-}
-
-.brand-mark span:nth-child(1) {
-  height: 11px;
-  opacity: 0.65;
-}
-
-.brand-mark span:nth-child(2) {
-  height: 19px;
-}
-
-.brand-mark span:nth-child(3) {
-  height: 14px;
-  opacity: 0.85;
+  flex-shrink: 0;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px -4px rgba(0, 112, 209, 0.65);
 }
 
 .brand-name {
