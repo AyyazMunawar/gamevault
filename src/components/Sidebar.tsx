@@ -116,40 +116,14 @@ export function Sidebar() {
             className="brand-lockup"
             onClick={() => navigate("overview")}
           >
-            <svg
-              className="brand-mark"
-              viewBox="0 0 470 120"
-              role="img"
-              aria-label="GameVault"
-              focusable="false"
-            >
-              <rect width="120" height="120" rx="26" fill="#151614" />
-              <text
-                x="60"
-                y="94"
-                textAnchor="middle"
-                fontFamily="'Arial Black', Arial, Helvetica, sans-serif"
-                fontSize="98"
-                fontWeight="900"
-                fill="#b7d44b"
-              >
-                G
-              </text>
-              <text
-                x="90"
-                y="77"
-                fontFamily="'Arial Black', Arial, Helvetica, sans-serif"
-                fontSize="54"
-                fontWeight="900"
-                letterSpacing="0.5"
-                fill="currentColor"
-                strokeWidth="7"
-                paintOrder="stroke"
-                className="brand-word"
-              >
-                amevault
-              </text>
-            </svg>
+            <div className="brand-mark" aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </div>
+            <span className="brand-name">
+              GAME<span>VAULT</span>
+            </span>
           </button>
 
           <button

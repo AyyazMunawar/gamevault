@@ -23,8 +23,8 @@ export default defineConfig(() => {
           short_name: 'GameVault',
           description:
             'Your personal gaming library, game catalog, tier lists, journal, and offline-ready collection manager.',
-          theme_color: '#151614',
-          background_color: '#151614',
+          theme_color: '#1c1d1b',
+          background_color: '#f4f4f0',
           display: 'standalone',
           start_url: '/',
           scope: '/',
