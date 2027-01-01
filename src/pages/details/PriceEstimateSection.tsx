@@ -27,7 +27,7 @@ export function PriceEstimateSection({ game }: { game: Game }) {
   } = useVault();
   const [price, setPrice] = useState<SteamPrice | null>(null);
   const [priceState, setPriceState] = useState<"loading" | "done" | "none">(
-    game.steamAppId ? "loading" : "none"
+    "none"
   );
   const [overrideDraft, setOverrideDraft] = useState("");
   const estimate = estimateForGame(game, estimatedHours);
@@ -43,7 +43,9 @@ export function PriceEstimateSection({ game }: { game: Game }) {
     setOverrideDraft(
       estimatedHours[game.id] ? String(estimatedHours[game.id]) : ""
     );
-    if (!game.steamAppId) {
+    // Prices are wishlist-only: never fetch or show a price for a
+    // game that is not on the want-to-buy list.
+    if (!game.steamAppId || !wantToBuyIds.has(game.id)) {
       setPriceState("none");
       return;
     }
@@ -63,7 +65,7 @@ export function PriceEstimateSection({ game }: { game: Game }) {
     };
     // Re-run per game only; wishlist baseline handled on toggle/load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game.id, game.steamAppId]);
+  }, [game.id, game.steamAppId, wanted]);
 
   const handleToggleWishlist = () => {
     toggleWantToBuy(game.id);
@@ -93,11 +95,12 @@ export function PriceEstimateSection({ game }: { game: Game }) {
 
   return (
     <section className="details-section" aria-labelledby="price-estimate-title">
-      <p className="section-kicker">Price &amp; time</p>
+      <p className="section-kicker">{wanted ? "Wishlist price & time" : "Time estimate"}</p>
       <h2 id="price-estimate-title" className="details-section-heading">
-        Steam price &amp; rough time estimate
+        {wanted ? "Steam price & rough time estimate" : "Rough time estimate"}
       </h2>
       <div className="info-grid price-estimate-grid">
+        {wanted && (
         <div className="info-cell price-estimate-cell">
           <span>Steam price</span>
           <strong>
@@ -132,6 +135,7 @@ export function PriceEstimateSection({ game }: { game: Game }) {
             <small>Last seen: {previous.formatted}</small>
           )}
         </div>
+        )}
         <div className="info-cell price-estimate-cell">
           <span>
             <Clock3 size={13} aria-hidden="true" /> Estimated time to finish

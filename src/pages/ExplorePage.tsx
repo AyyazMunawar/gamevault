@@ -398,13 +398,7 @@ export function ExplorePage() {
                   />
                   <span className="steam-result-title">{item.name}</span>
                   <span className="steam-result-meta">
-                    {openingSteamId === item.id
-                      ? "Loading…"
-                      : item.price
-                        ? item.price.final === 0
-                          ? "Free"
-                          : `${item.price.currency} ${(item.price.final / 100).toFixed(2)}`
-                        : "Steam"}
+                    {openingSteamId === item.id ? "Loading…" : "Steam"}
                   </span>
                 </button>
                 <button

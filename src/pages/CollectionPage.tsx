@@ -36,7 +36,6 @@ export function CollectionPage() {
     bulkEditCollection,
     estimatedHours,
     wantToBuyIds,
-    priceDrops,
   } = useVault();
 
   const [query, setQuery] = useState("");
@@ -319,7 +318,6 @@ export function CollectionPage() {
                     : null
                 }
                 isWishlist={wantToBuyIds.has(game.id)}
-                hasPriceDrop={priceDrops.some((d) => d.gameId === game.id)}
                 selectMode={selectMode}
                 isSelected={selectedIds.has(game.id)}
                 onToggleSelect={toggleSelected}

@@ -17,7 +17,6 @@ interface CollectionCardProps {
   onManage: (game: Game) => void;
   estimatedRemainingHours?: number | null;
   isWishlist?: boolean;
-  hasPriceDrop?: boolean;
   selectMode?: boolean;
   isSelected?: boolean;
   onToggleSelect?: (gameId: string) => void;
@@ -33,7 +32,6 @@ export function CollectionCard({
   onManage,
   estimatedRemainingHours = null,
   isWishlist = false,
-  hasPriceDrop = false,
   selectMode = false,
   isSelected = false,
   onToggleSelect,
@@ -122,7 +120,6 @@ export function CollectionCard({
             </>
           )}
           {isWishlist && <span className="phasef-drop-badge">Wishlist</span>}
-          {hasPriceDrop && <span className="phasef-drop-badge">Price drop</span>}
         </div>
         {viewMode === "grid" && (
           <div className="collection-progress">

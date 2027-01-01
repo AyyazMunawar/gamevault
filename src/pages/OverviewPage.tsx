@@ -40,9 +40,6 @@ export function OverviewPage() {
     openGameDetails,
     setAddGameOpen,
     logSessionProgress,
-    priceDrops,
-    dismissPriceDrops,
-    setExploreWishlistOnly,
   } = useVault();
 
   const [recentMode, setRecentMode] = useState<"recent" | "backlog">("recent");
@@ -180,27 +177,6 @@ export function OverviewPage() {
         )}
       </div>
 
-      {priceDrops.length > 0 && (
-        <div className="phasef-drop-banner" role="status">
-          <span>
-            <strong>Price drop{priceDrops.length > 1 ? "s" : ""}:</strong>{" "}
-            {priceDrops.map((d) => `${d.title} now ${d.current.finalFormatted || d.current.final / 100} (was ${d.previous.formatted})`).join(" · ")}
-          </span>
-          <span className="phasef-actions">
-            <button
-              type="button"
-              className="outline-button"
-              onClick={() => {
-                setExploreWishlistOnly(true);
-                navigate("explore");
-              }}
-            >
-              View wishlist
-            </button>
-            <button type="button" className="outline-button" onClick={dismissPriceDrops}>Dismiss</button>
-          </span>
-        </div>
-      )}
       {isEmptyLibrary ? (
         <section className="welcome-hero" aria-labelledby="welcome-title">
           <p className="section-kicker">Welcome to GameVault</p>
