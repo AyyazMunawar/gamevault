@@ -118,37 +118,38 @@ export function Sidebar() {
           >
             <svg
               className="brand-mark"
-              viewBox="0 0 512 512"
-              aria-hidden="true"
+              viewBox="0 0 470 120"
+              role="img"
+              aria-label="GameVault"
               focusable="false"
             >
-              <rect width="512" height="512" rx="112" fill="#0070d1" />
-              <rect
-                x="14"
-                y="14"
-                width="484"
-                height="484"
-                rx="100"
-                fill="none"
-                stroke="#47adff"
-                strokeOpacity="0.45"
-                strokeWidth="4"
-              />
-              <path
-                d="M392 196 a150 150 0 1 0 0 120 h-120 v-60 h190 v84 a210 210 0 1 1 -42-222 Z"
-                fill="#f4f8ff"
-              />
-              <path
-                d="M238 216 L300 256 L238 296 Z"
-                fill="#47adff"
-                stroke="#0070d1"
-                strokeWidth="6"
-                strokeLinejoin="round"
-              />
+              <rect width="120" height="120" rx="26" fill="#151614" />
+              <text
+                x="60"
+                y="94"
+                textAnchor="middle"
+                fontFamily="'Arial Black', Arial, Helvetica, sans-serif"
+                fontSize="98"
+                fontWeight="900"
+                fill="#b7d44b"
+              >
+                G
+              </text>
+              <text
+                x="90"
+                y="77"
+                fontFamily="'Arial Black', Arial, Helvetica, sans-serif"
+                fontSize="54"
+                fontWeight="900"
+                letterSpacing="0.5"
+                fill="currentColor"
+                strokeWidth="7"
+                paintOrder="stroke"
+                className="brand-word"
+              >
+                amevault
+              </text>
             </svg>
-            <span className="brand-name">
-              GAME<span>VAULT</span>
-            </span>
           </button>
 
           <button

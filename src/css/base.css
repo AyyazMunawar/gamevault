@@ -157,25 +157,17 @@ a {
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
+  width: auto;
+  height: 48px;
   display: block;
   flex-shrink: 0;
-  border-radius: 9px;
-  box-shadow: 0 4px 14px -4px rgba(0, 112, 209, 0.65);
+  color: var(--text);
 }
 
-.brand-name {
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
+.brand-word {
+  stroke: var(--bg);
 }
 
-.brand-name span {
-  color: var(--lime-dark);
-}
 
 .icon-button.sidebar-close {
   display: none;
